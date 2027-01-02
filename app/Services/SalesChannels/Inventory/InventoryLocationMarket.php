@@ -163,6 +163,12 @@ final class InventoryLocationMarket
         return $country === null ? null : $this->rows->stampFor(self::TABLE, $country);
     }
 
+    /** The market of a new location whose country is stated by whoever holds the goods, or null while this does not apply or none is stated. */
+    public function stampForCountry(?string $country): ?string
+    {
+        return !$this->applies() || in_array($country, [null, ''], true) ? null : $this->rows->stampFor(self::TABLE, $country);
+    }
+
     public function forget(): void
     {
         $this->rows->forget();

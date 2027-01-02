@@ -117,6 +117,21 @@ class InventoryLocationService
         return InventoryLocation::where('type', InventoryLocation::TYPE_AMAZON_FBA)->where('sales_channel_account_id', $account->id)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
     }
 
+    /** A place a shipping company keeps our goods in. Nothing sells from it and no channel is shown it. */
+    public function forCarrierPlace(string $code, string $name, ?string $country): InventoryLocation
+    {
+        return $this->ensure(
+            code: $code,
+            name: $name,
+            type: InventoryLocation::TYPE_OTHER,
+            provider: null,
+            truth: InventoryLocation::TRUTH_PROVIDER,
+            storefrontSellable: false,
+            publishableChannels: [],
+            market: $this->market->stampForCountry($country),
+        );
+    }
+
     public function forProvider(string $providerCode): ?InventoryLocation
     {
         return InventoryLocation::where('provider', $providerCode)->where('is_active', true)->orderBy('id')->first();

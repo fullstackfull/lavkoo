@@ -105,6 +105,11 @@ class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
     /** Paying later asks its own eligibility about the stored currency before it names a provider, and is a 404 while it is off, as it ships. */
     private const ASKS_ITS_OWN_ELIGIBILITY = 'payment/bnpl/pay';
 
+    /** Pages of an attempt the engine opened, which asked for the currency before it told a provider anything. For any other payment they are a 404. */
+    private const IS_OF_AN_ATTEMPT_OF_THE_ENGINE = [
+        'payment/mtn-cash-code/{payment}', 'payment/mtn-cash-code/{payment}/send', 'payment/mtn-cash-code/{payment}/confirm', 'payment/ziina/pay',
+    ];
+
     /** Currencies a payment may be stored with that no list here has all of: the first a gateway does not declare is the one it is driven with. */
     private const SOME_CURRENCIES = ['SAR', 'KWD', 'JPY', 'MAD'];
 
@@ -156,12 +161,30 @@ class AGatewayIsNeverToldACurrencyThePaymentDoesNotNameTest extends TestCase
             }
         }
         $registered = array_keys($registered);
-        $known = [...array_keys(self::STARTS), ...self::NOT_A_START, self::ASKS_ITS_OWN_ELIGIBILITY];
+        $known = [...array_keys(self::STARTS), ...self::NOT_A_START, self::ASKS_ITS_OWN_ELIGIBILITY, ...self::IS_OF_AN_ATTEMPT_OF_THE_ENGINE];
         sort($registered);
         sort($known);
 
         $this->assertSame($registered, $known, 'say of every address whether it asks for money, in App\Http\Middleware\EnsureGatewayTakesThisPayment as well');
-        $this->assertSame([], array_diff(array_intersect(PaymentGatewayCatalog::startRoutes(), $registered), array_keys(self::STARTS)), 'the catalogue sends a customer to a start');
+        $this->assertSame([], array_diff(array_intersect(PaymentGatewayCatalog::startRoutes(), $registered), array_keys(self::STARTS), self::IS_OF_AN_ATTEMPT_OF_THE_ENGINE), 'the catalogue sends a customer to a start');
+    }
+
+    /** What the list of the engine's own pages says of them: a payment the engine opened no attempt for finds nothing there, and nobody is asked. */
+    public function test_a_page_of_an_attempt_is_nothing_to_a_payment_the_engine_did_not_open(): void
+    {
+        $this->switchOn(gateway: 'ziina');
+
+        foreach ([null, 'SYP'] as $currency) {
+            $ziina = $this->aPaymentStartedWith(gateway: 'ziina', currency: $currency);
+            $this->get("/payment/ziina/pay?payment_id={$ziina}")->assertNotFound();
+
+            $code = '/payment/mtn-cash-code/' . $this->aPaymentStartedWith(gateway: 'mtn_cash', currency: $currency);
+            $this->get($code)->assertNotFound();
+            $this->postJson("{$code}/send", ['phone' => '0944123456'])->assertNotFound();
+            $this->postJson("{$code}/confirm", ['otp' => '123456'])->assertNotFound();
+        }
+
+        $this->assertSame([], $this->told);
     }
 
     /** @return iterable<string, array{string}> */

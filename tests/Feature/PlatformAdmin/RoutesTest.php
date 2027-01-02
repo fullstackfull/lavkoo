@@ -21,6 +21,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use ReflectionClass;
 use Tests\Support\DailyManagementRoutes;
+use Tests\Support\ExpenseRoutesOfThePhone;
 use Tests\Support\PlatformWriteScanner;
 
 /**
@@ -164,9 +165,9 @@ class RoutesTest extends PlatformAdminTestCase
             // noticed and a route that LOSES one is noticed too.
             $expected = in_array($route->getName(), self::SIGN_IN_ROUTES, true) ? ['platform_admin'] : ['platform_admin', 'platform_admin_auth'];
 
-            $isManagement = isset(DailyManagementRoutes::ACTS[$route->getName()]);
+            $isManagement = isset((DailyManagementRoutes::ACTS + ExpenseRoutesOfThePhone::ACTS)[$route->getName()]);
 
-            if (in_array($route->getName(), self::DAILY_OPERATIONS_ROUTES, true) || $isManagement || isset(DailyManagementRoutes::READS[$route->getName()])) {
+            if (in_array($route->getName(), self::DAILY_OPERATIONS_ROUTES, true) || $isManagement || isset((DailyManagementRoutes::READS + ExpenseRoutesOfThePhone::READS)[$route->getName()])) {
                 $expected[] = 'platform_admin_level:2';
             }
 
@@ -225,7 +226,7 @@ class RoutesTest extends PlatformAdminTestCase
         }
 
         // The acts of daily management (the owner's directive of 2026-12-25) are declared in one place for every guard, and all of them are a POST.
-        $this->assertSame(self::WRITING_ROUTES + array_fill_keys(array_keys(DailyManagementRoutes::ACTS), 'POST'), $writing);
+        $this->assertSame(self::WRITING_ROUTES + array_fill_keys(array_keys(DailyManagementRoutes::ACTS + ExpenseRoutesOfThePhone::ACTS), 'POST'), $writing);
     }
 
     public function test_every_route_that_reads_market_data_goes_through_the_market_selector(): void

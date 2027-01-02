@@ -26,6 +26,9 @@
                                 <li><span dir="auto">{{ $item['name'] }}</span> <bdi>× {{ $item['quantity'] }}</bdi></li>
                             @endforeach
                         </ul>
+                        @isset ($shipment['sent_by'])
+                            <p class="lk-parcel__number">{{ translate('sent_by') }} <bdi>{{ $shipment['sent_by'] }}</bdi></p>
+                        @endisset
                         @if ($shipment['tracking_number'])
                             <p class="lk-parcel__number">{{ translate('tracking_number') }}
                                 @if ($shipment['tracking_url'])

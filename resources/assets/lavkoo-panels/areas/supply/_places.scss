@@ -1,0 +1,12 @@
+// The centre of the places: ours at one side and the carrier's at the other, each an open list on the page.
+.k-trees { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(24px, 4vw, 64px); margin: 10px 0 30px; }
+.k-trees__way { margin: 12px 0 4px; font-size: 14px; color: var(--p-text-2); a { color: var(--p-link); font-weight: 600; } }
+.k-trees__list { margin: 0 0 12px; padding: 0; list-style: none; > li { display: flex; align-items: center; gap: 8px 12px; min-height: 54px; margin: 0; padding: 8px 10px; border-top: 1px solid var(--p-line); font-size: 14.5px; color: var(--p-text); > :is(a:not(.k-round), div:not(.k-roads__say)) { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--p-text); text-decoration: none; } small { color: var(--p-text-2); font-size: 13px; } form { margin: 0; } &.is-chosen { border-radius: var(--p-r-sm); background: var(--p-fill-2); } } }
+.k-trees__scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 18px; label { margin: 0; font-size: 14px; color: var(--p-text-2); } select.form-control { width: auto; max-width: 100%; min-width: 260px; } }
+.k-trees__trouble { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 20px; padding: 16px 20px; border-radius: var(--p-r); background: var(--p-warn-soft); p { flex: 1 1 320px; margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--p-text); } }
+.k-trees__note { max-width: 760px; margin: 0 0 16px; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); }
+.k-trees__try { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; margin: 0 0 12px; > button { margin-top: 27px; } }
+.k-trees__book { margin-bottom: 14px; }
+.k-trees__file { flex: 1 1 320px; max-width: 460px; > .k-btn { margin-top: 12px; } }
+@media (max-width: 767px) { .k-trees__file { flex-basis: 100%; } .k-trees__book:has(.k-trees__file) .k-roads__say { flex-wrap: wrap; } .k-trees, .k-trees__try { grid-template-columns: minmax(0, 1fr); } .k-trees__try > button { margin-top: 0; } .k-trees__scope select.form-control { flex: 1 1 100%; } .k-trees__list > li { flex-wrap: wrap; } }
+.k-roads__city > div { .k-btn { margin-top: 10px; text-decoration: none; } label { margin: 0 0 6px; color: #0c2c21; } .form-control { background: #fffdf8; border-color: rgb(12 44 33 / .2); color: #0c2c21; } }

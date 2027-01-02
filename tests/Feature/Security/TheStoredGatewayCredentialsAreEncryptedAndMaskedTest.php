@@ -657,6 +657,21 @@ class TheStoredGatewayCredentialsAreEncryptedAndMaskedTest extends TestCase
         $this->assertNull($kept());
     }
 
+    public function test_the_api_key_of_paymob_is_kept_until_it_is_taken_away(): void
+    {
+        $this->aRowOf(gateway: 'paymob_accept');
+        $form = ['gateway' => 'paymob_accept', 'mode' => 'live', 'status' => 0, 'gateway_title' => 'Paymob', 'supported_country' => 'KSA', 'public_key' => 'p', 'secret_key' => 's', 'integration_id' => '1', 'hmac' => 'h'];
+        $kept = fn (): ?string => json_decode($this->raw(gateway: 'paymob_accept'), true)['api_key'] ?? null;
+
+        $this->save(form: $form);
+        $this->assertNull($kept(), 'a shop that writes none is saved as it was');
+        $this->save(form: ['api_key' => 'made-up-key'] + $form);
+        $this->save(form: ['api_key' => ''] + $form);
+        $this->assertSame('made-up-key', $kept());
+        $this->save(form: ['api_key' => '', 'forget_api_key' => '1'] + $form);
+        $this->assertNull($kept());
+    }
+
     private function buildTheCredentialRows(): void
     {
         Schema::create('addon_settings', static function (Blueprint $table): void {

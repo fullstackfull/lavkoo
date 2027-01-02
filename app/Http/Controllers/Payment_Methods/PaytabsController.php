@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Payment_Methods;
 
 use App\Models\PaymentRequest;
+use App\Services\Payments\AddressOfAProvider;
 use App\Services\Payments\ConcludesAGatewayReturn;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayAnswer;
@@ -11,6 +12,7 @@ use App\Services\Payments\GatewayReturnVerification;
 use App\Services\Payments\GatewayTransactionState;
 use App\Services\Payments\SaysWhatBecameOfAPayment;
 use App\Services\Payments\WhatAGatewayTook;
+use App\Services\Payments\Gateways\TakesTheAccountOfAPayment;
 use App\Traits\Processor;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\PendingRequest;
@@ -27,6 +29,7 @@ use Illuminate\Support\Str;
 class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
 {
     use Processor;
+    use TakesTheAccountOfAPayment;
 
     /** The key this shop stores PayTabs' settings and its payments under. */
     private const GATEWAY = 'paytabs';
@@ -46,13 +49,13 @@ class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
 
     public function __construct(PaymentRequest $payment)
     {
-        $config = $this->payment_config(self::GATEWAY, 'payment_config');
-        if (!is_null($config) && $config->mode == 'live') {
-            $this->config_values = json_decode($config->live_values);
-        } elseif (!is_null($config) && $config->mode == 'test') {
-            $this->config_values = json_decode($config->test_values);
-        }
+        $this->useTheSettingsOfTheShop();
         $this->payment = $payment;
+    }
+
+    private function useSettings(?object $values, string $mode): void
+    {
+        $this->config_values = $values;
     }
 
     public function payment(Request $request): JsonResponse|RedirectResponse
@@ -69,6 +72,10 @@ class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
         if (!isset($payment_data)) {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
+        if (!$this->takesTheAccountOf(payment: $payment_data)) {
+            return $this->payment_response($payment_data, ConcludesAGatewayReturn::FAIL);
+        }
+
         $payer = json_decode($payment_data['payer_information']);
         $returnAddress = route('paytabs.callback', ['payment_id' => $payment_data->id]);
 
@@ -121,9 +128,10 @@ class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
      */
     public function callback(Request $request): JsonResponse|Redirector|RedirectResponse|Application
     {
-        $reference = $this->referenceSignedIn(request: $request);
-        $payment = $reference === '' ? null : $this->payment::where(['id' => $request->input('payment_id')])->first();
-        if ($payment === null) {
+        $payment = $this->payment::where(['id' => $request->input('payment_id')])->first();
+        // Whose signature it has to be is read off the payment, so a delivery about it that another merchant signed does not hold.
+        $reference = $payment !== null && $this->takesTheAccountOf(payment: $payment) ? $this->referenceSignedIn(request: $request) : '';
+        if ($reference === '') {
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
 
@@ -135,6 +143,10 @@ class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
 
     public function whatBecameOf(PaymentRequest $payment): GatewayTransactionState
     {
+        if (!$this->takesTheAccountOf(payment: $payment)) {
+            return GatewayTransactionState::unknown();
+        }
+
         return GatewayReferencesOfAPayment::theOneThatWasPaid(
             payment: $payment,
             ask: fn (string $reference): GatewayTransactionState => $this->stateOf(
@@ -152,9 +164,13 @@ class PaytabsController extends Controller implements SaysWhatBecameOfAPayment
     /** @param array<string, mixed> $fields */
     private function ask(string $path, array $fields): GatewayAnswer
     {
-        return GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+        $address = rtrim($this->config_values->base_url ?? '', '/') . '/' . $path;
+        $connection = app(AddressOfAProvider::class)->connection(gateway: self::GATEWAY, address: $address);
+
+        return $connection === null ? GatewayAnswer::of(decoded: null) : GatewayAnswer::to(gateway: self::GATEWAY, call: fn (PendingRequest $http): Response => $http
+            ->withOptions($connection)
             ->withHeaders(['authorization' => $this->config_values->server_key ?? ''])
-            ->post(rtrim($this->config_values->base_url ?? '', '/') . '/' . $path, $fields + ['profile_id' => $this->config_values->profile_id ?? null]));
+            ->post($address, $fields + ['profile_id' => $this->config_values->profile_id ?? null]));
     }
 
     /** The transaction named in what PayTabs signed, empty where its signature does not hold. */

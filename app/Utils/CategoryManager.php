@@ -10,6 +10,8 @@ use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\PublishingHouse;
+use App\Services\Markets\DayOfTheMarket;
+use App\Services\ProductCards\OffersInLists;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryManager
@@ -100,7 +102,7 @@ class CategoryManager
                 return $query->where('product_type', 'digital')->whereIn('id', $ids);
             });
 
-        $products = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $products, dataLimit: $dataLimit ?? 'all', offset: $request['offset'] ?? 1);
+        $products = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: app(OffersInLists::class)->once(products: $products), dataLimit: $dataLimit ?? 'all', offset: $request['offset'] ?? 1);
 
         $currentDate = date('Y-m-d H:i:s');
         $products?->map(function ($product) use ($currentDate) {
@@ -153,8 +155,8 @@ class CategoryManager
                 // even on cache hits — and hydrated full products only to read ids.
                 $featuredDealProductIDs = [];
                 if (request('offer_type') == 'featured_deal') {
-                    $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])->whereDate('start_date', '<=', date('Y-m-d'))
-                        ->whereDate('end_date', '>=', date('Y-m-d'))->pluck('id')->first();
+                    $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])->whereDate('start_date', '<=', DayOfTheMarket::today())
+                        ->whereDate('end_date', '>=', DayOfTheMarket::today())->pluck('id')->first();
                     $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
                 }
 

@@ -89,13 +89,14 @@ final class RuleCalculator
             'service_levels' => [$context->serviceLevel, 'service_level_unknown'],
         ] as $key => [$actual, $missingReason]) {
             $allowed = $this->normaliseList($key, (array) ($conditions[$key] ?? []));
+            $other = $key === 'cities' && $context->cityInOtherWords !== null ? ArabicText::normalize($context->cityInOtherWords) : null;
             if ($allowed === []) {
                 continue;
             }
             if ($actual === null || $actual === '') {
                 throw new CostInputMissing($missingReason);
             }
-            if (!in_array($actual, $allowed, true)) {
+            if (!in_array($actual, $allowed, true) && !in_array($other, $allowed, true)) {
                 return false;
             }
         }
@@ -235,6 +236,7 @@ final class RuleCalculator
     {
         $city = $context->city === null ? null : ArabicText::normalize($context->city);
         $city = $city === '' ? null : $city;
+        $other = $context->cityInOtherWords === null ? null : ArabicText::normalize($context->cityInOtherWords);
         $country = $context->country === null ? null : strtoupper(trim($context->country));
         $country = $country === '' ? null : $country;
         if ($city === null && $country === null) {
@@ -246,7 +248,7 @@ final class RuleCalculator
             $zoneCountries = array_map(static fn ($zoneCountry): string => strtoupper(trim((string) $zoneCountry)), $zone['countries']);
             // A zone listing cities is matched by city; a zone listing only countries is matched by country (any city of it).
             $matches = $zoneCities !== []
-                ? ($city !== null && in_array($city, $zoneCities, true))
+                ? ($city !== null && (in_array($city, $zoneCities, true) || in_array($other, $zoneCities, true)))
                 : ($country !== null && in_array($country, $zoneCountries, true));
             if ($matches) {
                 return [Money::of($zone['amount']), ['basis' => 'zone', 'zone' => $zone['name'], 'city' => $city, 'country' => $country], null];

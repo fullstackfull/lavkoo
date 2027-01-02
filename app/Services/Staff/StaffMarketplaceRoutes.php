@@ -15,9 +15,18 @@ use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\SellerScorecardController;
 use App\Http\Controllers\Admin\Marketplace\SettlementController;
 use App\Http\Controllers\Admin\Marketplace\SettlementPapersController;
+use App\Http\Controllers\Admin\Marketplace\SuggestedOrderController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
+use App\Http\Controllers\Admin\Product\ProductCardController;
 use App\Http\Controllers\Admin\Product\ProductQuestionController;
 use App\Http\Controllers\Admin\Product\ReviewController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleGroupController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleMemberController;
+use App\Http\Controllers\Admin\Wholesale\WholesalePriceController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleReportController;
+use App\Http\Controllers\Admin\Wholesale\WholesaleRequestController;
+use App\Models\ProductCardOffer;
+use App\Models\ProductCardRequest;
 use App\Models\ProductQuestion;
 use App\Services\Marketplace\CommissionEngine;
 use Illuminate\Http\Request;
@@ -59,6 +68,8 @@ use Illuminate\Support\Facades\Schema;
  *                            the screen may be opened without one)
  *   review.input:{n}         a review id in the request: the product it is about must be in scope
  *   question.route:{p}       a question about a product: that product must be in scope
+ *   card_request.route:{p}   two products that may share a card: both must be in scope
+ *   card_offer.route:{p}     an offer on a shared card: its product must be in scope
  *   return.route:{n}         a return id in the path, and `return.posted` the return a form asks for: a return names a product, an order or
  *                            both, and whichever it names must be in scope -- one that names neither belongs to no market
  *   fulfillment.route:{n}    a fulfilment id in the path: the order it ships must be in scope
@@ -166,6 +177,13 @@ final class StaffMarketplaceRoutes
             'receive' => ['purchase_order.route:id'],
             'cancel' => ['purchase_order.route:id'],
         ],
+        SuggestedOrderController::class => [
+            'index' => ['list'],
+            'export' => ['list'],
+            'draft' => ['product.items:lines'],
+            'saveTerms' => ['product.input:product_id'],
+            'count' => ['list'],
+        ],
         // The reviews of the catalogue. A review is about one product, so the market of that product is the market of the review: the list,
         // its export and the per-shop averages of the vendor picker are narrowed through it (`StaffCountryProductRowScope` on `Review`), and
         // publishing or replying to one is judged by the review named in the form. The customer picker names no product.
@@ -178,11 +196,29 @@ final class StaffMarketplaceRoutes
             'search' => ['none'],
             'getCustomerList' => ['none'],
         ],
+        // Groups, requests and prices name their country and are read through it, by the number the address or the form gives; whom an employee may put into a group is
+        // asked of the customer, as the customer list asks it.
+        WholesaleGroupController::class => ['index' => ['list'], 'show' => ['list'], 'store' => ['list'], 'update' => ['list'], 'delete' => ['list']],
+        WholesaleMemberController::class => ['find' => ['list'], 'store' => ['list'], 'delete' => ['list']],
+        WholesaleRequestController::class => ['index' => ['list'], 'accept' => ['list'], 'refuse' => ['list']],
+        WholesalePriceController::class => ['find' => ['list'], 'store' => ['list'], 'delete' => ['list'], 'export' => ['list'], 'import' => ['list']],
+        WholesaleReportController::class => ['index' => ['list']],
         // A question is about one product, as a review is.
         ProductQuestionController::class => [
             'index' => ['list'],
             'show' => ['question.route:question'],
             'hide' => ['question.route:question'],
+        ],
+        // A shared card joins products of one country. The rule of the order and the search for equal barcodes are of every country at once.
+        ProductCardController::class => [
+            'index' => ['list'],
+            'find' => ['list'],
+            'propose' => ['product.input:product_id', 'product.input:with_product_id'],
+            'lookFor' => ['unavailable'],
+            'changeRule' => ['unavailable'],
+            'join' => ['card_request.route:cardRequest'],
+            'refuse' => ['card_request.route:cardRequest'],
+            'separate' => ['card_offer.route:offer'],
         ],
         // The returns queue. A return names an order, a line, a product or several of those, and is judged by what it names; the queue is
         // narrowed through the ORDER each return is of.
@@ -461,6 +497,8 @@ final class StaffMarketplaceRoutes
             $subject === 'order' => self::productsOfAnOrder(orderId: $value),
             $subject === 'review' => self::productOfARow(table: 'reviews', rowId: $value),
             $subject === 'question' => self::productOfARow(table: 'product_questions', rowId: $value instanceof ProductQuestion ? $value->id : $value),
+            $subject === 'card_request' => self::productsOfACardRequest(rowId: $value instanceof ProductCardRequest ? $value->id : $value),
+            $subject === 'card_offer' => self::productOfARow(table: 'product_card_offers', rowId: $value instanceof ProductCardOffer ? $value->id : $value),
             $subject === 'return' && $kind === 'route' => self::productsOfAReturn(returnId: $value),
             $subject === 'fulfillment' && $kind === 'route' => self::orderOfAFulfillment(fulfillmentId: $value),
             $subject === 'commission_rule' && $kind === 'route' => self::productOfACommissionRuleRow(ruleId: $value),
@@ -491,6 +529,15 @@ final class StaffMarketplaceRoutes
             ->all();
 
         return $productIds === [] ? null : $productIds;
+    }
+
+    /** @return list<int>|null */
+    private static function productsOfACardRequest(mixed $rowId): ?array
+    {
+        $row = StaffRouteIds::one(value: $rowId);
+        $products = $row === null ? null : DB::table('product_card_requests')->where('id', $row[0])->first(['product_id', 'with_product_id']);
+
+        return $products === null ? null : [(int) $products->product_id, (int) $products->with_product_id];
     }
 
     /** The product a row of a table points at through `product_id`, read with the query builder so no scope of a screen reaches it. */

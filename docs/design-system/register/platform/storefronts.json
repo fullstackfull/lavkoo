@@ -59,6 +59,16 @@
         "state": "composed",
         "composed": "A new market takes shape beside its form: the shop sign, the address and the facts follow every key over a door that is still shut"
     },
+    "resources/views/admin-views/storefronts/markets/drafts.blade.php": {
+        "name": "Drafts",
+        "kind": "page",
+        "forms": [
+            "admin.storefronts.markets.drafts.lay"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "Plots of land beside the street: a market still to come is staked out with a rope, one that stands is paved, each under its sign"
+    },
     "resources/views/admin-views/storefronts/markets/index.blade.php": {
         "name": "Register of markets",
         "kind": "page",
@@ -110,9 +120,10 @@
         "name": "Language and places",
         "kind": "answer",
         "forms": [
+            "admin.storefronts.markets.customer-email",
             "admin.storefronts.markets.update"
         ],
-        "fields": 9,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "A mobile number of the country drawn with a space for every digit over the fields that decide it"
@@ -121,9 +132,11 @@
         "name": "Money",
         "kind": "answer",
         "forms": [
+            "admin.storefronts.markets.amounts",
+            "admin.storefronts.markets.units",
             "admin.storefronts.markets.update"
         ],
-        "fields": 1,
+        "fields": 3,
         "old look": 0,
         "state": "composed",
         "composed": "Three coins struck with the letters of the currency as they are typed"

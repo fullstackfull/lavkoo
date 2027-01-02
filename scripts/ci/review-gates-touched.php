@@ -57,7 +57,7 @@ final class WhatEachReviewReads
             // holds nowhere but in a model that uses the trait.
             '#^app/Traits/HidesCustomerBalances\.php$#',
             '#^app/Models/(Chatting|CustomerMarket(Loyalty|Wallet)Account|Order|OrderTransaction|RefundRequest|RestockProductCustomer|Review'
-                . '|SupportTicket|User|CustomerMessage|ProductQuestion)\.php$#',
+                . '|SupportTicket|User|CustomerMessage|ProductQuestion|Wholesale(Member|Request))\.php$#',
             // What makes a product, an order line, a review or a stock movement one seller's own, behind the controllers named above.
             '#^app/(Models/(OrderDetail|Product|StockMovement)|(Contracts/)?Repositories/(Order|Review)Repository(Interface)?)\.php$#',
             '#^app/Services/Marketplace/InventoryService\.php$#',

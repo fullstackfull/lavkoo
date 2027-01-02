@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Services\Geography\Address\AddressAbilities;
+use App\Enums\Address\AddressAbility;
 use App\Services\Checkout\TriesAtCheckout;
 use App\Services\Checkout\WaysToPay;
+use App\Services\Payments\Doors\StartAtTheDoor;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Identity\GuestIdentifier;
 use App\Enums\Wallet\MarketBalanceKind;
@@ -54,7 +57,9 @@ use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Services\Checkout\OrderRefused;
 use App\Services\Identity\WhatAGuestReadsBack;
+use App\Services\Geography\Data\PlaceAsked;
 use App\Services\Shipping\ShippingEligibility;
+use App\Services\Shipping\ShippingOfAChangedAddress;
 use App\Utils\OrderManager;
 use App\Utils\PlainFileName;
 use App\Utils\SMSModule;
@@ -102,7 +107,7 @@ class OrderController extends Controller
      *
      * @param list<int|string> $cartGroupIds
      */
-    private function shippingRefusal(array $cartGroupIds, mixed $user, Request $request): ?JsonResponse
+    private function shippingRefusal(array $cartGroupIds, mixed $user, Request $request, string $method): ?JsonResponse
     {
         // A shop that never said who ships has nothing to choose from: it charges what each product says ({@see CartManager::updateProductShippingCost()}).
         $offersAChoice = $cartGroupIds !== [] && getWebConfig(name: 'shipping_method');
@@ -110,7 +115,8 @@ class OrderController extends Controller
             return response()->json(['message' => translate('select_shipping_method')], 403);
         }
 
-        if (!ShippingEligibility::isOn()) {
+        $asksAboutTheGoods = ShippingEligibility::isAsked();
+        if (!$asksAboutTheGoods && !AddressAbilities::isOn(AddressAbility::DeliveryOutsideMarkets)) {
             return null;
         }
 
@@ -120,7 +126,21 @@ class OrderController extends Controller
             ->whereKey($request['address_id'])
             ->first();
 
-        $decision = app(ShippingEligibility::class)->decide($cartGroupIds, $address?->country, $address?->city_id);
+        if (app(ShippingOfAChangedAddress::class)->workOutAgain(cartGroupIds: $cartGroupIds, addressId: $address?->id)) {
+            return response()->json(['message' => translate('shipping_price_is_another_one_for_this_address')], 403);
+        }
+        if (!$asksAboutTheGoods) {
+            return null;
+        }
+
+        $decision = app(ShippingEligibility::class)->decide(
+            cartGroupIds: $cartGroupIds,
+            destination: $address?->country,
+            cityId: $address?->city_id,
+            place: PlaceAsked::of($address),
+            address: $address,
+            method: $method,
+        );
 
         if ($decision->allowed) {
             return null;
@@ -130,6 +150,7 @@ class OrderController extends Controller
             'message' => translate($decision->reasons[0]),
             // Every reason, so an app can show them all rather than one at a time.
             'reasons' => array_map(static fn (string $reason): string => translate($reason), $decision->reasons),
+            ...($decision->otherCarriers === [] ? [] : ['other_carriers' => $decision->otherCarriers]),
         ], 403);
     }
 
@@ -284,6 +305,7 @@ class OrderController extends Controller
     {
         app(TriesAtCheckout::class)->countAnOrder(request: $request);
         app(WaysToPay::class)->assertMayPayANewOrder(method: $method, isAGuest: $user === 'offline', cartGroupIds: $cartGroupIds);
+        app(StartAtTheDoor::class)->assertMayPayWithoutAGateway(request: $request, method: $method, couponCode: $request['coupon_code'], addressId: $request['address_id']);
     }
 
     public function place_order(Request $request): JsonResponse
@@ -310,7 +332,7 @@ class OrderController extends Controller
             return $refusal;
         }
 
-        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY)) {
             return $refusal;
         }
 
@@ -446,7 +468,7 @@ class OrderController extends Controller
             return $refusal;
         }
 
-        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request, method: 'offline_payment')) {
             return $refusal;
         }
 
@@ -583,7 +605,7 @@ class OrderController extends Controller
             return $refusal;
         }
 
-        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+        if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request, method: 'pay_by_wallet')) {
             return $refusal;
         }
 

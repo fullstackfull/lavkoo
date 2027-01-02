@@ -63,6 +63,7 @@ class MigrationRegisterIsCompleteTest extends TestCase
         'morphs' => 'a pair of columns, and no migration of this programme uses it',
         'charset' => 'the character set of a new table',
         'collation' => 'the collation of a new table',
+        'primary' => 'a key of several columns; those are added by calls of their own',
     ];
 
     private function repositoryRoot(): string

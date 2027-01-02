@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Fulfillment\Stock\StopsTheSale;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Advertising\AdEvents;
 use App\Services\Analytics\Analytics;
@@ -120,12 +121,7 @@ class CartManager
             ->get();
 
         foreach ($cartItems as $item) {
-            $item->discount = getProductPriceByType(
-                product: $item->product,
-                type: 'discounted_amount',
-                result: 'value',
-                price: $item->price
-            );
+            $item->discount = self::discountOfTheProduct(line: $item);
         }
 
         return app(BundleDiscount::class)->addTo(lines: $cartItems);
@@ -154,12 +150,7 @@ class CartManager
             })->get();
 
             foreach ($cartItems as $item) {
-                $item->discount = getProductPriceByType(
-                    product: $item->product,
-                    type: 'discounted_amount',
-                    result: 'value',
-                    price: $item->price
-                );
+                $item->discount = self::discountOfTheProduct(line: $item);
             }
         return app(BundleDiscount::class)->addTo(lines: $cartItems);
     }
@@ -186,12 +177,7 @@ class CartManager
             ->get();
 
         foreach ($cartItems as $item) {
-            $item->discount = getProductPriceByType(
-                product: $item->product,
-                type: 'discounted_amount',
-                result: 'value',
-                price: $item->price
-            );
+            $item->discount = self::discountOfTheProduct(line: $item);
         }
         return app(BundleDiscount::class)->addTo(lines: $cartItems)->groupBy('cart_group_id');
     }
@@ -383,9 +369,17 @@ class CartManager
     /** What comes off one unit now: the product's own discount worked out again, never the one the row was saved with, and the unit's share of what a set takes off. */
     public static function discountOfAUnit(Cart $line): float
     {
-        $ofTheProduct = (float) getProductPriceByType(product: $line->product, type: 'discounted_amount', result: 'value', price: $line->price);
+        $ofTheProduct = self::discountOfTheProduct(line: $line);
 
         return $line->bundleDiscount > 0 ? $ofTheProduct + $line->bundleDiscount / $line->quantity : $ofTheProduct;
+    }
+
+    /** What comes off one unit without any set: the discount of the product, or the price of the group the customer buys in, whichever is lower to pay. */
+    public static function discountOfTheProduct(Cart $line): float
+    {
+        return (float) getProductPriceByType(
+            product: $line->product, type: 'discounted_amount', result: 'value', price: $line->price, variant: $line->variant, quantity: (int) $line->quantity,
+        );
     }
 
     /** What a line comes to, with what is taken off it counted in whole coins. */
@@ -612,7 +606,7 @@ class CartManager
         }
 
 
-        $getProductDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
+        $getProductDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price, variant: $string, quantity: (int) $request['quantity']);
 
         $cartArray += [
             'customer_id' => ($user == 'offline' ? $guestId : $user['id']),
@@ -802,7 +796,7 @@ class CartManager
         }
 
 
-        $getProductDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
+        $getProductDiscount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price, variant: $request['variant_key'], quantity: (int) $request['quantity']);
         $cartArray = [
             'customer_id' => $customerId,
             'product_id' => $request['id'],
@@ -1185,6 +1179,9 @@ class CartManager
                     $status = false;
                 }
                 if ($status && app(UnitsHeldWhilePaying::class)->areHeldFromThis(line: $cart, product: $product)) {
+                    $status = false;
+                }
+                if ($status && app(StopsTheSale::class)->of(product: $product, variantKey: (string) $cart['variant'], units: (int) $cart->quantity)) {
                     $status = false;
                 }
             } else {

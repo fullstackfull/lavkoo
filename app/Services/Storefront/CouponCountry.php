@@ -251,7 +251,7 @@ final class CouponCountry
             $currencyCode = StorefrontResolver::fromConfig()->currencyOf($country);
             $decimals = app(StorefrontCurrency::class)->decimalsOf($currencyCode);
 
-            return self::written(coupons: $coupons, write: static fn (float $amount): string => besideItsCode(written: amountInFigures(amount: $amount, decimals: $decimals), currencyCode: $currencyCode));
+            return self::written(coupons: $coupons, write: static fn (float $amount): string => besideItsCode(written: amountInFigures(amount: $amount, decimals: $decimals, currencyCode: $currencyCode), currencyCode: $currencyCode));
         }
 
         return app(StorefrontCurrency::class)->within(

@@ -45,7 +45,7 @@
             <ol class="k-counter__top">
                 @foreach ($places as $place)
                     @php($column = $money['columns'][$place])
-                    <li style="--k-i: {{ $place }}" @if ($column) tabindex="0" data-k-tip="{{ $time->wholeNameOf($place) }}" data-k-tip-note="{{ translate('came_in') }} {{ $column['says']['came'] }} — {{ translate('went_out') }} {{ $column['says']['went'] }}" @endif>
+                    <li style="--k-i: {{ $place }}" @if ($column) tabindex="0" data-k-tip="{{ $time->wholeNameOf($place) }}" data-k-tip-note="{{ translate('came_in') }} {{ $column['says']['came'] }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('went_out') }} {{ $column['says']['went'] }}" @endif>
                         <span class="k-counter__stack is-up" aria-hidden="true">@foreach ($column['came'] ?? [] as $source => $coins)<i class="k-coin{{ $coins ? '' : ' is-thin' }}" data-k-from="{{ $source }}" style="--k-many: {{ max(1, $coins) }}"></i>@endforeach</span>
                         <span class="k-counter__name"><span>{{ $time->isNamed($place) ? $time->nameOf($place) : '' }}</span>@if ($time->belongsTo($place))<small>{{ $time->belongsTo($place) }}</small>@endif</span>
                         <span class="k-counter__stack is-down" aria-hidden="true">@foreach ($column['went'] ?? [] as $source => $coins)<i class="k-coin{{ $coins ? '' : ' is-thin' }}" data-k-from="{{ $source }}" style="--k-many: {{ max(1, $coins) }}"></i>@endforeach</span>

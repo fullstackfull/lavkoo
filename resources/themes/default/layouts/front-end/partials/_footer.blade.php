@@ -1,4 +1,6 @@
 @use('App\Services\Payments\MethodsThisMarketCanCollectWith')
+@use('App\Services\Payments\Doors\ContextOfADoor')
+@use('App\Services\Payments\Doors\WaysToPayHere')
 @use('App\Services\Storefront\StorefrontPaymentMethods')
 {{-- Themed footer (Theme Builder "footer" page): when the published version composes footer
      sections they replace this built-in footer wholesale — same replace-not-stack contract as the
@@ -26,14 +28,16 @@
     ])->filter(fn ($row) => trim((string) $row['value']) !== '');
 
     $__gateways = collect();
+    $__waysHere = null;
     try {
-        $__gateways = app(MethodsThisMarketCanCollectWith::class)->keep(methods: \App\Models\Setting::where(['settings_type' => 'payment_config', 'is_active' => 1])->get())
+        $__waysHere = app(WaysToPayHere::class)->atLarge(context: app(ContextOfADoor::class));
+        $__gateways = ($__waysHere?->rows() ?? app(MethodsThisMarketCanCollectWith::class)->keep(methods: \App\Models\Setting::where(['settings_type' => 'payment_config', 'is_active' => 1])->get()))
             ->map(function ($gateway) {
                 $extra = json_decode($gateway->additional_data ?? '{}');
                 $image = $extra?->gateway_image ?? null;
                 $path = $image && file_exists(base_path('storage/app/public/payment_modules/gateway_image/' . $image))
                     ? dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image/' . $image)
-                    : null;
+                    : ($extra?->logo_url ?? null);
 
                 return ['title' => $extra?->gateway_title ?: ucwords(translateIfKnown(str_replace('_', ' ', $gateway->key_name))), 'image' => $path];
             });
@@ -46,7 +50,8 @@
     if ($__storefrontPaymentMethods->isSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT)) {
         $__gateways = collect();
     }
-    $__cashOnDeliveryIsSwitchedOff = $__storefrontPaymentMethods->isSwitchedOff(method: StorefrontPaymentMethods::CASH_ON_DELIVERY);
+    $__cashOnDeliveryIsSwitchedOff = $__storefrontPaymentMethods->isSwitchedOff(method: StorefrontPaymentMethods::CASH_ON_DELIVERY)
+        || !($__waysHere?->allowsOwnWay(StorefrontPaymentMethods::CASH_ON_DELIVERY) ?? true);
 @endphp
 
 <footer class="lk-foot rtl" role="contentinfo" @if (($__experience['components']['footer'] ?? 'brand') === 'brand') data-lk-scheme="dark" @endif>

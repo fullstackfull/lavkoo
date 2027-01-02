@@ -56,8 +56,10 @@ final class GatewayConfig
         public readonly array $invoiceLookupProof,
         /** The company gateway account this connection is, or null for the platform's own. */
         public readonly ?int $accountId = null,
-        /** The storefront country that account belongs to, or null for the platform's own. */
+        /** The storefront country the payment is of, or null for the platform's own. */
         public readonly ?string $country = null,
+        /** The country that account is of at MyFatoorah, whose host alone its key goes to. Another than the payment's only where assignments govern it. */
+        public readonly ?string $homeOfTheAccount = null,
     ) {
     }
 

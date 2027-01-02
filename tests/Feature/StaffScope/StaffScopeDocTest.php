@@ -157,12 +157,12 @@ class StaffScopeDocTest extends TestCase
         // refusal, the payouts screen's six, and the routing screen's four. 65 with the finder of the goods the forms of these screens name.
         // 75 with the page of a batch and its calling back, what a commission rule is about, the four papers of the settlements and the
         // questions about a product.
-        $this->assertStringContainsString('the rule of each of their 75 actions', $this->doc);
-        $this->assertSame(75, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertStringContainsString('the rule of each of their 105 actions', $this->doc);
+        $this->assertSame(105, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         // And the count does not move with the money switch: with it on the payout actions take their own rules in place of `none`, so the
         // doc's figure describes the registry in either state.
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
-        $this->assertSame(75, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertSame(105, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => false]);
         // Slice 6: the ten integration controllers and the four cost controllers, and the doc states both figures beside the registries.
         $integrations = array_sum(array_map(static fn (string $controller): int => count(StaffIntegrationRoutes::rulesOf($controller)), StaffIntegrationRoutes::controllers()));

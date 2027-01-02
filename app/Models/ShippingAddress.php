@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property bool $is_default
  * @property int|null $region_id
  * @property int|null $city_id
+ * @property int|null $geo_place_id
  * @property string|null $district
  * @property string|null $national_address
  *
@@ -62,6 +63,7 @@ class ShippingAddress extends Model
         'city_id',
         'district',
         'national_address',
+        'geo_place_id',
     ];
 
     /**
@@ -75,6 +77,7 @@ class ShippingAddress extends Model
         'is_default' => 'boolean',
         'region_id' => 'integer',
         'city_id' => 'integer',
+        'geo_place_id' => 'integer',
     ];
 
     public function region(): BelongsTo

@@ -497,6 +497,23 @@
         "state": "composed",
         "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."
     },
+    "resources/views/admin-views/marketplace/suggested-orders.blade.php": {
+        "name": "Suggested orders",
+        "kind": "page",
+        "windows": [
+            "buying-terms"
+        ],
+        "forms": [
+            "admin.marketplace.purchase-orders.suggested.count",
+            "admin.marketplace.purchase-orders.suggested.draft",
+            "admin.marketplace.purchase-orders.suggested.terms",
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Bottles that run dry along the coming weeks with the count of goods at each stop, under them each product with how much to order, and a foot that counts the drafts, one for each supplier."
+    },
     "resources/views/admin-views/marketplace/suppliers.blade.php": {
         "name": "Suppliers",
         "kind": "page",
@@ -512,7 +529,7 @@
             "admin.marketplace.suppliers.update",
             "to its own address"
         ],
-        "fields": 8,
+        "fields": 11,
         "old look": 0,
         "state": "composed",
         "composed": "Ivory plates at the end of a road: who sends the goods, and beside each the van with its products, how many pieces are still to come and on which day."
@@ -531,7 +548,7 @@
             "admin.marketplace.warehouses.transfer",
             "to its own address"
         ],
-        "fields": 11,
+        "fields": 22,
         "old look": 0,
         "state": "composed",
         "composed": "A street of buildings at night, each with the boxes that stand in it, the lamp over the first one and its shutters down where it is closed; one product, found by its name, is followed through all of them and put or moved from there."

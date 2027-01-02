@@ -112,7 +112,7 @@ final class CrossBorderRouteRateBook
     public function record(string $source, string $destination, array $figures, bool $active, ?int $adminId = null): int
     {
         $from = $this->marketNamed($source);
-        $to = $this->marketNamed($destination);
+        $to = DestinationsOutsideMarkets::mayBeNamed(strtoupper(trim($destination))) ? strtoupper(trim($destination)) : $this->marketNamed($destination);
 
         if ($from === $to) {
             throw new RouteRateNotRecorded('a market ships inside its own country by its own rules, so there is no route to price');
@@ -126,7 +126,8 @@ final class CrossBorderRouteRateBook
             throw new RouteRateNotRecorded('the route rate table has not been migrated');
         }
 
-        $currency = $this->currencyOf($to);
+        // Nobody trades in a country without a shop of ours, so its parcels are priced in the money of the market that sells them.
+        $currency = $this->currencyOf(DestinationsOutsideMarkets::isAMarket($to) ? $to : $from);
 
         if ($currency === null) {
             throw new RouteRateNotRecorded(

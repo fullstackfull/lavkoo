@@ -4074,7 +4074,7 @@ environment and for an independent review board. Their words on the six are kept
 | 6 | Dynamic market management is completed, and tried with SA, AE, KW, QA, BH, OM, EG and SY, the last two added from the panel | No country is opened in production |
 
 **Refused, and why.** Reading decision 4 as an opening of level 3: it says itself that it is not. Marking an order delivered or cancelled, answering a customer, and sending notifications from the phone: they are not among the
-functions named, so they stay on the web. Taking a share of a discount from a shop on the platform's word alone: the decision asks for the shop's consent.
+functions named, so they stay on the web *(2026-12-31: a later decision of the owner opened four acts, each with a permission of its own that is off until it is given; it stands under its own heading in this file)*. Taking a share of a discount from a shop on the platform's word alone: the decision asks for the shop's consent.
 
 **What changes.** Code on branches only, under F-045 to F-049. Every new permission is off until somebody gives it.
 
@@ -4195,3 +4195,29 @@ code itself or sends it to be compared, and whether it needs the field to open a
 switched off (`GCC_MARKET_WALLETS_SHADOW`), so the test world shows four lines of difference after purchases in Saudi Arabia (DEF-M-10); the ledger itself is right. Bengali, Spanish and Hindi words of the staff screens are still missing (DEF-CRAWL-31).
 
 **Proof.** The rows of these defects in `docs/final-validation/defects.jsonl`.
+
+## 2027-01-02 — The owner agrees to the lines of the lists, the new checks and the merge
+
+**What was asked, and answered.** The question named three things: to write the lines of `GUARD-LINES-ALL.md` into the lists, to add the tests of the new work to the checks of GitHub, and to merge the 21 pull requests of `claude/all-together` into `main` of the websites and the apps after the checks, without deploying and without switching anything on. The owner: «موافق على الكل».
+
+**What is decided.**
+
+- The lists hold the lines of parts A and B of [`GUARD-LINES-ALL.md`](GUARD-LINES-ALL.md), and the two apps the lines of their own lists.
+- `tests/Feature/{DirectSupply,Geography,Odoo,PaymentEngine,Wholesale}` and `tests/Unit/Odoo` run on both real engines and in the strict run.
+- The websites are merged first, and then the apps.
+
+**What does not change.** No gateway, carrier, market, price or connection with Odoo is switched on. Nothing is deployed, and no migration is run on a server: the owner does both, shop by shop, after a backup.
+
+**What was not asked.** Whether FastPay and First Iraqi Bank stand in the list of ways to pay that is shown to a shop (part C, 2).
+
+## 2027-01-02 — The owner agrees to the lines of four more lists
+
+**What was asked, and answered.** The new work was missing from four lists that stand in tests and were not in `GUARD-LINES-ALL.md`: who adds a product, who changes a price or a quantity, who changes the price of a digital file, and the addresses of payment. The owner was asked whether its lines may be written there: «موافق اكتب الأسطر».
+
+**What is decided.**
+
+- `BringsInProducts` is named as the one that brings in a product of Odoo. The product arrives switched off, and only where the owner chose that products come from Odoo.
+- Two writes of `TakesPrices` and one of `HearsVariants` are counted among the writes of prices and stock, 35 in all, and `TakesPrices` among the writers of a digital file's price. Each changes the one product that was locked by its number.
+- The page of Ziina and the three of the code of MTN Cash are named as pages of a payment the engine opened. For any other payment they do not exist.
+
+**What does not change.** No rule of these lists is looser, and nothing is switched on.

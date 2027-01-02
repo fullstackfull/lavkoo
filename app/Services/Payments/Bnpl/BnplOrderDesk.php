@@ -7,6 +7,7 @@ use App\Models\BnplAttemptOperation;
 use App\Models\BnplPaymentAttempt;
 use App\Models\Order;
 use App\Models\RefundRequest;
+use App\Services\Refund\NotHandedOver;
 use App\Services\Refund\WhatAnOrderGaveBack;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\RefundPayout;
@@ -268,7 +269,7 @@ final class BnplOrderDesk
     }
 
     /** A person sends some or all of what was taken back to the customer, through the provider. */
-    public function refund(BnplPaidOrder $paid, string $amount, ?string $reason, string $requestKey, int $by): BnplOperationResult
+    public function refund(BnplPaidOrder $paid, string $amount, ?string $reason, string $requestKey, int $by, ?NotHandedOver $said = null): BnplOperationResult
     {
         return $this->ask($paid->promise, fn (BnplProvider $provider): BnplOperationResult => $this->settlement->refund(
             attempt: $paid->promise,
@@ -278,6 +279,7 @@ final class BnplOrderDesk
             reason: $reason,
             requestedBy: $by,
             requestedByType: 'admin',
+            said: $said,
         ));
     }
 

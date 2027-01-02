@@ -2,9 +2,11 @@
 @import "../mixins";
 @import "markets/street";
 @import "markets/register";
+@import "markets/plots";
 @import "markets/toward";
 @import "markets/desk";
 @import "markets/places";
+@import "markets/world";
 
 .content.container-fluid form > .k-save { margin-inline: 0; }
 .content.container-fluid ol > li { margin-bottom: 0; }

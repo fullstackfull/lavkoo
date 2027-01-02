@@ -112,6 +112,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsureAuctionsAreOffered::class,
             // A list that leaves a panel as a file leaves a line in the audit trail.
             \App\Http\Middleware\RecordWhatIsDownloaded::class,
+            // Prices are worked out in the name of who is signed in, on the website and in the app of the customers and at no other door.
+            \App\Http\Middleware\SellAtTheCustomersPrices::class,
         ]);
         $middleware->group('api', [
             // The operator's own ceiling, `api_requests_per_minute`, read at request time and keyed per
@@ -128,6 +130,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // JSON directly rather than through Resource classes, so there is no type to reflect —
             // this is the only way the portal can describe a response without somebody typing it.
             \App\Http\Middleware\RecordApiResponseShape::class,
+            \App\Http\Middleware\SellAtTheCustomersPrices::class,
         ]);
         /*
         |--------------------------------------------------------------------------
@@ -212,6 +215,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Names the way to pay a route takes (storefront.method:cash_on_delivery) and refuses it in a storefront that has switched it off (D2-V2).
             'storefront.method' => \App\Http\Middleware\EnsureStorefrontOffersPaymentMethod::class,
+            // Refuses an order or a payment of a customer whose e-mail is unknown, in a market that asks for one. No market does until the panel says so.
+            'storefront.email' => \App\Http\Middleware\EnsureTheCustomersEmailIsKnown::class,
             // Adopted by the admin screens that work on the products of one country, so their money is that country's (GCC-05).
             'money.market' => \App\Http\Middleware\ScopeMoneyToMarket::class,
             // Asks an employee to type their own password again before an action that changes who may do what (G-14). Off by default.
@@ -237,7 +242,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // these must never be part of it. (The `app/Exceptions/Handler.php` that used to carry such a list was never the handler in use,
         // and round 19 deleted it.)
         $exceptions->dontFlash([
-            'fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets',
+            'fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets', 'api_key',
             \App\Services\Staff\AdminStepUp::PASSWORD_FIELD,
         ]);
 

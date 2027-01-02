@@ -60,10 +60,12 @@
                 "online_payment": "bool",
                 "order_on_one_page": "bool",
                 "outside_sellers": "bool",
+                "product_cards": "bool",
                 "product_facts": "bool",
                 "product_questions": "bool",
                 "wallet": "bool",
-                "wallet_topup": "bool"
+                "wallet_topup": "bool",
+                "wholesale_prices": "bool"
             },
             "sellers": {
                 "auctions": "bool",
@@ -73,12 +75,14 @@
                 "coupons_for_chosen_items": "bool",
                 "digital_products": "bool",
                 "outside_sellers": "bool",
+                "product_cards": "bool",
                 "product_facts": "bool",
                 "product_questions": "bool",
                 "seller_answers_reviews": "bool",
                 "seller_changes_orders": "bool",
                 "seller_registration": "bool",
                 "seller_till": "bool",
+                "sellers_have_wholesale_prices": "bool",
                 "writing_helper": "bool"
             },
             "version": "int"
@@ -163,10 +167,12 @@
             "online_payment": "bool",
             "order_on_one_page": "bool",
             "outside_sellers": "bool",
+            "product_cards": "bool",
             "product_facts": "bool",
             "product_questions": "bool",
             "wallet": "bool",
-            "wallet_topup": "bool"
+            "wallet_topup": "bool",
+            "wholesale_prices": "bool"
         },
         "forgot_password_verification": "null",
         "free_delivery_over_amount": "null",

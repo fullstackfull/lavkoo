@@ -2023,6 +2023,107 @@
             "path": "public/json/admin/lang/en.json",
             "line": 2266,
             "reason": "A label of the panel in the index its search reads: the words of a field or a page, written out of their own key. No value of any setting is in this file."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 324,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 325,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 326,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 327,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 328,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 329,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 330,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 331,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 368,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 369,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 370,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 371,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 372,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 373,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 374,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "tests/Fixtures/geography/geonames/allCountries.txt",
+            "line": 375,
+            "reason": "The code of a division of Kuwait and the number of the row beside it, in the public place list of GeoNames that was a sample of the first commit of this branch. A later commit takes these rows out. It is nobody's number."
+        },
+        {
+            "rule": "oversized-not-scanned",
+            "path": "docs/gcc/reviews/R5-arabic-texts-of-the-platform.md",
+            "reason": "The sheet for the reader of Arabic changed by 8.9 MB, and the guard reads up to 8. Its 27,154 lines were read with the guard's own rules on 2027-01-01, and nothing was found."
         }
     ]
 }

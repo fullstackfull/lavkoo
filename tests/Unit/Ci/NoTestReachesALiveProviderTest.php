@@ -86,6 +86,21 @@ class NoTestReachesALiveProviderTest extends TestCase
         'identitytoolkit.googleapis.com',
         'oauth2.googleapis.com',
         'otp.lynomia.com',
+        'api.thewayl.com',
+        'test-api.kashier.io',
+        'test-fep.kashier.io',
+        'api.kashier.io',
+        'fep.kashier.io',
+        'api-v2.ziina.com',
+        'www.geonames.org',
+        'download.geonames.org',
+        'fib.stage.fib.iq',
+        'api.tryoto.com',
+        'staging-api.tryoto.com',
+        'app.bosta.co',
+        'api-fulfillment.bosta.co',
+        'api.flextock.com',
+        'apitest.asiapay.iq',
     ];
 
     /**
@@ -106,6 +121,8 @@ class NoTestReachesALiveProviderTest extends TestCase
         'dashboard.flutterwave.com',
         'dashboard.nexmo.com',
         'pharmacyksa.com',
+        'docs.ziina.com',
+        'creativecommons.org',
     ];
 
     /**
@@ -135,6 +152,10 @@ class NoTestReachesALiveProviderTest extends TestCase
             'the host appears inside a payment_url STORED on a row, which is read back and asserted, not fetched',
         'tests/Fixtures/MyFatoorah/what-a-payment-with-no-account-sent.php' =>
             'a recording of what was sent to a stand-in for the provider, kept as data for a test to compare with; nothing in it sends anything',
+        'tests/Support/Fulfillment/BostaSimulator.php' => 'the host is compared with the address of a request that was faked; the simulator only answers',
+        'tests/Support/Fulfillment/FlextockSimulator.php' => 'the host is where the faked requests of Flextock are answered; the simulator sends none',
+        'tests/Feature/PaymentEngine/Iraq/Wayl/APaymentThroughWaylTest.php' => 'WaylTestCase fakes the provider before every case (SimulatedWayl); the host is compared with what was asked',
+        'tests/Feature/PaymentEngine/Iraq/AsiaPay/APaymentOnThePageOfAsiaPayTest.php' => 'AsiaPayTestCase fakes the provider before every case (SimulatedAsiaPay); the host is compared with what was asked',
     ];
 
     public function test_every_test_that_names_a_provider_endpoint_fakes_it(): void

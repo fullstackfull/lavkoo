@@ -4,6 +4,10 @@ namespace App\Console;
 
 use App\Services\Backup\BackupPlan;
 use App\Services\Documents\LongSheets;
+use App\Services\Geography\Matching\CarrierPlacesSwitch;
+use App\Services\Geography\GeographySwitch;
+use App\Services\Geography\Works\DirectoryWorks;
+use App\Services\Odoo\Contracts\RunsByTheClock;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\ChecksOfTheMoney;
@@ -40,6 +44,10 @@ class ScheduleDefinition
         $schedule->command('ads:tell-sales')->everyMinute()->withoutOverlapping(30);
         $schedule->command('product-feed:write')->hourlyAt(41)->withoutOverlapping(120);
 
+        // Which offer of a shared card stands first, for what no saved product tells of: a delivery table, a rating, a clearance sale that ran out. Nothing while the shop has it off.
+        $schedule->command('product-cards:keep')->everyTenMinutes()->withoutOverlapping(30);
+        $schedule->command('product-cards:keep --find')->hourlyAt(27)->withoutOverlapping(60);
+
         // Mature vendor earnings out of the return window and roll up settlements. Order earnings are
         // recorded pending with an available_at; `--release` matures a delivered order's earning to
         // available so the seller can be settled and paid. Without this run nothing ever matures and no
@@ -50,6 +58,9 @@ class ScheduleDefinition
         // Holds what the people of the shop earn against their orders, after the sellers' run because both read the same days of holding. It pays nobody, and reads
         // nothing while the shop has it off.
         $schedule->command('creators:commissions')->dailyAt('02:40')->withoutOverlapping();
+
+        // How fast the goods sell, for the orders the shop suggests. It reads nothing while the suggestions are off.
+        $schedule->command('buying:count-paces')->dailyAt('00:50')->withoutOverlapping(120)->runInBackground();
 
         // Hides the pages of people nothing happened on for a long time, only where the shop has both switches for it on.
         $schedule->command('profiles:hide-quiet')->dailyAt('02:55')->withoutOverlapping();
@@ -126,6 +137,11 @@ class ScheduleDefinition
         $schedule->command('fulfillment:sync --only=products,inventory --due')->everyFiveMinutes()->withoutOverlapping(60)->runInBackground()->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:sync --only=cities')->weekly()->sundays()->at('03:30')->withoutOverlapping(60)->when((bool) config('fulfillment.enabled'));
         $schedule->command('fulfillment:prune')->dailyAt('03:50');
+        // Reads for under a minute at a time and goes on where it stopped; while the places of the carriers are switched off, nothing is started.
+        $schedule->command('geography:carrier-places')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(static fn (): bool => app(CarrierPlacesSwitch::class)->isOn());
+        // One at a time by a lock of its own that a killed run gives back, so what was cut goes on with the next minute.
+        $schedule->command('geography:go-on')->everyMinute()->runInBackground()->when(static fn (): bool => app(GeographySwitch::class)->isOn() && app(DirectoryWorks::class)->hasSomethingToDo());
+        $schedule->command('geography:refresh')->monthlyOn(5, '02:40')->when(static fn (): bool => app(GeographySwitch::class)->looksForNewReleases());
 
         /*
         | Sales channels (Amazon, Trendyol) and operational costs.
@@ -165,6 +181,12 @@ class ScheduleDefinition
         $schedule->command('odoo:enqueue')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('odoo:drain')->everyTenMinutes()->withoutOverlapping(30)->when((bool) config('odoo.enabled'));
         $schedule->command('odoo:reconcile')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground()->when((bool) config('odoo.enabled'));
+        // What the shop and Odoo tell each other (docs/odoo/engine.md). Nothing leaves before the centre has opened a scope and a domain in it.
+        $schedule->command('odoo:tell')->everyMinute()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:hear')->everyMinute()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
+        // Goods, prices and partners that changed past the models, and the lines of a price list whose day has come (docs/odoo/trade.md).
+        $schedule->command('odoo:trade-sweep')->dailyAt('03:40')->withoutOverlapping(120)->runInBackground()->when((bool) config('odoo.enabled'));
+        $schedule->command('odoo:trade-prices')->everyTenMinutes()->withoutOverlapping(30)->runInBackground()->when((bool) config('odoo.enabled'));
         $schedule->command('channels:prune')->dailyAt('03:55');
         $schedule->command('channels:dispatch')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground()->when(config('sales_channels.managed_dispatch_enabled') && config('sales_channels.buyer_data_transfer_enabled'));
         $schedule->command('channels:dispatch-sync')->everyFiveMinutes()->withoutOverlapping(30);
@@ -243,6 +265,9 @@ class ScheduleDefinition
         | the shop switches it off in the panel, and the command reads that switch.
         */
         $schedule->command(FollowsUpPayments::COMMAND)->everyTenMinutes()->withoutOverlapping(30);
+
+        // Lays the statements of the gateways beside their payments. It reads and writes nothing while the shop does not keep them.
+        $schedule->command('payments:settlements')->hourlyAt(47)->withoutOverlapping(60);
 
         /*
         | Whether orders, payments, settlements and refunds still agree, every night. Both only read and end with a failure
@@ -329,6 +354,12 @@ class ScheduleDefinition
         // so a server that was asleep then, or a copy that failed, is caught up with.
         if (app(BackupPlan::class)->isOn()) {
             $schedule->command('shop:backup --due')->hourlyAt(20)->withoutOverlapping(360)->runInBackground();
+        }
+
+        // What the parts of Odoo put on the clock from their own providers.
+        foreach (app()->tagged(RunsByTheClock::TAG) as $part) {
+            /** @var RunsByTheClock $part */
+            $part->putOn($schedule);
         }
     }
 }

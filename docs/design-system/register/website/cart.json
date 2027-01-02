@@ -6,6 +6,7 @@
             "#coupon-code-ajax",
             "to its own address"
         ],
+        "tables": 1,
         "fields": 7,
         "old look": 0,
         "state": "composed",

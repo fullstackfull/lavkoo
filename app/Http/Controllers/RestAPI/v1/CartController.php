@@ -137,7 +137,7 @@ class CartController extends Controller
                     }
                 }
 
-                $data['discount'] = getProductPriceByType(product: $data['product'], type: 'discounted_amount', result: 'value', price: $data['price']);
+                $data['discount'] = CartManager::discountOfTheProduct(line: $data);
                 unset($data['product']['variation']);
                 return $data;
             });

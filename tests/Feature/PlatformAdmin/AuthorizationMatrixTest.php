@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsDailyManagementWorld;
+use Tests\Support\ExpenseRoutesOfThePhone;
 use Tests\Support\LoadsPassportKeys;
 
 /**
@@ -62,7 +63,8 @@ class AuthorizationMatrixTest extends PlatformAdminTestCase
             // answers about all of them and is asked as it always was, so the market is added rather than sent to everything.
             $asked = in_array($route->getName(), self::ONE_MARKET_ROUTES, true) ? $uri . '?market=' . self::MANAGED_MARKET : $uri;
 
-            $this->json($method, $asked, [], $this->bearer($this->tokenReaching($route, $tokens)))->assertOk();
+            // The expenses are not there while their switch is off, and it is off here.
+            $this->json($method, $asked, [], $this->bearer($this->tokenReaching($route, $tokens)))->assertStatus(isset(ExpenseRoutesOfThePhone::READS[$route->getName()]) ? 404 : 200);
         }
     }
 

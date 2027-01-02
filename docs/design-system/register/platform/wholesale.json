@@ -1,0 +1,52 @@
+{
+    "resources/views/admin-views/wholesale/group.blade.php": {
+        "name": "Group",
+        "kind": "page",
+        "forms": [
+            "admin.wholesale.groups.delete",
+            "admin.wholesale.groups.update",
+            "admin.wholesale.members.delete",
+            "admin.wholesale.members.store",
+            "to its own address"
+        ],
+        "fields": 14,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The goods of the group stand beside a flight of steps that goes down the more pieces are taken, each step a price with who it is for; above it one line asks for a new one, below it the sheet; then who buys in it, and beside both what holds for the group"
+    },
+    "resources/views/admin-views/wholesale/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.wholesale.groups.store"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the groups bought this month beside the prices of everybody on the dark stage; then a tag for each group as full as what is left of the price, with its members and prices; a new group is a small sheet beside them"
+    },
+    "resources/views/admin-views/wholesale/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "For each currency what the groups paid, what everybody would have paid and the difference, then a line for each group with a measure of its share"
+    },
+    "resources/views/admin-views/wholesale/requests.blade.php": {
+        "name": "Requests",
+        "kind": "page",
+        "forms": [
+            "admin.wholesale.requests.accept"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each request is a letter with the name of the business, its number and what they wrote, answered where it is read: into a group, or turned down with a word"
+    }
+}

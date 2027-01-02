@@ -29,7 +29,12 @@
         } catch (\Throwable) {
             $symbol = '';
         }
-        $formatted = trim($symbol . ' ' . amountWithoutCode(amount: $value));
+        try {
+            $figure = amountWithoutCode(amount: $value);
+        } catch (\Throwable) {
+            $figure = (string) $value;
+        }
+        $formatted = trim($symbol . ' ' . $figure);
     }
 @endphp
 

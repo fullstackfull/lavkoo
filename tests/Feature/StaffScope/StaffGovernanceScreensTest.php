@@ -260,7 +260,7 @@ class StaffGovernanceScreensTest extends TestCase
     public function test_the_survey_counts_what_it_found(): void
     {
         $this->assertSame(
-            [StaffGovernanceInventory::MASTER_ONLY => 3, StaffGovernanceInventory::SCOPED => 1, StaffGovernanceInventory::NOT_NEEDED => 13, StaffGovernanceInventory::OUT => 2],
+            [StaffGovernanceInventory::MASTER_ONLY => 3, StaffGovernanceInventory::SCOPED => 1, StaffGovernanceInventory::NOT_NEEDED => 16, StaffGovernanceInventory::OUT => 5],
             StaffGovernanceInventory::countsByStatus()
         );
     }

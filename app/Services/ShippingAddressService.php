@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Address\AddressAbility;
 use App\Enums\Address\AddressChannel;
 use App\Services\Address\AddressCatalog;
 use App\Services\Address\AddressCountry;
@@ -13,6 +14,11 @@ use App\Models\ShippingAddress;
 use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Fulfillment\Support\MarketPostalCode;
 use App\Services\Fulfillment\Support\SaudiPhone;
+use App\Services\Geography\Address\AddressAbilities;
+use App\Services\Geography\Address\PlaceOfAnAddress;
+use App\Services\Geography\Address\PlacesOfAnAddressForm;
+use App\Services\Geography\Address\PlacesOfTheStandingLists;
+use App\Services\Geography\Data\Place;
 use App\Services\Storefront\StorefrontCatalog;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +41,7 @@ class ShippingAddressService
 
     private const AMEND_ATTEMPTS = 3;
 
-    public function __construct(private readonly AddressCatalog $catalog)
+    public function __construct(private readonly AddressCatalog $catalog, private readonly PlaceOfAnAddress $places, private readonly PlacesOfAnAddressForm $listed)
     {
     }
 
@@ -115,6 +121,7 @@ class ShippingAddressService
 
         $country = $input['country'] ?? $existing?->country ?? null;
         $this->assertPostalCode(zip: $input['zip'] ?? null, country: is_scalar($country) ? (string) $country : null);
+        $input = $this->places->read(input: $input, country: $country);
 
         if (!AddressCountry::isSaudi($country)) {
             if (array_key_exists('phone', $input)) {
@@ -156,21 +163,38 @@ class ShippingAddressService
      */
     private function placeOfAnotherMarket(array $input, ?object $existing, mixed $country, AddressChannel $channel): array
     {
-        $dropped = $existing !== null && $this->isStructured($existing) ? $this->clearedPlace() : [];
-        $code = AddressCountry::isoCode(is_scalar($country) ? (string) $country : null);
+        $dropped = $existing !== null && $this->isStructured($existing) && !$this->staysInItsPlaceOfTheDirectory(input: $input, existing: $existing, country: $country) ? $this->clearedPlace() : [];
+        $code = $this->countryWithPlaces(is_scalar($country) ? (string) $country : null);
 
-        if (!$this->checksPlacesOf($code)) {
-            return $dropped;
+        if (AddressAbilities::isOn(AddressAbility::PlacesForm)) {
+            $place = $this->places->ofTheDirectory(input: $input, country: $code, held: $this->integer(data_get($existing, 'geo_place_id')));
+            if ($place !== null) {
+                return $this->placeOfTheDirectory(place: $place, input: $input, market: $code, channel: $channel);
+            }
+            if ($code !== null && $dropped === [] && $this->listed->formOfTheDirectory($code) !== null && $this->mustNameAPlace(market: $code, channel: $channel)
+                && (int) data_get($existing, 'geo_place_id') < 1) {
+                throw ValidationException::withMessages(['city_id' => [translate('address_city_invalid')]]);
+            }
         }
 
         $regionId = $this->integer($input['region_id'] ?? null);
         $cityId = $this->integer($input['city_id'] ?? null);
+
+        if (!$this->checksPlacesOf($code)) {
+            // The form that begins with the country sends no place where the country has none: one that is named is of another country.
+            if (($regionId !== null || $cityId !== null) && AddressAbilities::isOn(AddressAbility::PlacesForm)) {
+                throw ValidationException::withMessages(['city_id' => [translate('address_place_of_another_country')]]);
+            }
+
+            return $dropped;
+        }
 
         if ($regionId === null && $cityId === null && !$this->mustNameAPlace(market: $code, channel: $channel)) {
             return $dropped;
         }
 
         $errors = [];
+        $asksByLevels = AddressAbilities::isOn(AddressAbility::PlacesForm);
         $region = $regionId === null ? null : $this->catalog->region($regionId, onlyActive: true);
 
         if ($region === null || strtoupper((string) $region->country_code) !== $code) {
@@ -180,15 +204,68 @@ class ShippingAddressService
 
         $city = ($cityId === null || $region === null) ? null : $this->catalog->activeCityInRegion($cityId, $region->id);
 
-        if ($city === null) {
+        // "My area is missing": the level above it is chosen and the name of the area is written, where the channel does not have to name a place.
+        $writesTheCity = $asksByLevels && $cityId === null && trim((string) (is_scalar($input['city'] ?? null) ? $input['city'] : '')) !== '' && !$this->mustNameAPlace(market: $code, channel: $channel);
+
+        if ($city === null && !$writesTheCity) {
             $errors['city_id'] = [translate('address_city_invalid')];
+        }
+
+        $district = $asksByLevels ? $this->district($input['district'] ?? null) : null;
+        if ($district === false) {
+            $errors['district'] = [translate('address_district_invalid')];
         }
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
 
-        return ['region_id' => $region->id, 'city_id' => $city->id, 'city' => $city->name_ar];
+        return ['region_id' => $region->id, 'city_id' => $city?->id] + $this->withoutAPlaceOfTheDirectory()
+            + ($city === null ? [] : ['city' => $city->name_ar])
+            + ($asksByLevels && (array_key_exists('district', $input) || $existing !== null) ? ['district' => $district] : []);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     * @throws ValidationException
+     */
+    private function placeOfTheDirectory(Place $place, array $input, string $market, AddressChannel $channel): array
+    {
+        $isATown = $place->level === PlacesOfTheStandingLists::LEVEL_CITY;
+        $written = is_scalar($input['city'] ?? null) ? trim((string) $input['city']) : '';
+        if (!$isATown && ($written === '' || $this->mustNameAPlace(market: $market, channel: $channel))) {
+            throw ValidationException::withMessages(['city_id' => [translate('address_city_invalid')]]);
+        }
+
+        $district = $this->district($input['district'] ?? null);
+        if ($district === false) {
+            throw ValidationException::withMessages(['district' => [translate('address_district_invalid')]]);
+        }
+
+        return ['geo_place_id' => PlacesOfAnAddressForm::directoryIdOf($place->id), 'region_id' => null, 'city_id' => null, 'national_address' => null]
+            + ($isATown ? ['city' => $place->names['ar'] ?? $place->name] : [])
+            + (array_key_exists('district', $input) ? ['district' => $district] : []);
+    }
+
+    /** Whether an edit that names no place leaves the address where its place of the directory is: the same country, and the city as it was written down. */
+    private function staysInItsPlaceOfTheDirectory(array $input, object $existing, mixed $country): bool
+    {
+        return (int) data_get($existing, 'geo_place_id') > 0
+            && !$this->resetsStalePlace(input: $input, existing: $existing)
+            && AddressCountry::anyCountryIsoCode(is_scalar($country) ? (string) $country : null) === AddressCountry::anyCountryIsoCode($existing->country ?? null);
+    }
+
+    /** The country whose lists an address is held to: one of the markets, and with the form that starts with the country any country that has places. */
+    private function countryWithPlaces(?string $country): ?string
+    {
+        return AddressCountry::isoCode($country) ?? (AddressAbilities::isOn(AddressAbility::PlacesForm) ? AddressCountry::anyCountryIsoCode($country) : null);
+    }
+
+    /** Whether an address of this country has to name a place of the lists on this channel, for the form that says so beforehand. */
+    public function mustNameAPlaceOf(string $country, AddressChannel $channel): bool
+    {
+        return AddressCountry::isSaudi($country) ? $this->requiresStructured($country, $channel) : $this->mustNameAPlace(market: $country, channel: $channel);
     }
 
     /**
@@ -203,22 +280,23 @@ class ShippingAddressService
             return false;
         }
 
-        $market = AddressCountry::isoCode($country);
+        $market = $this->countryWithPlaces($country);
 
-        return $market === 'SA' || ($this->checksPlacesOf($market) && $this->listsThePlacesOf($market));
+        return $market === 'SA' || ($market !== null && AddressAbilities::isOn(AddressAbility::PlacesForm) && $this->listed->formOfTheDirectory($market) !== null)
+            || ($this->checksPlacesOf($market) && $this->listsThePlacesOf($market));
     }
 
     /** Whether an address of another market is held to that market's lists: the switch is on and the market has places. */
     private function checksPlacesOf(?string $market): bool
     {
         return $market !== null
-            && ((bool) config('address.other_markets_places', false) || in_array($market, (array) config('address.markets_whose_places_are_checked'), true))
+            && (AddressAbilities::isOn(AddressAbility::PlacesForm) || (bool) config('address.other_markets_places', false) || in_array($market, (array) config('address.markets_whose_places_are_checked'), true))
             && AddressRegion::query()->where('country_code', $market)->where('is_active', true)->exists();
     }
 
     private function listsThePlacesOf(string $market): bool
     {
-        return in_array(StorefrontCatalog::country(), [null, $market], true);
+        return AddressAbilities::isOn(AddressAbility::PlacesForm) || in_array(StorefrontCatalog::country(), [null, $market], true);
     }
 
     private function mustNameAPlace(string $market, AddressChannel $channel): bool
@@ -314,10 +392,16 @@ class ShippingAddressService
             : MarketPhone::nationalNumberFor($market, $phone) !== null;
     }
 
+    /** @return array<string, null> what an address that names a city of the lists that stand says of the directory */
+    private function withoutAPlaceOfTheDirectory(): array
+    {
+        return AddressSchema::placeColumnReady() ? ['geo_place_id' => null] : [];
+    }
+
     /** The columns of an address that no longer names a place of the list. */
     private function clearedPlace(): array
     {
-        return array_fill_keys(self::STRUCTURED_COLUMNS, null);
+        return array_fill_keys(self::STRUCTURED_COLUMNS, null) + $this->withoutAPlaceOfTheDirectory();
     }
 
     /**
@@ -358,7 +442,7 @@ class ShippingAddressService
     {
         $cityId = is_array($address) ? ($address['city_id'] ?? null) : ($address->city_id ?? null);
 
-        return $cityId !== null && $cityId !== '' && (int) $cityId > 0;
+        return ($cityId !== null && $cityId !== '' && (int) $cityId > 0) || (int) data_get($address, 'geo_place_id') > 0;
     }
 
     /**
@@ -409,6 +493,7 @@ class ShippingAddressService
             'city_id' => $city->id,
             'district' => $district,
             'national_address' => $nationalAddress,
+            ...$this->withoutAPlaceOfTheDirectory(),
             'city' => $city->name_ar,
             'country' => AddressCountry::LEGACY_NAME,
         ];
@@ -433,7 +518,7 @@ class ShippingAddressService
     /** @param array<string, mixed> $input */
     private function sentStructuredFields(array $input): bool
     {
-        foreach (['region_id', 'city_id', 'national_address'] as $field) {
+        foreach (['region_id', 'city_id', 'place_id', 'national_address'] as $field) {
             if (isset($input[$field]) && $input[$field] !== '') {
                 return true;
             }
@@ -451,7 +536,7 @@ class ShippingAddressService
     private function structuredInput($request): array
     {
         $input = [];
-        foreach (self::STRUCTURED_COLUMNS as $field) {
+        foreach ([...self::STRUCTURED_COLUMNS, 'place_id'] as $field) {
             if (isset($request[$field])) {
                 $input[$field] = $request[$field];
             }

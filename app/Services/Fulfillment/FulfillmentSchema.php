@@ -17,13 +17,22 @@ final class FulfillmentSchema
 
     private static ?bool $productColumn = null;
 
+    private static ?bool $accounts = null;
+
     private static ?bool $shipmentsNameTheirAccount = null;
 
-    private static ?bool $accountsKeepTheirOwnLists = null;
+    /** @var list<string>|null the columns of a list an account keeps, read once: two questions below are answered from them */
+    private static ?array $columnsOfAList = null;
 
     public static function ready(): bool
     {
         return self::$ready ??= Schema::hasTable('provider_fulfillments') && Schema::hasTable('provider_fulfillment_items');
+    }
+
+    /** Is there a table the accounts of the carriers are kept in? */
+    public static function accountsReady(): bool
+    {
+        return self::$accounts ??= Schema::hasTable('integration_settings');
     }
 
     /** Has the `products.fulfillment_provider` column been added yet? */
@@ -41,14 +50,33 @@ final class FulfillmentSchema
     /** Are the lists of a country's own account kept apart from the platform-wide one's? (`2027_02_22_100100`) */
     public static function accountsKeepTheirOwnLists(): bool
     {
-        return self::$accountsKeepTheirOwnLists ??= Schema::hasColumn('provider_catalog_items', 'country');
+        return in_array('country', self::columnsOfAList(), true);
+    }
+
+    /** Can a carrier have more accounts than one in a country, each with lists of its own? (`2027_09_11_100000`) */
+    public static function countriesCanHaveFurtherAccounts(): bool
+    {
+        return self::accountsKeepTheirOwnLists() && in_array('account_id', self::columnsOfAList(), true);
+    }
+
+    /** Is it kept which of a supplier's lists an item was found in? (`2027_09_11_100100`) */
+    public static function itemsSayWhichSupplyTheyAreOf(): bool
+    {
+        return in_array('product_type', self::columnsOfAList(), true);
+    }
+
+    /** @return list<string> */
+    private static function columnsOfAList(): array
+    {
+        return self::$columnsOfAList ??= Schema::getColumnListing('provider_catalog_items');
     }
 
     public static function flush(): void
     {
+        self::$accounts = null;
         self::$ready = null;
         self::$productColumn = null;
         self::$shipmentsNameTheirAccount = null;
-        self::$accountsKeepTheirOwnLists = null;
+        self::$columnsOfAList = null;
     }
 }

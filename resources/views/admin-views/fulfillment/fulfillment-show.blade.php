@@ -11,6 +11,9 @@
         $action = static fn (string $name): string => route('admin.fulfillment-providers.fulfillments.action', ['id' => $fulfillment->id, 'action' => $name]);
         $country = $fulfillment->accountCountry();
         $carrier = config('fulfillment.providers.' . $fulfillment->provider . '.label', $fulfillment->provider);
+        // An account that stood before shows its charge to everybody who opens this page, as it always did.
+        $mayReadTheCharge = $fulfillment->accountId() < \App\Models\CarrierAccount::FIRST_NUMBER
+            || app(\App\Services\Fulfillment\Centre\LogisticsRights::class)->mayReadCosts(country: $fulfillment->order?->storefront_country);
         $signs = ['created_at' => 'plus', 'submitted_at' => 'send', 'shipped_at' => 'truck', 'delivered_at' => 'check', 'cancelled_at' => 'close', 'returned_at' => 'undo', 'failed_at' => 'alert'];
     @endphp
     <x-k.area name="supply" script />
@@ -67,23 +70,28 @@
             <div>
                 <section class="k-parcel__goods">
                     <h2 class="k-title">{{ translate('items') }}</h2>
-                    @if ($fulfillment->items->isEmpty())<p class="k-rounds__quiet">{{ translate('no_goods_are_written_on_this_parcel') }}</p>@else
+                    @if ($ownUnits->isNotEmpty())
+                    <ul>@foreach ($ownUnits as $unit)<li><span></span><bdi>{{ $unit->title }}</bdi> <span class="k-num" dir="ltr">×{{ $unit->quantity }}</span></li>@endforeach</ul>
+                    @elseif ($fulfillment->items->isEmpty())<p class="k-rounds__quiet">{{ translate('no_goods_are_written_on_this_parcel') }}</p>@else
                     <ul>
                         @foreach ($fulfillment->items as $item)
                             <li>
                                 <span class="k-goods"><img src="{{ getStorageImages(path: $item->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="62" loading="lazy"><b class="k-num" dir="ltr">×{{ $item->quantity }}</b></span>
                                 <div><h3><bdi>{{ $item->name }}</bdi></h3><p>@if ($item->variant_key !== '')<span>{{ $item->variant_key }}</span>@endif<span>{{ translate('SKU') }}: <bdi class="k-num">{{ $item->external_sku ?? $item->sku ?? '—' }}</bdi></span><span>{{ translate('provider_product_id') }}: <bdi class="k-num">{{ $item->external_product_id ?? '—' }}</bdi></span></p></div>
-                                <span class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $item->line_total, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</span>
+                                <span class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $item->line_total, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</span>
                             </li>
                         @endforeach
                     </ul>
                     @endif
                     <dl>
-                        <div><dt>{{ translate('items_total') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->items_total, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
-                        <div><dt>{{ translate('shipping') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->shipping_allocation, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
-                        <div class="is-all"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->total_amount, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
+                        <div><dt>{{ translate('items_total') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->items_total, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</dd></div>
+                        <div><dt>{{ translate('shipping') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->shipping_allocation, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</dd></div>
+                        <div class="is-all"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->total_amount, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</dd></div>
                     </dl>
                 </section>
+
+                @includeWhen($fulfillment->provider === \App\Services\Fulfillment\Providers\Oto\OtoAccounts::CODE, 'admin-views.fulfillment.partials._oto-parcel')
+                @includeWhen(\App\Services\Fulfillment\OwnGoods\ParcelsOfOwnGoods::isFor($fulfillment->provider), 'admin-views.fulfillment.partials._own-parcel')
 
                 @if ($status === FulfillmentStatus::DryRun && !empty($fulfillment->meta['payload_preview']))
                     <section class="k-parcel__preview">
@@ -130,8 +138,8 @@
                         <div><dt>{{ translate('provider_status') }}</dt><dd>{{ $fulfillment->provider_status ?? '—' }}</dd></div>
                         @if ($fulfillment->warehouse_status)<div><dt>{{ translate('warehouse_status') }}</dt><dd>{{ $fulfillment->warehouse_status }} <small>({{ translate('warehouse_status_display_only') }})</small></dd></div>@endif
                         <div><dt>{{ translate('payment') }}</dt><dd>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}
-                            @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)<br>{{ translate('cash_to_collect') }}: <strong class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->cod_amount, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</strong>@endif</dd></div>
-                        @if ($fulfillment->provider_cost !== null)<div><dt>{{ translate('provider_charge') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->provider_cost, decimals: $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>@endif
+                            @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)<br>{{ translate('cash_to_collect') }}: <strong class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->cod_amount, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</strong>@endif</dd></div>
+                        @if ($fulfillment->provider_cost !== null && $mayReadTheCharge)<div><dt>{{ translate('provider_charge') }}</dt><dd class="k-num">{{ besideItsCode(written: amountInFigures(amount: (float) $fulfillment->provider_cost, decimals: $fulfillment->money_decimals, currencyCode: $fulfillment->currency), currencyCode: $fulfillment->currency) }}</dd></div>@endif
                         <div><dt>{{ translate('attempts') }}</dt><dd class="k-num">{{ $fulfillment->attempts }}@if ($fulfillment->reconcile_attempts)<br>{{ translate('reconcile_attempts') }}: {{ $fulfillment->reconcile_attempts }}@endif</dd></div>
                     </dl>
                 </section>

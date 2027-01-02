@@ -2,11 +2,14 @@
 
 namespace App\Services\Marketplace;
 
+use App\Enums\Odoo\OdooDomain;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Services\AuditLogger;
 use App\Services\Catalog\CostOfTheGoods;
+use App\Services\DirectSupply\Support\ShopNews;
 use App\Services\Marketplace\Batches\StockCause;
+use App\Services\Odoo\Data\LocalRef;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -32,7 +35,7 @@ class PurchaseOrderService
     /**
      * Create a draft purchase order with its lines.
      *
-     * @param array<int, array{product_id?: int|null, description?: string|null, sku?: string|null, qty_ordered: int, unit_cost?: float}> $items
+     * @param array<int, array{product_id?: int|null, variant?: string|null, description?: string|null, sku?: string|null, qty_ordered: int, unit_cost?: float}> $items
      */
     public function create(int|string $supplierId, int|string|null $sellerId, array $attributes, array $items, int|string|null $createdBy = null): PurchaseOrder
     {
@@ -78,7 +81,7 @@ class PurchaseOrderService
             'qty_received' => 0,
             'unit_cost' => $unitCost,
             'line_total' => round($qty * $unitCost, $decimals),
-        ]);
+        ] + (blank($item['variant'] ?? null) ? [] : ['variant' => $item['variant']]));
     }
 
     /** Place a draft order — it stops being editable and becomes receivable. */
@@ -91,9 +94,17 @@ class PurchaseOrderService
             return ['ok' => false, 'reason' => 'cannot_place_an_empty_order'];
         }
 
-        $po->status = PurchaseOrder::STATUS_ORDERED;
-        $po->ordered_at = now();
-        $po->save();
+        DB::transaction(static function () use ($po): void {
+            $po->status = PurchaseOrder::STATUS_ORDERED;
+            $po->ordered_at = now();
+            $po->save();
+            // What a seller of the marketplace buys is theirs and is told to nobody.
+            if ($po->seller_id === null) {
+                app(ShopNews::class)->tell(
+                    domain: OdooDomain::Purchasing, name: ShopNews::PURCHASE_ORDERED, of: new LocalRef(type: 'purchase_order', id: (string) $po->id, version: '1'), orderedBy: 'purchase_order:' . $po->id, country: null, company: null,
+                );
+            }
+        });
 
         $this->audit?->record(
             action: 'procurement.po_placed',
@@ -108,7 +119,7 @@ class PurchaseOrderService
      * Receive a quantity against one line: bump qty_received, increment the linked product's stock,
      * and re-derive the header status — all in one transaction with the product row locked.
      *
-     * @param string|null $variant which variant came, where the product has several
+     * @param string|null $variant which variant came, where the product has several; the one that was ordered, unless somebody says otherwise
      */
     public function receiveItem(PurchaseOrderItem $item, int $qty, int|string|null $receivedBy = null, ?string $variant = null, array $batch = []): array
     {
@@ -142,6 +153,7 @@ class PurchaseOrderService
             if ($item->product_id && Schema::hasTable('products')) {
                 $locked = DB::table('products')->where('id', $item->product_id)->lockForUpdate()->first();
                 if ($locked) {
+                    $variant ??= in_array($item->variant, InventoryService::kindsOf(variation: $locked->variation ?? null), true) ? $item->variant : null;
                     $shelved = app(InventoryService::class)->shelve(
                         locked: $locked,
                         units: $qty,

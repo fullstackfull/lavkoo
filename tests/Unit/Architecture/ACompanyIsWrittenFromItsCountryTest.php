@@ -137,6 +137,211 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Models/Profile/ProfileLedgerEntry.php' => ['$companyId' => 'function scopeOfTheChain('],
         // A payment account: the company registered for its country, whoever writes it. One that only switches an account off leaves it as it is filed.
         'app/Services/Payments/GatewayAccountWriter.php' => ['$filedUnder' => '$own = $this->companies->forCountry($country)?->id;'],
+        'app/Models/Odoo/OdooScopeRow.php' => [
+            '$this->legal_entity_id' => 'legalEntityId: $this->legal_entity_id,',
+        ],
+        'app/Services/Payments/Engine/Move/MovesAGateway.php' => [
+            '$plan->owner ?: null' => '$plan = static fn (string $from, mixed ...$more): MovePlan => new MovePlan(...[\'gateway\' => $gateway, \'market\' => $mar',
+        ],
+        'app/Services/Payments/Engine/Accounts/MerchantAccounts.php' => [
+            '$companyId ?: null' => '?int $companyId',
+        ],
+        'app/Services/Fulfillment/Decision/Trying/SamplesOfParcels.php' => [
+            'self::NO_COMPANY' => '\'seller\' => [\'market\' => $home, \'legal_entity_id\' => self::NO_COMPANY, \'branch\' => \'-\', \'channel\' => \'web\', \'seller_id\' => 0, \'supplier\' => \'-\', \'infl',
+        ],
+        'app/Services/Fulfillment/Decision/Trying/DraftOfAnOrder.php' => [
+            '$number($seller, \'legal_entity_id\')' => '$number = static fn (array $of, string $key): ?int => is_numeric($of[$key] ?? null) ? (int) $of[$key] : null',
+        ],
+        'app/Services/Fulfillment/Decision/Parcels/ParcelsOfGoods.php' => [
+            '$companies->count() === 1 ? $companies->first() : null' => '$companies = $lines->map->legalEntityId()->unique()',
+        ],
+        'app/Services/Accounting/Odoo/OdooDraftBuilder.php' => [
+            '$legalEntityId' => '$legalEntityId = null): OdooDraftResult',
+        ],
+        'app/Services/Odoo/Documents/Tills/TillDays.php' => [
+            '$scope->legalEntityId' => 'OdooScope $scope',
+        ],
+        'app/Services/Odoo/Documents/Tills/RecordsTillDays.php' => [
+            '$closed->company' => 'as $closed',
+        ],
+        'app/Services/Odoo/Documents/Tills/TellsTillDays.php' => [
+            '$event->legalEntityId' => 'ShopEvent $event',
+        ],
+        'app/Services/Odoo/Documents/Invoicing/TellsInvoices.php' => [
+            '$event->legalEntityId' => 'ShopEvent $event',
+        ],
+        'app/Services/Odoo/Documents/Invoicing/PaidOrderReader.php' => [
+            '$order->legal_entity_id === null ? null : (int) $order->legal_entity_id' => '$order = DB::table(\'orders\')->where(\'id\', $orderId)->first()',
+        ],
+        'app/Services/Odoo/Documents/Corrections/TellsCreditNotes.php' => [
+            '$event->legalEntityId' => 'ShopEvent $event',
+        ],
+        'app/Services/Odoo/Documents/State/DocumentBook.php' => [
+            '$scope->legalEntityId' => 'OdooScope $scope',
+        ],
+        'app/Services/Odoo/Documents/Dues/DuesOfTheShop.php' => [
+            '$legalEntityId' => '$legalEntityId = $paper->legal_entity_id === null ? null : (int) $paper->legal_entity_id',
+            '$entry->legal_entity_id' => '$entry = VendorLedgerEntry::query()->whereKey($entryId)->where([\'entry_type\' => VendorLedgerEntry::TYPE_PAYOUT, \'status',
+        ],
+        'app/Services/Odoo/Documents/Dues/TellsDues.php' => [
+            '$event->legalEntityId' => 'ShopEvent $event',
+            '$due->legalEntityId' => '$due = $this->dues->due(of: $event->of)',
+        ],
+        'app/Services/Odoo/Documents/Dues/TellsPayouts.php' => [
+            '$whose[1]' => '$whose = $this->dues->partnerAndCompany(of: $of)',
+        ],
+        'app/Services/Odoo/Documents/Recording/RecordsMoney.php' => [
+            '$this->companies->companyOf(orderId: $order->id)' => '$this->companies->companyOf(orderId: $order->id)',
+        ],
+        'app/Services/Odoo/Documents/Recording/AsksAgain.php' => [
+            '$document->legal_entity_id' => 'OdooDocument $document',
+        ],
+        'app/Services/Odoo/Documents/Recording/RecordsDues.php' => [
+            '$paper->legal_entity_id' => 'object $paper',
+            '$settlement->legal_entity_id' => 'object $settlement',
+            '$statement->legal_entity_id' => 'object $statement',
+            '$entry->legal_entity_id' => 'object $entry',
+            '$topUp->legal_entity_id' => 'object $topUp',
+            '$company' => '$company = ((int) $legalEntityId) ?: null',
+        ],
+        'app/Services/Odoo/Documents/Entries/RecordsEntries.php' => [
+            '$entry->legalEntityId' => '$entry = $this->entries->of(of: $of = new LocalRef(type: $type, id: (string) $row->id))',
+        ],
+        'app/Services/Odoo/Documents/Entries/EntriesOfTheShop.php' => [
+            '((int) ($row->legal_entity_id ?? 0)) ?: null' => '$row = DB::table(\'delivery_man_transactions\')->join(\'delivery_men\', \'delivery_men.id\', \'=\', \'delivery_man_transaction',
+        ],
+        'app/Services/Odoo/Expenses/ExpenseTaxes.php' => [
+            '$scope->legalEntityId' => 'OdooScope $scope',
+            '(int) $scope->legalEntityId' => 'OdooScope $scope',
+        ],
+        'app/Services/Odoo/StockAndOrders/Fulfilment/DeliveriesFromOdoo.php' => [
+            '$sale->legalEntityId' => '$sale = $this->sales->read($of)',
+        ],
+        'app/Services/Odoo/StockAndOrders/Orders/SalesOfTheShop.php' => [
+            '$this->companies->companyOf(orderId: $orderId)' => '$this->companies->companyOf(orderId: $orderId)',
+            '$mapping->account?->legal_entity_id === null ? null : (int) $mapping->account->legal_entity_id' => '$mapping = ExternalOrderMapping::query()->with([\'lines\', \'account\'])->find($mappingId)',
+        ],
+        'app/Services/Odoo/StockAndOrders/Orders/RecordsSales.php' => [
+            '$sale->legalEntityId' => '$sale = $this->sales->read($nameOf())',
+        ],
+        'app/Services/Odoo/StockAndOrders/Matching/OrdersToMatch.php' => [
+            '$sale->legalEntityId' => '$sale = $this->sales->read($local)',
+        ],
+        'app/Services/Odoo/StockAndOrders/Returns/RecordsReturns.php' => [
+            '$sale->legalEntityId' => '$sale = $this->sales->read($of)',
+        ],
+        'app/Services/Odoo/Channels/Statements/SourcesOfStatements.php' => [
+            '$company' => '$company = $this->holderOf(id: $told[\'legal_entity_id\'] ?? null, kind: $template->kind) ?? $account?->legal_entity_id ??',
+        ],
+        'app/Services/Odoo/Channels/Statements/StatementBook.php' => [
+            '$locked->source->legal_entity_id' => '$locked = ChannelStatementSource::query()->whereKey($source->id)->lockForUpdate()->firstOrFail()',
+        ],
+        'app/Services/Odoo/Channels/Bank/BankBook.php' => [
+            '$country === \'\' ? null : $this->companies->forCountry($country)?->id' => '$country = (string) ($told[\'storefront_country\'] ?? \'\')',
+        ],
+        'app/Services/Odoo/Taxes/TaxDecider.php' => [
+            '$question->legalEntityId' => 'TaxQuestion $question',
+        ],
+        'app/Services/Odoo/Taxes/SendingRehearsal.php' => [
+            '$entity->id' => 'LegalEntity $entity',
+        ],
+        'app/Services/Odoo/Taxes/Sources/ChannelOrderTaxes.php' => [
+            '(int) $entityId' => '$entityId = SalesChannelAccount::query()->whereKey($sale->account_id)->value(\'legal_entity_id\')',
+        ],
+        'app/Services/Odoo/Taxes/Sources/RefundTaxes.php' => [
+            '$entityId' => '$entityId = (int) $order->legal_entity_id',
+        ],
+        'app/Services/Odoo/Taxes/Sources/OrderTaxes.php' => [
+            '$entityId' => '$entityId = (int) $order->legal_entity_id',
+            '(int) $order->legal_entity_id' => 'Order $order',
+        ],
+        'app/Services/Odoo/Taxes/TaxFile.php' => [
+            '$entity->id' => 'LegalEntity $entity',
+            '$rule->legal_entity_id' => 'OdooTaxRule $rule',
+            '$legalEntityId' => 'int $legalEntityId',
+        ],
+        'app/Services/Odoo/Taxes/Ties/OdooTaxBook.php' => [
+            '$rule->legal_entity_id' => '$rule = OdooTaxRule::query()->find($tie->rule_id)',
+        ],
+        'app/Services/Odoo/Taxes/Ties/KindsWithoutALine.php' => [
+            '$rule->legal_entity_id' => 'OdooTaxRule $rule',
+        ],
+        'app/Services/Odoo/Taxes/Ties/TaxesOfADocument.php' => [
+            '$scope->legalEntityId' => 'OdooScope $scope',
+        ],
+        'app/Services/Odoo/Taxes/TaxDecisionBook.php' => [
+            '(int) $question->legalEntityId' => 'TaxQuestion $question',
+            '(int) $legalEntityId' => 'int $legalEntityId',
+        ],
+        'app/Services/Odoo/Taxes/TaxProposals.php' => [
+            'OdooTaxRule::REGISTER' => '[\'legal_entity_id\' => OdooTaxRule::REGISTER, \'country\' => $proposal[\'country\'], \'code\' => $proposal[\'code\'], \'version\' => 1],',
+        ],
+        'app/Services/Odoo/Taxes/TaxDesk.php' => [
+            '$legalEntityId' => 'int $legalEntityId',
+        ],
+        'app/Services/Odoo/Taxes/TaxCorrector.php' => [
+            '$legalEntityId' => 'int $legalEntityId',
+        ],
+        'app/Services/Odoo/Purchases/TaxesOfABill.php' => [
+            '(int) $bill->legal_entity_id' => 'SupplierBill $bill',
+            '$bill->legal_entity_id' => 'SupplierBill $bill',
+        ],
+        'app/Services/Odoo/Matching/ItemBook.php' => [
+            '$scope->legalEntityId' => 'OdooScope $scope',
+        ],
+        'app/Services/Odoo/Trade/RecordsTradeEvents.php' => [
+            '$scope->legalEntityId' => 'as $scope',
+        ],
+        'app/Services/Odoo/Engine/ScopeSettings.php' => [
+            '$legalEntityId' => '?int $legalEntityId',
+        ],
+        'app/Services/Odoo/Engine/TellingRun.php' => [
+            '$event->legal_entity_id' => '$event = $this->due()->whereKeyNot($seen)->orderBy(\'id\')->first()',
+        ],
+        'app/Services/Odoo/Engine/Outbox.php' => [
+            '$event->legalEntityId' => 'ShopEvent $event',
+        ],
+        'app/Services/DirectSupply/SupplierAccounts.php' => [
+            '$companyId' => '?int $companyId',
+        ],
+        'app/Services/DirectSupply/SupplyAgreements.php' => [
+            'self::ANY_COMPANY' => 'private const NARROWS = [\'provider_code\' => \'\', \'sales_channel\' => \'\', \'account_id\' => 0, \'storefront_country\' => \'\', \'legal_entity_id\' => self::ANY_C',
+            '(int) ($data[\'legal_entity_id\'] ?? 0)' => 'array $data',
+            '(int) $whose[\'company\']' => '$whose = $this->whose->of(sale: $sale)',
+        ],
+        'app/Services/DirectSupply/Support/ShopNews.php' => [
+            '$company' => '?int $company',
+        ],
+        'app/Services/DirectSupply/SupplierBills.php' => [
+            '((int) ($data[\'legal_entity_id\'] ?? 0)) ?: $corrected?->legal_entity_id' => 'array $data',
+            '$order->legal_entity_id' => 'DirectOrder $order',
+        ],
+        'app/Services/DirectSupply/ClosedBooks.php' => [
+            '(int) $companyId' => '?int $companyId',
+            '$companyId' => '?int $companyId',
+        ],
+        'app/Services/DirectSupply/DirectOrders.php' => [
+            '$whose[\'company\']' => '$whose = $this->whose->of(sale: $sale)',
+        ],
+        'app/Http/Controllers/Admin/Accounting/OdooTaxWhoController.php' => [
+            '$said[\'books_company\'] ?? null' => '$said = $request->validate([',
+        ],
+        'app/Http/Controllers/Admin/Accounting/OdooTaxReportController.php' => [
+            '$entity->id' => '$entity = TaxFile::isReady() ? $this->companies->toShow($request->input(TaxCompanies::COMPANY)) : null',
+        ],
+        'app/Http/Controllers/Admin/Accounting/OdooTaxRuleController.php' => [
+            '$rule->legal_entity_id' => '$rule = $this->rule($rule)',
+        ],
+        'app/Http/Controllers/Admin/Accounting/OdooTaxFileController.php' => [
+            '$entity->id' => '$entity = TaxFile::isReady() ? $this->companies->toShow($request->input(TaxCompanies::COMPANY)) : null',
+        ],
+        'app/Http/Controllers/Admin/Odoo/ConnectionController.php' => [
+            '[$companies === [] ? \'nullable\' : \'required\', \'integer\', Rule::in($companies)]' => '$companies = array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $this->centre->companies())',
+            'isset($asked[\'legal_entity_id\']) ? (int) $asked[\'legal_entity_id\'] : null' => '$asked = $this->asked($request, keyIs: \'required\')',
+        ],
+        'app/Http/Controllers/Admin/Odoo/StreamController.php' => [
+            '(int) $asked[\'legal_entity_id\']' => '$asked = $request->validate([\'is_open\' => [\'required\', \'boolean\'], \'reason\' => [\'required\', \'string\', \'max:190\']])',
+        ],
     ];
 
     private const MODEL = 'the model of a row that names its company: what it is filled with, how it is cast, whose it is';
@@ -153,7 +358,6 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Models/Scopes/StaffCountryCompanyRowScope.php' => 'narrows the rows to the companies of an employee',
         'app/Services/Accounting/Odoo/OdooAccountMap.php' => 'finds the mapping of a company',
         'app/Services/Accounting/Odoo/OdooBooksOfTheRequest.php' => 'shows the books of one company, and names the company of a row',
-        'app/Services/Accounting/Odoo/OdooDraftBuilder.php' => 'asks for the mapping of the company it posts for',
         'app/Services/Accounting/Odoo/OdooThreeWayReconciliation.php' => 'compares the figures of one company, and files the result through OdooSchema',
         'app/Models/Scopes/StaffCountryPayoutScope.php' => 'narrows the payouts to the companies of an employee',
         'app/Services/Staff/StaffCountryScope.php' => 'finds the country of the company a payout is drawn from',
@@ -204,10 +408,89 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/PlatformAdmin/PlatformSettlementFigures.php' => self::ANSWER,
         'app/Services/SalesChannels/Inventory/InventoryLocationMarket.php' => 'gives the column of the locations its name',
         'app/Services/Storefront/StorefrontCatalog.php' => 'gives the column of the products its name and asks whether the table has it',
+        'app/Models/DirectSupplyClosedBook.php' => self::MODEL,
+        'app/Models/OdooTaxRegistration.php' => self::MODEL,
+        'app/Models/OdooTaxRule.php' => self::MODEL,
+        'app/Models/OdooTaxGoodsClass.php' => self::MODEL,
+        'app/Models/CarrierAccount.php' => self::MODEL,
+        'app/Models/DirectOrder.php' => self::MODEL,
+        'app/Models/SupplierMoney.php' => self::MODEL,
+        'app/Models/OdooDocument.php' => self::MODEL,
+        'app/Models/OdooTaxSellingCompany.php' => self::MODEL,
+        'app/Models/OdooTaxDecision.php' => self::MODEL,
+        'app/Models/SupplierBill.php' => self::MODEL,
+        'app/Models/ChannelBankAccount.php' => self::MODEL,
+        'app/Models/Odoo/OdooEvent.php' => self::MODEL,
+        'app/Models/OdooTaxKindWithoutALine.php' => self::MODEL,
+        'app/Models/OdooTaxSendingSetting.php' => self::MODEL,
+        'app/Models/ChannelStatementSource.php' => self::MODEL,
+        'app/Models/SupplyAgreement.php' => self::MODEL,
+        'app/Models/OdooTaxTie.php' => self::MODEL,
+        'app/Services/Payments/Panel/Engine/AccountsOfTheEngine.php' => 'reads the company frozen with the payment or of its merchant account',
+        'app/Services/Payments/Engine/Sellers/WhoSells.php' => 'reads the company frozen with the payment or of its merchant account',
+        'app/Services/Payments/Engine/Routing/FitsAnAccount.php' => 'reads the company frozen with the payment or of its merchant account',
+        'app/Services/Payments/Settlements/OdooOfAPayment.php' => 'reads the company frozen with the payment or of its merchant account',
+        'app/Services/Payments/Settlements/Odoo/PaymentsToMatch.php' => 'reads the company frozen with the payment or of its merchant account',
+        'app/Services/Fulfillment/Centre/HistoryOfAnAccount.php' => 'reads the company of the order, to choose who ships it',
+        'app/Services/Fulfillment/Providers/Oto/OtoCheckout.php' => 'reads the company of the order, to choose who ships it',
+        'app/Services/Fulfillment/Decision/Rules/ConditionsOfARule.php' => 'reads the company of the order, to choose who ships it',
+        'app/Services/Fulfillment/Decision/Data/SellerAsked.php' => 'reads the company of the order, to choose who ships it',
+        'app/Services/Fulfillment/Decision/Parcels/GoodsLine.php' => 'reads the company of the order, to choose who ships it',
+        'app/Services/Odoo/Documents/Tills/TicketsOfADay.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Payments/TellsTopUps.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Choices/CostOfGoods.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Orders/OrdersOfAScope.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Data/PaidOrder.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Data/Due.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Dues/PartnerOfADue.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Entries/ShopEntry.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Documents/Entries/TellsEntries.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/StockAndOrders/Orders/SaleOfTheShop.php' => 'reads the company of the sale',
+        'app/Services/Odoo/Channels/Odoo/SettlementRowsToMatch.php' => 'reads the company of the source or of the account at the bank',
+        'app/Services/Odoo/Channels/Odoo/StatementTies.php' => 'reads the company of the source or of the account at the bank',
+        'app/Services/Odoo/Channels/Odoo/BankLinesFromOdoo.php' => 'reads the company of the source or of the account at the bank',
+        'app/Services/Odoo/Channels/Odoo/DocumentsOfASettlement.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Services/Odoo/Channels/Odoo/SettlementsToOdoo.php' => 'reads the company of the source or of the account at the bank',
+        'app/Services/Odoo/Taxes/TaxReport.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/Sources/GoodsClasses.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/Sources/TaxDays.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/TaxSwitches.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/Matching/TaxesToMatch.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/TaxRuleWatch.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/Who/WhoOwesTheTax.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/TaxRuleBook.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/Data/TaxQuestion.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Taxes/TaxPolicies.php' => 'reads the company of the question, the rule or the file',
+        'app/Services/Odoo/Purchases/SupplierBillsToMatch.php' => 'reads the company of the bill or of the request',
+        'app/Services/Odoo/Purchases/BillsInOdoo.php' => 'reads the company of the bill or of the request',
+        'app/Services/Odoo/Purchases/WriteTheBillInOdoo.php' => 'reads the company of the bill or of the request',
+        'app/Services/Odoo/Matching/MatchingScopes.php' => 'compares the company of a line with the one of the stream',
+        'app/Services/Odoo/Trade/Questions/TradeBoard.php' => 'reads the company of the stream',
+        'app/Services/Odoo/Data/OdooScope.php' => 'reads the company of the row and writes none',
+        'app/Services/Odoo/Data/ShopEvent.php' => 'reads the company of the row and writes none',
+        'app/Services/Odoo/Engine/Centre.php' => 'reads the company of the stream, which a person chose',
+        'app/Services/Odoo/Engine/ToldAlready.php' => 'reads the company of the stream, which a person chose',
+        'app/Services/Odoo/Engine/ScopeBook.php' => 'reads the company of the stream, which a person chose',
+        'app/Services/DirectSupply/DirectBillPosting.php' => 'reads the company of the sale, the bill or the agreement',
+        'app/Services/DirectSupply/Support/WhoseSale.php' => 'reads the company of the sale, the bill or the agreement',
+        'app/Http/Controllers/Admin/Fulfillment/WhoShips/AccountController.php' => 'reads the company of the order, to choose who ships it',
+        'app/Http/Controllers/Admin/Accounting/BankLineController.php' => 'shows the company, or asks whether the employee may see it',
+        'app/Http/Controllers/Admin/Accounting/OdooTaxSourcesController.php' => 'shows the company, or asks whether the employee may see it',
+        'app/Http/Controllers/Admin/Accounting/SettlementController.php' => 'shows the company, or asks whether the employee may see it',
+        'app/Http/Controllers/Admin/Odoo/Documents/DocumentChoiceController.php' => 'hands the company of the record on to the paper in Odoo',
+        'app/Http/Controllers/Admin/Odoo/Purchases/SupplierAccountController.php' => 'reads the company of the bill or of the request',
+        'app/Http/Controllers/Admin/Odoo/Purchases/BillController.php' => 'reads the company of the bill or of the request',
+        'app/Http/Controllers/Admin/Odoo/Purchases/SwitchController.php' => 'reads the company of the bill or of the request',
+        'app/Http/Requests/Admin/Odoo/Purchases/SupplierBillRequest.php' => 'reads the company of the bill or of the request',
+        'app/Http/Requests/Admin/Odoo/Purchases/AgreementRequest.php' => 'reads the company of the bill or of the request',
+        'app/Repositories/DirectSupply/DirectSupplyRepository.php' => 'reads the company of the sale, the bill or the agreement',
+        'app/Console/Commands/OdooTaxesDecideCommand.php' => 'reads the company of the row and writes none',
+        'app/Services/Odoo/Channels/Odoo/CarrierTransfersToMatch.php' => 'asks for the transfers of carriers in the company of the scope',
+        'app/Services/Odoo/Channels/Bank/TransfersOfCarriers.php' => 'compares the company of a bank account with the one of the market of a transfer',
     ];
 
     /** The lists of columns that are copied from the order to the money it caused, with the country and the company in one list. */
-    private const COPIED_WITH_THE_COUNTRY = ['app/Services/Storefront/LedgerAttribution.php', 'app/Services/Storefront/RefundOrderMoney.php'];
+    private const COPIED_WITH_THE_COUNTRY = ['app/Services/Payments/Engine/Move/MovesAGateway.php', 'app/Services/Storefront/LedgerAttribution.php', 'app/Services/Storefront/RefundOrderMoney.php'];
 
     public function test_every_place_that_writes_a_company_says_where_it_takes_it_from(): void
     {

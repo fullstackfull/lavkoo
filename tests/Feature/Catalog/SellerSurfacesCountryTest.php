@@ -91,7 +91,8 @@ class SellerSurfacesCountryTest extends TestCase
             }
         }
 
-        $this->assertSame([], $offenders, 'a seller\'s list cannot hold two countries\' products; the day it can, these views need the label (and this test the new list)');
+        // The one page of the seller that names a country: a group of traders belongs to a market, and the seller may sell in several.
+        $this->assertSame(['vendor-views/wholesale/index.blade.php'], $offenders, 'a seller\'s list cannot hold two countries\' products; the day it can, these views need the label (and this test the new list)');
     }
 
     // ---- why a seller's list holds one country -----------------------------------------------------------------------------------

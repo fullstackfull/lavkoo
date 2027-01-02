@@ -6,6 +6,7 @@ use App\Models\User as CustomerOfTheCode;
 use App\Services\Address\AddressSchema;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\Providers\Oto\OtoSchema;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\OrderCustomsQuote;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\Support\LanguageFiles;
+use Tests\Support\NamesOfProvidersAreMadeUp;
 use Tests\Support\RefusesASilentColumnRead;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\Structure\RealStructure;
@@ -57,7 +59,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        NamesOfProvidersAreMadeUp::inThisApplication();
         FulfillmentSchema::flush();
+        OtoSchema::flush();
         AddressSchema::flush();
         StorefrontCatalog::flush();
         // The shop's installed language list, memoised statically because `collapse()` is called once per section of every page. A test that

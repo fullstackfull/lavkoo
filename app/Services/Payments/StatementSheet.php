@@ -42,6 +42,49 @@ final class StatementSheet
             : self::readText(text: self::inUtf8(text: $text), columns: $columns, needed: $needed);
     }
 
+    /** @return list<list<string|null>> the first rows as they stand, for a person who has to say which column is which */
+    public static function firstRows(string $file, int $most = self::LINES_ABOVE_THE_HEADER): array
+    {
+        $text = file_get_contents($file);
+        if ($text === false) {
+            return [];
+        }
+        if (str_starts_with($text, self::AN_EXCEL_FILE_BEGINS_WITH)) {
+            return self::firstOf(rows: self::rowsOfExcel(file: $file), most: $most);
+        }
+
+        $handle = fopen('php://temp', 'r+b');
+        fwrite($handle, self::inUtf8(text: $text));
+        $widest = [];
+        foreach (self::BETWEEN_COLUMNS as $between) {
+            rewind($handle);
+            $rows = self::firstOf(rows: self::rowsOfText(handle: $handle, between: $between), most: $most);
+            if (max([0, ...array_map(count(...), $rows)]) > max([0, ...array_map(count(...), $widest)])) {
+                $widest = $rows;
+            }
+        }
+        fclose($handle);
+
+        return $widest;
+    }
+
+    /**
+     * @param iterable<int, list<string|null>> $rows
+     * @return list<list<string|null>>
+     */
+    private static function firstOf(iterable $rows, int $most): array
+    {
+        $first = [];
+        foreach ($rows as $row) {
+            $first[] = $row;
+            if (count($first) === $most) {
+                break;
+            }
+        }
+
+        return $first;
+    }
+
     /** How a name is compared: lower-cased, with spaces and hyphens read as underscores. */
     public static function nameOf(string $written): string
     {
@@ -150,7 +193,10 @@ final class StatementSheet
             default => null,
         };
 
-        return $encoding === null ? $text : (string) mb_convert_encoding($text, 'UTF-8', $encoding);
+        $text = $encoding === null ? $text : (string) mb_convert_encoding($text, 'UTF-8', $encoding);
+
+        // Left there, the mark stands before the quote of the first name, which is then no quoted cell.
+        return preg_replace('/^\x{FEFF}/u', '', $text) ?? $text;
     }
 
     /** A number that must stay text is written as ="12" or with an apostrophe before it. */

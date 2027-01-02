@@ -48,6 +48,11 @@
                             </section>
                         @endforeach
                     </div>
+                    @if ($report['notes'] !== [])
+                        <x-k.word>
+                            <ul class="k-voyage__problems">@foreach ($report['notes'] as $note)<li dir="ltr">{{ $note }}</li>@endforeach</ul>
+                        </x-k.word>
+                    @endif
                     @if ($report['problems'] !== [])
                         <x-k.word tone="warning">
                             <p><b>{{ translate('address_import_problems') }}</b></p>

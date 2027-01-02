@@ -377,6 +377,7 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
         'app/Repositories/AdminWalletRepository.php' => 'the repository the chain-aware readers and writers go through',
         'app/Services/Marketplace/PlatformWalletChain.php' => 'the chain itself: the one place that says which row an amount belongs to',
         'app/Services/Money/WhatABalanceIsCountedIn.php' => 'reads which currencies opened a row of their own, for the label of the dashboard card, and no amount',
+        'app/Services/Odoo/Documents/Register/DocumentEvents.php' => 'names the table in the register of what is told to Odoo, and neither reads nor writes an amount of it',
         'app/Services/Refund/TheCommissionOfARefund.php' => 'takes the commission a refund gives the shop back off what the platform earned, in the chain of the order',
         'app/Services/Settlement/AWalletSaleAtAShopsTill.php' => 'holds what a customer’s wallet paid at a shop’s till, in the chain of the order, and lets go of it when the sale is cancelled',
         'app/Services/Settlement/DeliverySettlement.php' => 'the one booking of the platform’s share of a delivered order, which both the panels and the APIs now call',

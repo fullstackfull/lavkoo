@@ -28,6 +28,14 @@
         "state": "composed",
         "composed": "The account to pay into reads like a paper with a button to copy each line and the sum at its foot; under it only what shows that the money was sent."
     },
+    "resources/themes/default/web-views/partials/_plans-to-choose.blade.php": {
+        "name": "Plans to choose",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each plan as a card to choose with its total, its fees and its terms; none is chosen for the customer, and the one they looked at beside the price is marked."
+    },
     "resources/themes/default/web-views/partials/_productSEOMetaContentData.blade.php": {
         "name": "ProductSEOMetaContentData",
         "kind": "answer",
@@ -41,6 +49,7 @@
         "forms": [
             "to its own address"
         ],
+        "tables": 1,
         "fields": 4,
         "old look": 0,
         "state": "composed",
@@ -59,5 +68,37 @@
         "old look": 0,
         "state": "composed",
         "composed": "What the field of the header finds: products with picture, brand and price one goes to, everything for the word as the last line, and when nothing is found which words found nothing and the way to the departments."
+    },
+    "resources/themes/default/web-views/partials/_way-of-delivery.blade.php": {
+        "name": "Way of delivery",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The ways a basket may be brought as large choices, the shop's own first, with the day each arrives, the carrier's places under the one that needs them, and the hours last."
+    },
+    "resources/themes/default/web-views/partials/pay-plans/_plan.blade.php": {
+        "name": "Plan",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One company with its payments as beads whose size is the share of each, the line of the plan above them and the total under them."
+    },
+    "resources/themes/default/web-views/partials/pay-plans/_row.blade.php": {
+        "name": "Row",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One plan as a line of the comparison: today, then, how often, in total, the fees and the terms, each with its name on a phone."
+    },
+    "resources/themes/default/web-views/partials/pay-plans/_tab.blade.php": {
+        "name": "Tab",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The mark of one company as the button that shows its plan."
     }
 }

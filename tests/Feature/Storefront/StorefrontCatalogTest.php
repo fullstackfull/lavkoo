@@ -394,12 +394,15 @@ class StorefrontCatalogTest extends TestCase
             'app/Observers/ProductTrailObserver.php',
             'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
+            'app/Services/Odoo/StockAndOrders/Orders/SalesOfTheShop.php',
+            'app/Services/Odoo/Trade/RecordsTradeEvents.php',
             'app/Services/Payments/Bnpl/Providers/TabbyProvider.php',
             'app/Services/PlatformAdmin/Management/PlatformOwnProducts.php',
             'app/Services/ProductService.php',
             'app/Services/SellerIntelligence/Producers/InventoryRiskProducer.php',
             'app/Services/SellerIntelligence/Producers/PricingRiskProducer.php',
             'app/Services/SellerIntelligence/Producers/StaleInventoryProducer.php',
+            'app/Services/Wholesale/WholesalePrices.php',
             'app/Utils/OrderManager.php',
         ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));
     }

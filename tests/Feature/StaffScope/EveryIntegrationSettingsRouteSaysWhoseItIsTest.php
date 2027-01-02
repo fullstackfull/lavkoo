@@ -59,6 +59,12 @@ class EveryIntegrationSettingsRouteSaysWhoseItIsTest extends TestCase
             'why' => 'a market\'s own mail account, and it asks which markets the employee holds itself, when it lists and again when it writes (NotificationAccountBoard, NotificationAccountWriter)',
             'actions' => ['index', 'saveMailAccount', 'sendTestMail'],
         ],
+        \App\Http\Controllers\Admin\Accounting\SettlementController::class => ['why' => 'the statements of one company: ScopeStatementsToStaffCountries answers 404 for another', 'actions' => ['index', 'open', 'source', 'needs', 'example', 'change', 'preview', 'look', 'again', 'take', 'takeFromTheInterface', 'statement', 'decideKind', 'decideRepeat', 'approve', 'takeBack', 'announce', 'share', 'endPayout']],
+        \App\Http\Controllers\Admin\Accounting\BankLineController::class => ['why' => 'the bank lines of one company, by the same middleware', 'actions' => ['index', 'open', 'account', 'take', 'payout', 'fee', 'reverse', 'decideRepeat', 'takeBack']],
+        \App\Http\Controllers\Admin\Odoo\MatchingController::class => ['why' => 'what differs at one company: NarrowOdooMatchingToStaff answers 404 for another', 'actions' => ['index', 'file', 'record', 'compare']],
+        \App\Http\Controllers\Admin\Odoo\MatchingEventController::class => ['why' => 'one event of one company, by the same middleware', 'actions' => ['show', 'again', 'describe', 'ask', 'tie']],
+        \App\Http\Controllers\Admin\Odoo\MatchingRulesController::class => ['why' => 'the rules of one company, by the same middleware', 'actions' => ['index', 'answer', 'switches', 'limit']],
+        \App\Http\Controllers\Admin\Odoo\MatchingClosingController::class => ['why' => 'the months of one company, by the same middleware', 'actions' => ['ask', 'index', 'show', 'file', 'freeze']],
     ];
 
     /** The actions a rule lets through whoever asks, and what makes that true of each. */

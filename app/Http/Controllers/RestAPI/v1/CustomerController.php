@@ -24,6 +24,7 @@ use App\Services\Storefront\OrderMarketReading;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Geography\Address\PlaceOfAnAddress;
 use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\CustomerAccountDeletionGuardService;
@@ -69,9 +70,9 @@ class CustomerController extends Controller
 
     // `zip` is here so the per-market postal-code rule (H1-05) is asked on this path too; the address service reads it and returns
     // nothing named `zip`, so what is stored is still only what the customer typed.
-    private const STRUCTURED_ADDRESS_FIELDS = ['country', 'city', 'region_id', 'city_id', 'district', 'national_address', 'phone', 'zip'];
+    private const STRUCTURED_ADDRESS_FIELDS = ['country', 'city', 'region_id', 'city_id', 'place_id', 'district', 'national_address', 'phone', 'zip'];
 
-    private const LOCATION_FIELDS = ['city', 'country', 'region_id', 'city_id', 'district', 'national_address'];
+    private const LOCATION_FIELDS = ['city', 'country', 'region_id', 'city_id', 'place_id', 'district', 'national_address'];
 
     public function __construct(
         private readonly ShippingAddressService $shippingAddressService,
@@ -370,8 +371,10 @@ class CustomerController extends Controller
             );
         }
 
+        $places = app(PlaceOfAnAddress::class);
+
         return response()->json(
-            $addresses->map(static fn (ShippingAddress $address): array => AddressSnapshot::build($address) + $flagOf($address))->values(),
+            $addresses->map(static fn (ShippingAddress $address): array => [...AddressSnapshot::build($address), ...$places->ofASavedAddress($address)] + $flagOf($address))->values(),
             200,
         );
     }
@@ -387,7 +390,7 @@ class CustomerController extends Controller
             'address' => 'required',
             'city' => $isStructured ? 'nullable' : 'required',
             'zip' => !$isStructured && getWebConfig(name: 'delivery_zip_code_area_restriction') ? 'required' : 'nullable',
-            'country' => 'required',
+            'country' => 'required|string|max:191',
             'phone' => 'required',
             'latitude' => $isStructured ? 'nullable' : 'required',
             'longitude' => $isStructured ? 'nullable' : 'required',

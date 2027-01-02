@@ -95,12 +95,17 @@ class ResolveStorefrontMiddlewareTest extends TestCase
         $this->assertNotEmpty(array_filter($resolving, $showsThePeopleOfTheShop), 'the page of a person of the shop lists goods of this market at its prices');
         $this->assertNotContains('api/v1/storefronts', $resolving);
         $this->assertNotContains('api/v1/config', $resolving);
+        $showsTheWaysToPay = static fn (string $uri): bool => str_starts_with($uri, 'api/v1/pay-plans') || str_starts_with($uri, 'api/v1/payment-options');
+        $this->assertNotEmpty(array_filter($resolving, $showsTheWaysToPay), 'the ways to pay and the plans beside a price are those of this market');
+        // What a trader asks to be let in, and the group they are in, are of the shop of one market.
+        $asksForWholesale = static fn (string $uri): bool => $uri === 'api/v1/customer/wholesale' || str_starts_with($uri, 'api/v1/customer/wholesale/');
+        $this->assertNotEmpty(array_filter($resolving, $asksForWholesale));
         foreach ($resolving as $uri) {
             $isApi = str_starts_with($uri, 'api/');
             $isStorefrontFacing = str_starts_with($uri, 'api/v1/products') || str_starts_with($uri, 'api/v1/theme') || str_starts_with($uri, 'api/v1/cart');
             $this->assertTrue(
                 !$isApi || $isStorefrontFacing || $answersCustomerMoney($uri) || $listsTheMarketsBroadcasts($uri) || $isTheShippingStep($uri)
-                    || $recordsAMarketsConsent($uri) || $showsThePeopleOfTheShop($uri) || in_array($uri, $startingASale, true),
+                    || $recordsAMarketsConsent($uri) || $showsThePeopleOfTheShop($uri) || $showsTheWaysToPay($uri) || $asksForWholesale($uri) || in_array($uri, $startingASale, true),
                 "API route [{$uri}] must not resolve a storefront unless it starts a new sale, answers the customer's own money, lists this market's"
                 . ' broadcasts, records a consent given in it, shows the people of the shop with their goods or is the shipping step.',
             );

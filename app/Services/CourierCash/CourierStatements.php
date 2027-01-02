@@ -45,6 +45,7 @@ final class CourierStatements
         $names = array_filter($told['names'] ?? [], static fn (?string $name): bool => trim((string) $name) !== '');
         $lines = $this->linesIn(file: $file, names: $names, currency: $told['currency']);
         $orders = $this->ordersOf(courier: $courier, references: array_column($lines, 'reference'));
+        $this->mustBeMine(courier: $courier, orders: array_values($orders));
 
         try {
             $statement = DB::transaction(static function () use ($courier, $told, $names, $file, $by, $lines, $orders): CourierCashStatement {
@@ -78,6 +79,17 @@ final class CourierStatements
         return $statement;
     }
 
+    /**
+     * @param list<int> $orders
+     * @throws StatementNotTaken where the cash is followed on the page of the company's account, which would count it a second time
+     */
+    private function mustBeMine(string $courier, array $orders): void
+    {
+        if ($this->cash->amongThoseOfTheDesk($courier, $orders) !== []) {
+            throw new StatementNotTaken(translate('the_statements_of_this_company_are_taken_on_the_page_of_its_account'));
+        }
+    }
+
     /** The lines of a sheet that was taken by mistake stop counting. They stay to be read. */
     public function takeBack(CourierCashStatement $statement): bool
     {
@@ -104,6 +116,7 @@ final class CourierStatements
      */
     public function writeByHand(string $courier, int $orderId, string $amount, string $note, ?int $by): void
     {
+        $this->mustBeMine(courier: $courier, orders: [$orderId]);
         DB::transaction(function () use ($courier, $orderId, $amount, $note, $by): void {
             Order::query()->whereKey($orderId)->lockForUpdate()->value('id');
             $orders = $this->cash->ordersOf($courier)->whereKey($orderId)->get();

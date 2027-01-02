@@ -316,7 +316,7 @@ class TorodCityDirectory
 
     private function recordRun(CityListRead $read, CitySyncVerdict $verdict, ?string $reason, string $evidence, CarbonInterface $startedAt): void
     {
-        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($this->list()) + [
+        ProviderCitySyncRun::create(RowsOfAnAccount::stamp($this->list(), 'provider_city_sync_runs') + [
             'provider' => self::PROVIDER,
             'verdict' => $verdict->value,
             'pages' => $read->requests,
@@ -387,12 +387,12 @@ class TorodCityDirectory
     }
 
     /** @return list<array<array-key, mixed>>|null the records of a response, or null when it is not a successful list */
-    private function listOf(HttpResult $result): ?array
+    public function listOf(HttpResult $result): ?array
     {
         return $result->ok() && $result->json !== null ? FieldMap::extractItems($result->json) : null;
     }
 
-    private function failureOf(HttpResult $result): string
+    public function failureOf(HttpResult $result): string
     {
         return $result->ok() ? 'The city list response contains no list.' : PiiRedactor::scrub($result->message(), self::MAX_REASON_LENGTH);
     }
@@ -403,7 +403,7 @@ class TorodCityDirectory
      * @param array<array-key, mixed>|null $json
      * @return array{total: ?int, pages: ?int, last: ?bool}
      */
-    private function envelope(?array $json): array
+    public function envelope(?array $json): array
     {
         $facts = ['total' => null, 'pages' => null, 'last' => null];
         foreach ($this->containers($json ?? []) as $container) {

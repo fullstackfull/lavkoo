@@ -6,7 +6,12 @@ use App\Models\Admin;
 use App\Services\AdminService;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
+use App\Services\Fulfillment\Centre\LogisticsRight;
+use App\Services\Geography\GeographyPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
+use App\Services\Payments\Panel\PaymentPanelPermissionService;
+use App\Services\Payments\Panel\PaymentPanelSwitch;
+use App\Services\Payments\Panel\WordsOfPaying;
 use App\Services\Storefront\StorefrontPermissionService;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\ThemePermissionService;
@@ -22,6 +27,9 @@ final class DoorsOfTheRoles
 {
     /** The room of what somebody may read of the countries they do not work in. */
     private const OTHER_COUNTRIES = 'staff_scope';
+
+    /** The room of the gateways of paying, which is asked about once their pages are switched on. */
+    private const GATEWAYS = 'payments';
 
     /** @return array<string, array{name: string, what: string, icon: string}> by module */
     public static function doors(): array
@@ -42,6 +50,7 @@ final class DoorsOfTheRoles
             'operational_costs' => ['name' => translate('door_operational_costs'), 'what' => translate('door_what_operational_costs'), 'icon' => 'receipt'],
             'themes_and_addons' => ['name' => translate('door_themes_and_addons'), 'what' => translate('door_what_themes_and_addons'), 'icon' => 'palette'],
             'creator_commissions' => ['name' => translate('what_people_earn'), 'what' => translate('door_what_creator_commissions'), 'icon' => 'coins'],
+            'wholesale' => ['name' => translate('wholesale_prices'), 'what' => translate('door_what_wholesale'), 'icon' => 'store'],
             'creator_advice' => ['name' => translate('advice_from_the_figures'), 'what' => translate('door_what_creator_advice'), 'icon' => 'bulb'],
             'shop_features' => ['name' => translate('features_of_the_shop'), 'what' => translate('door_what_shop_features'), 'icon' => 'sliders'],
         ];
@@ -90,6 +99,18 @@ final class DoorsOfTheRoles
                     MonitoringPermissionService::SETTINGS => translate('may_set_when_an_alarm_rings'),
                 ],
             ],
+            'geography' => [
+                'name' => translate('directory_of_places'), 'icon' => 'globe', 'door' => 'business_settings', 'look' => GeographyPermissionService::VIEW, 'given' => [GeographyPermissionService::VIEW],
+                'rights' => [
+                    GeographyPermissionService::VIEW => translate('may_look_into_the_directory_of_places'),
+                    GeographyPermissionService::EDIT => translate('may_change_places'),
+                    GeographyPermissionService::IMPORT => translate('may_bring_in_and_restore_countries'),
+                ],
+            ],
+            'shipping_companies' => [
+                'name' => translate('Fulfillment_Providers'), 'icon' => 'truck', 'door' => '3rd_party_setup', 'look' => null, 'given' => [],
+                'rights' => array_map(static fn (string $label): string => translate($label), LogisticsRight::all()),
+            ],
             'interface' => [
                 'name' => translate('for_developers'), 'icon' => 'code', 'door' => 'system_settings', 'look' => DeveloperPortalPermissionService::VIEW, 'given' => [DeveloperPortalPermissionService::VIEW],
                 'rights' => [
@@ -111,6 +132,10 @@ final class DoorsOfTheRoles
                 'name' => translate('money_of_every_country'), 'icon' => 'coins', 'door' => null, 'look' => null, 'given' => [],
                 'rights' => [StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY => translate('may_read_transactions_of_countries_that_are_not_theirs')],
             ],
+            self::GATEWAYS => [
+                'name' => translate('payment_gateways'), 'icon' => 'card', 'door' => null, 'look' => null, 'given' => [],
+                'rights' => array_map(WordsOfPaying::named(...), PaymentPanelPermissionService::all()),
+            ],
         ];
     }
 
@@ -120,7 +145,11 @@ final class DoorsOfTheRoles
      */
     public static function isAskedAbout(string $room): bool
     {
-        return $room !== self::OTHER_COUNTRIES || StorefrontResolver::fromConfig()->isEnabled();
+        return match ($room) {
+            self::OTHER_COUNTRIES => StorefrontResolver::fromConfig()->isEnabled(),
+            self::GATEWAYS => PaymentPanelSwitch::isOn(),
+            default => true,
+        };
     }
 
     /**

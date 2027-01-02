@@ -5,6 +5,7 @@ namespace Tests\Feature\SalesChannels;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelApiLog;
 use App\Services\Accounting\Odoo\OdooClient;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\SalesChannels\ChannelConnectorRegistry;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
@@ -138,6 +139,25 @@ class CredentialsNeverReachTheLogTest extends TestCase
         $this->assertNoCredentialWasLogged();
     }
 
+    /** The connection of the centre of the shops and Odoo keeps a key of its own; a read carries that key out, and the log does not show it. */
+    public function test_the_shops_own_odoo_connection_writes_no_credential_into_the_log(): void
+    {
+        $account = $this->odooConnection();
+        $account->forceFill(['channel' => OdooConnections::SHOP_CHANNEL])->save();
+        $store = app(ChannelCredentialStore::class);
+        $store->save($account, ['api_key' => 'LEAKCANARY-ODOOSHOP-APIKEY-opqr']);
+        $store->putRuntime($account, 'transport', 'xmlrpc');
+        $store->putRuntime($account, 'uid', '7');
+        $this->fakeEverything();
+
+        app(OdooClient::class)->page(account: $account->fresh(), model: 'product.product', domain: [], fields: ['id', 'name'], limit: 10);
+
+        $this->assertNotEmpty($this->requestsSent(), 'no request left this host, so there was nothing for the guard to look at');
+        $this->assertNotEmpty(SalesChannelApiLog::all());
+        $this->assertSecretsTravelled(['api_key' => 'LEAKCANARY-ODOOSHOP-APIKEY-opqr']);
+        $this->assertNoCredentialWasLogged();
+    }
+
     public function test_the_guard_itself_fails_when_a_credential_is_written_down(): void
     {
         // **A guard that cannot fail is not a guard.** A log row is written by hand with a secret in it, and the assertion is
@@ -178,7 +198,7 @@ class CredentialsNeverReachTheLogTest extends TestCase
     {
         // The data provider above is a list, and a list goes stale. A channel that can store a secret and is not exercised
         // here is a channel whose leaks nobody would see, so the omission fails rather than passing quietly.
-        $exercised = array_merge(array_keys(self::channels()), ['odoo']);
+        $exercised = array_merge(array_keys(self::channels()), ['odoo', OdooConnections::SHOP_CHANNEL]);
 
         foreach (array_keys(ChannelCredentialStore::SECRET_KEYS) as $channel) {
             $this->assertContains(

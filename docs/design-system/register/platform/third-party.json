@@ -235,7 +235,7 @@
             "admin.third-party.payment-method.mtn-cash.import-original-keys",
             "admin.third-party.payment-method.payment-status"
         ],
-        "fields": 17,
+        "fields": 20,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
@@ -265,7 +265,7 @@
             "admin.third-party.payment-method.myfatoorah.test-connection"
         ],
         "tables": 1,
-        "fields": 11,
+        "fields": 13,
         "old look": 0,
         "state": "composed",
         "composed": "The connection drawn as two cords between the shop and MyFatoorah, each plugged or not, with the four steps still to do; payments that need a person above the list, and why one failed told in the reader's words; both accounts side by side with what is saved and when it was tested; refund, release and apply in windows; the address of the web hook with its last deliveries."

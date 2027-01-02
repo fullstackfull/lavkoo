@@ -25,6 +25,12 @@ class TheIntegrationMapSeparatesThreeStatesTest extends TestCase
         'trendyol' => 'Trendyol',
         'noon' => 'noon',
         'odoo' => 'Odoo',
+        'oto' => 'OTO', 'bosta' => 'Bosta', 'flextock' => 'Flextock', 'aramex' => 'Aramex', 'mylerz' => 'Mylerz',
+        'oto' => 'OTO',
+        'aramex' => 'Aramex',
+        'mylerz' => 'Mylerz',
+        'bosta' => 'Bosta',
+        'flextock' => 'Flextock',
     ];
 
     /** The old pull requests `DECISIONS.md` names, by the integration each was for. */

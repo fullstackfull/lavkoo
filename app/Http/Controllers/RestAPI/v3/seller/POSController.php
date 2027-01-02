@@ -10,6 +10,10 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StorageRepositoryInterface;
 use App\Enums\Address\AddressChannel;
+use App\Enums\Address\AddressAbility;
+use App\Models\ShippingAddress;
+use App\Services\Geography\Address\AddressAbilities;
+use App\Services\ShippingAddressService;
 use App\Enums\LedgerActor;
 use App\Events\CustomerRegistrationEvent;
 use App\Events\DigitalProductDownloadEvent;
@@ -157,14 +161,16 @@ class POSController extends Controller
 
     public function customer_store(Request $request): JsonResponse
     {
+        $placesAreServed = AddressAbilities::isOn(AddressAbility::PlacesForm);
         $validator = Validator::make($request->all(), [
             'f_name' => 'required',
             'l_name' => 'required',
             'email' => ['required', 'email', 'unique:users', new OneAccountPerEmail()],
             'phone' => (new OneAccountPerPhone(message: OneAccountPerPhone::ALREADY_REGISTERED))->before(['unique:users']),
-            'country' => 'required',
+            'country' => 'required|string|max:191',
             'city' => 'required',
-            'zip_code' => 'required',
+            // Not every country has postcodes, and the form that begins with the country knows which have.
+            'zip_code' => $placesAreServed ? 'nullable' : 'required',
             'address' => 'required',
         ], [
             'f_name.required' => translate('first_name_is_required'),
@@ -174,7 +180,14 @@ class POSController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
-        User::create([
+
+        try {
+            $address = $placesAreServed ? app(ShippingAddressService::class)->getAddAddressData(request: $request, customerId: null, addressType: 'home') : null;
+        } catch (ValidationException $exception) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($exception->validator)], 403);
+        }
+
+        $customer = User::create([
             'f_name' => $request['f_name'],
             'l_name' => $request['l_name'],
             'email' => $request['email'],
@@ -186,6 +199,9 @@ class POSController extends Controller
             'is_active' => 1,
             'password' => CustomerService::aPasswordNobodyKnows(),
         ] + $this->mayServe->markOfTheShopThatAdds(sellerId: $this->mayServe->apiSeller($request)));
+        if ($address !== null) {
+            ShippingAddress::create([...$address, 'customer_id' => $customer->id, 'is_guest' => 0]);
+        }
 
         $token = Str::random(120);
         $this->passwordResetRepo->add($this->passwordResetService->getAddData(identity: $request['phone'], token: $token, userType: 'customer'));

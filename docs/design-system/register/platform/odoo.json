@@ -1,0 +1,616 @@
+{
+    "resources/views/admin-views/odoo/channels/bank-account.blade.php": {
+        "name": "Bank account",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.bank.fee",
+            "admin.accounting.odoo.settlements.bank.payout",
+            "admin.accounting.odoo.settlements.bank.repeat",
+            "admin.accounting.odoo.settlements.bank.reverse",
+            "admin.accounting.odoo.settlements.bank.take",
+            "admin.accounting.odoo.settlements.bank.take-back"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The lines of the bank beside the one that was chosen and the payouts it may have paid"
+    },
+    "resources/views/admin-views/odoo/channels/bank.blade.php": {
+        "name": "Bank",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.bank.open"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The accounts of the companies and how far each was read"
+    },
+    "resources/views/admin-views/odoo/channels/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.open"
+        ],
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Who owes, by marketplace, gateway and carrier: what is open, what is held and how its papers come"
+    },
+    "resources/views/admin-views/odoo/channels/look.blade.php": {
+        "name": "Look",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.again",
+            "admin.accounting.odoo.settlements.take"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a file holds before it is taken: its sums, the labels nobody knows, and the column each thing was read from"
+    },
+    "resources/views/admin-views/odoo/channels/needs.blade.php": {
+        "name": "Needs",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A sheet to hand over: each needed column large, with the names it is looked for beside it and \"or\" between those of which one is enough; the helpful ones light below, and how to write the file at the side."
+    },
+    "resources/views/admin-views/odoo/channels/source.blade.php": {
+        "name": "Source",
+        "kind": "page",
+        "windows": [
+            "k-source-settings"
+        ],
+        "forms": [
+            "admin.accounting.odoo.settlements.change",
+            "admin.accounting.odoo.settlements.from-interface",
+            "admin.accounting.odoo.settlements.preview"
+        ],
+        "fields": 10,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The statements of one payer beside the payouts it announced, and the sheet that brings a file"
+    },
+    "resources/views/admin-views/odoo/channels/statement.blade.php": {
+        "name": "Statement",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.settlements.announce",
+            "admin.accounting.odoo.settlements.approve",
+            "admin.accounting.odoo.settlements.end-payout",
+            "admin.accounting.odoo.settlements.kind",
+            "admin.accounting.odoo.settlements.repeat",
+            "admin.accounting.odoo.settlements.take-back"
+        ],
+        "tables": 2,
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The falls from what was sold down to what the bank shows, then the lines that wait for a name, each fee by who tells of it, and the lines"
+    },
+    "resources/views/admin-views/odoo/documents/choices.blade.php": {
+        "name": "Choices",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.choices.index",
+            "admin.accounting.odoo.documents.choices.names",
+            "admin.accounting.odoo.documents.choices.save"
+        ],
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet in the order an accountant is asked: whose goods they are, with a line of its own for each seller who differs; then points, gifts, riders and the cost of goods; only then the services, journals and accounts those answers need, by name once read from Odoo"
+    },
+    "resources/views/admin-views/odoo/documents/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.documents.ask-again",
+            "admin.accounting.odoo.documents.copy"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "Five stops on one road from the shop to the books, each a press away; under it the reasons that hold documents back, the most frequent first; then the documents as leaflets with the sum here beside the sum there"
+    },
+    "resources/views/admin-views/odoo/engine/centre.blade.php": {
+        "name": "Centre",
+        "kind": "page",
+        "windows": [
+            "odoo-lift-{{ $stop->id }}",
+            "odoo-settle",
+            "odoo-stop",
+            "odoo-turn",
+            "odoo-turn-proof"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.lift",
+            "admin.accounting.odoo.shops.settle",
+            "admin.accounting.odoo.shops.stop",
+            "admin.accounting.odoo.shops.turn"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two shores with a thread for each stream between a part of the shop and its company in Odoo: whole while it runs, dashed while it waits, and the one press that stops it all"
+    },
+    "resources/views/admin-views/odoo/engine/connection.blade.php": {
+        "name": "Connection",
+        "kind": "page",
+        "windows": [
+            "odoo-another",
+            "odoo-connection",
+            "odoo-gone",
+            "odoo-notices",
+            "odoo-writes"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.connections.another",
+            "admin.accounting.odoo.shops.connections.destroy",
+            "admin.accounting.odoo.shops.connections.look",
+            "admin.accounting.odoo.shops.connections.notices",
+            "admin.accounting.odoo.shops.connections.notices.close",
+            "admin.accounting.odoo.shops.connections.store",
+            "admin.accounting.odoo.shops.connections.streams",
+            "admin.accounting.odoo.shops.connections.writes"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four steps from an address to an open stream; what is typed at the start, and what the server turned out to be beside it on a turned leaf"
+    },
+    "resources/views/admin-views/odoo/engine/stream.blade.php": {
+        "name": "Stream",
+        "kind": "page",
+        "windows": [
+            "odoo-accept-{{ $key }}",
+            "odoo-decide-{{ $key }}",
+            "odoo-open"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.stop",
+            "admin.accounting.odoo.shops.streams.accept",
+            "admin.accounting.odoo.shops.streams.company",
+            "admin.accounting.odoo.shops.streams.decide",
+            "admin.accounting.odoo.shops.streams.open",
+            "admin.accounting.odoo.shops.streams.preview"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Fifteen gates, one for each kind of data, with two small threads that show which way it goes; an open gate holds its rules and, beside them, what a first reading would do"
+    },
+    "resources/views/admin-views/odoo/engine/ties.blade.php": {
+        "name": "Ties",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.shops.ties.destroy",
+            "admin.accounting.odoo.shops.ties.index",
+            "admin.accounting.odoo.shops.ties.store"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's record at one end and Odoo's at the other, with the reason of the proposal on the thread between: whole when it is certain"
+    },
+    "resources/views/admin-views/odoo/engine/trail.blade.php": {
+        "name": "Trail",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.shops.trail"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A diary by days: who did what, in the person's own words, with what it was and what it is folded below"
+    },
+    "resources/views/admin-views/odoo/engine/waiting.blade.php": {
+        "name": "Waiting",
+        "kind": "page",
+        "windows": [
+            "odoo-no-{{ $row->id }}",
+            "odoo-yes-{{ $row->id }}"
+        ],
+        "forms": [
+            "admin.accounting.odoo.shops.waiting.approval",
+            "admin.accounting.odoo.shops.waiting.conflict",
+            "admin.accounting.odoo.shops.waiting.event",
+            "admin.accounting.odoo.shops.waiting.heard",
+            "admin.accounting.odoo.shops.waiting.unknown"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Five trays on the stage, the chosen one lit, and its leaves below with the two answers each of them may be given"
+    },
+    "resources/views/admin-views/odoo/expenses/contracts.blade.php": {
+        "name": "Contracts",
+        "kind": "page",
+        "windows": [
+            "k-exp-contract"
+        ],
+        "forms": [
+            "admin.odoo.expenses.contracts.store",
+            "admin.odoo.expenses.contracts.turn"
+        ],
+        "fields": 13,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each contract is a line led by the day its next draft is written, large; the amount with its rhythm stands opposite, and a paused one fades. The form opens beside the list."
+    },
+    "resources/views/admin-views/odoo/expenses/form.blade.php": {
+        "name": "Form",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.update"
+        ],
+        "fields": 34,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The paper stands beside the fields while they are typed; the total and the division add up in view, and what is rarely needed waits folded."
+    },
+    "resources/views/admin-views/odoo/expenses/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "k-exp-file"
+        ],
+        "forms": [
+            "admin.odoo.expenses.import",
+            "admin.odoo.expenses.index"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The month is told first as one sum with what is still open, waiting and borne by nobody; then what waits for a hand; then the list as a table on a computer and as papers on a phone."
+    },
+    "resources/views/admin-views/odoo/expenses/quick.blade.php": {
+        "name": "Quick",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.store"
+        ],
+        "fields": 8,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One picture of the paper and five fields, made for a thumb, with the button always in reach."
+    },
+    "resources/views/admin-views/odoo/expenses/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the month cost by kind and by bearer as one strip, each plan against what was spent, and how the cost that nobody bears moves the margin."
+    },
+    "resources/views/admin-views/odoo/expenses/settings.blade.php": {
+        "name": "Settings",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.expenses.settings.budgets.save",
+            "admin.odoo.expenses.settings.choices.save",
+            "admin.odoo.expenses.settings.rules.add",
+            "admin.odoo.expenses.settings.rules.drop",
+            "admin.odoo.expenses.settings.save"
+        ],
+        "fields": 18,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One switch for each ability with the sentence of what it opens, then the roles, the rules of approval and the budgets."
+    },
+    "resources/views/admin-views/odoo/expenses/show.blade.php": {
+        "name": "Show",
+        "kind": "page",
+        "windows": [
+            "k-exp-between-{{ $share->id }}",
+            "k-exp-tie"
+        ],
+        "forms": [
+            "admin.odoo.expenses.cancel",
+            "admin.odoo.expenses.decide",
+            "admin.odoo.expenses.goods.divide",
+            "admin.odoo.expenses.goods.take_back",
+            "admin.odoo.expenses.likeness",
+            "admin.odoo.expenses.papers.add",
+            "admin.odoo.expenses.pay",
+            "admin.odoo.expenses.post",
+            "admin.odoo.expenses.send",
+            "admin.odoo.expenses.shares.paper",
+            "admin.odoo.expenses.shares.reckon",
+            "admin.odoo.expenses.submit",
+            "admin.odoo.expenses.tie"
+        ],
+        "fields": 10,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three columns: the paper itself, the receipt with who bears it, and the states with the payments and what happened. Two papers that look alike stand side by side to be compared."
+    },
+    "resources/views/admin-views/odoo/matching/event.blade.php": {
+        "name": "Event",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.again",
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.ask",
+            "admin.accounting.odoo.matching.describe",
+            "admin.accounting.odoo.matching.tie"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Our amount and the other side's facing each other with the signed difference between them, five states side by side, the records, the trail, and the answer with its second person"
+    },
+    "resources/views/admin-views/odoo/matching/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "matching-compare",
+            "matching-file"
+        ],
+        "forms": [
+            "admin.accounting.odoo.matching.compare",
+            "admin.accounting.odoo.matching.file",
+            "admin.accounting.odoo.matching.index"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings that close as more agrees, the differences still waiting in one large figure with their sum both ways, how far each side was read, and the list by weight, amount or age"
+    },
+    "resources/views/admin-views/odoo/matching/month.blade.php": {
+        "name": "Month",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.months.ask",
+            "admin.accounting.odoo.matching.months.file"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's report and the books of Odoo as two separate locks, what was compared, the bridge from one profit to the other with its unexplained rest, and what stops the approval"
+    },
+    "resources/views/admin-views/odoo/matching/months.blade.php": {
+        "name": "Months",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.months.freeze"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One month to compare and freeze, and every frozen result with its version and what stops it"
+    },
+    "resources/views/admin-views/odoo/matching/record.blade.php": {
+        "name": "Record",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.record"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A record of the shop or a document of Odoo looked up from either end, with what hangs on it"
+    },
+    "resources/views/admin-views/odoo/matching/rules.blade.php": {
+        "name": "Rules",
+        "kind": "page",
+        "forms": [
+            "admin.accounting.odoo.matching.answer",
+            "admin.accounting.odoo.matching.limit",
+            "admin.accounting.odoo.matching.switches"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is switched on for this company, the limits of rounding with their reasons, and what waits for a second person"
+    },
+    "resources/views/admin-views/odoo/purchases/account.blade.php": {
+        "name": "Account",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.accounts.give-up",
+            "admin.odoo.purchases.accounts.money",
+            "admin.odoo.purchases.accounts.use"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the three figures in front, the money given and its uses, and the open claims under them"
+    },
+    "resources/views/admin-views/odoo/purchases/accounts.blade.php": {
+        "name": "Accounts",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "one row for each supplier and currency with what is owed, held and claimed as three figures that are never netted"
+    },
+    "resources/views/admin-views/odoo/purchases/agreements.blade.php": {
+        "name": "Agreements",
+        "kind": "page",
+        "windows": [
+            "new-agreement"
+        ],
+        "forms": [
+            "admin.odoo.purchases.agreements.approve",
+            "admin.odoo.purchases.agreements.store",
+            "admin.odoo.purchases.agreements.withdraw"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the agreements that hold with their place and days, and a draft form in a pane that says another person approves it"
+    },
+    "resources/views/admin-views/odoo/purchases/bill-create.blade.php": {
+        "name": "Bill create",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.bills.store"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the head of the bill, its lines by file, by paste or by hand, and the file kept beside it"
+    },
+    "resources/views/admin-views/odoo/purchases/bill.blade.php": {
+        "name": "Bill",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.bills.approve",
+            "admin.odoo.purchases.bills.divide",
+            "admin.odoo.purchases.bills.divide-by-cost",
+            "admin.odoo.purchases.bills.tax",
+            "admin.odoo.purchases.bills.void"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "their line on one side and our requests on the other with what is left to divide between, the total and the approval on the side"
+    },
+    "resources/views/admin-views/odoo/purchases/bills.blade.php": {
+        "name": "Bills",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the bills with their supplier, total and state, one filter line, and one way in to add a bill"
+    },
+    "resources/views/admin-views/odoo/purchases/order.blade.php": {
+        "name": "Order",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.orders.accepted",
+            "admin.odoo.purchases.orders.call-off",
+            "admin.odoo.purchases.orders.claim",
+            "admin.odoo.purchases.orders.collection",
+            "admin.odoo.purchases.orders.cost",
+            "admin.odoo.purchases.orders.delivery",
+            "admin.odoo.purchases.orders.sent"
+        ],
+        "fields": 20,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the request as facts on the side, its lines with what was sent, billed and claimed in the middle, and the one next step in front"
+    },
+    "resources/views/admin-views/odoo/purchases/orders.blade.php": {
+        "name": "Orders",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.sales.find"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "one search and one state above the requests, each row with its supplier, its stage and the tracking number; a sale is opened from the head"
+    },
+    "resources/views/admin-views/odoo/purchases/sale.blade.php": {
+        "name": "Sale",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.sales.prepare",
+            "admin.odoo.purchases.sales.source"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "each line of the sale with where its goods come from and what it leaves; the suppliers not asked yet stand under it with one button"
+    },
+    "resources/views/admin-views/odoo/purchases/switches.blade.php": {
+        "name": "Switches",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.purchases.switches.close",
+            "admin.odoo.purchases.switches.save"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the four switches as lines with what each opens, and the closed books beside them as their own pane"
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/deliveries.blade.php": {
+        "name": "Deliveries",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What Odoo reported of goods that go out and come back, one line for each delivery with its units, its parcel number and its state, found by any of its numbers."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/not-ready.blade.php": {
+        "name": "Not ready",
+        "kind": "page",
+        "old look": 0,
+        "state": "apart",
+        "why": "It is seen only before the tables of this part are there, and holds one sentence that says so."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/sales.blade.php": {
+        "name": "Sales",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.stock-and-orders.names",
+            "admin.odoo.stock-and-orders.sales.save",
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The life of a sale in Odoo as one sheet: when it is confirmed, changed and cancelled, which sales are told, where they are written and which sales of Odoo are ours, with what is still undecided said on top."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/set-aside.blade.php": {
+        "name": "Set aside",
+        "kind": "page",
+        "forms": [
+            "admin.odoo.stock-and-orders.aside.leave",
+            "admin.odoo.stock-and-orders.aside.order"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the store and Odoo do not agree on, each with its reason and both amounts side by side, and the two answers a person may give beside it."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/shelf.blade.php": {
+        "name": "Shelf",
+        "kind": "page",
+        "windows": [
+            "close-the-shelf",
+            "open-the-shelf"
+        ],
+        "forms": [
+            "admin.odoo.stock-and-orders.names",
+            "admin.odoo.stock-and-orders.shelf.close",
+            "admin.odoo.stock-and-orders.shelf.open",
+            "admin.odoo.stock-and-orders.shelf.save",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "While Odoo counts the shelf, a night stage says who does each step of a sale and since when, above what lies on the shelf with its batches; before that, one sheet of three parts decides it, and opening and closing each ask once."
+    },
+    "resources/views/admin-views/odoo/stock-and-orders/shelves.blade.php": {
+        "name": "Shelves",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every shelf of the store is a plate whose two rings are linked while Odoo counts it and apart while the store does, with its products, the units kept for paying customers and the figures that grew too old."
+    }
+}

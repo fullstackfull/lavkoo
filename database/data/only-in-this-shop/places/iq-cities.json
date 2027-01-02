@@ -1,0 +1,2217 @@
+{
+  "_meta": {
+    "source": "iq_cod_ab",
+    "country": "IQ",
+    "snapshot_date": "2026-12-18",
+    "origin": "https://data.humdata.org/dataset/cod-ab-irq (OCHA Common Operational Datasets, administrative boundaries of the Central Statistics Office of Iraq), read 2027-01-01",
+    "license": "CC BY-IGO",
+    "description": "The 101 districts of Iraq, each under the name of its town, and the subdistricts beside the centre of each. `rank` is 2 for the seat of a governorate, 1 for a district and for an area inside the city of Baghdad, and 0 for a subdistrict. A few spellings are those in daily use instead of the source's."
+  },
+  "cities": [
+    {
+      "ref": "IRQ.008.003",
+      "region": "IRQ.008",
+      "ar": "الكرخ",
+      "en": "Karkh",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.008.006",
+      "region": "IRQ.008",
+      "ar": "الرصافة",
+      "en": "Rusafa",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.008.001",
+      "region": "IRQ.008",
+      "ar": "الأعظمية",
+      "en": "Adhamiyah",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.002",
+      "region": "IRQ.008",
+      "ar": "الكاظمية",
+      "en": "Kadhimiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.003.001",
+      "region": "IRQ.008",
+      "ar": "المأمون",
+      "en": "Al-Mamoon",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.003.003",
+      "region": "IRQ.008",
+      "ar": "المنصور",
+      "en": "Mansour",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.004",
+      "region": "IRQ.008",
+      "ar": "المدائن",
+      "en": "Al-Mada'in",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.005",
+      "region": "IRQ.008",
+      "ar": "المحمودية",
+      "en": "Al-Mahmoudiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.006.001",
+      "region": "IRQ.008",
+      "ar": "الكرادة الشرقية",
+      "en": "Karrada (East)",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.006.002",
+      "region": "IRQ.008",
+      "ar": "بغداد الجديدة",
+      "en": "New Baghdad",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.007",
+      "region": "IRQ.008",
+      "ar": "الثورة (مدينة الصدر)",
+      "en": "Al-Thawra (Sadr City)",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.008.001.002",
+      "region": "IRQ.008",
+      "ar": "الفحامة",
+      "en": "Al-Fahama",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.001.003",
+      "region": "IRQ.008",
+      "ar": "الراشدية",
+      "en": "Al-Rashdia",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.002.002",
+      "region": "IRQ.008",
+      "ar": "أبو غريب",
+      "en": "Abu Ghraib",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.002.003",
+      "region": "IRQ.008",
+      "ar": "ذات السلاسل",
+      "en": "That al Salasil",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.002.004",
+      "region": "IRQ.008",
+      "ar": "الطارمية",
+      "en": "Al-Tarmiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.002.005",
+      "region": "IRQ.008",
+      "ar": "التاجي",
+      "en": "Al-Taji",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.004.002",
+      "region": "IRQ.008",
+      "ar": "الجسر",
+      "en": "Al-Jisr",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.004.003",
+      "region": "IRQ.008",
+      "ar": "الوحدة",
+      "en": "Al-Wihda",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.005.002",
+      "region": "IRQ.008",
+      "ar": "الرشيد",
+      "en": "Al-Rasheed",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.005.003",
+      "region": "IRQ.008",
+      "ar": "اللطيفية",
+      "en": "Al-Latifya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.008.005.004",
+      "region": "IRQ.008",
+      "ar": "اليوسفية",
+      "en": "Al-Yousifya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.002",
+      "region": "IRQ.011",
+      "ar": "أربيل",
+      "en": "Erbil",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.011.001",
+      "region": "IRQ.011",
+      "ar": "الزيبار",
+      "en": "Al-Zibar",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.011.003",
+      "region": "IRQ.011",
+      "ar": "كويسنجق",
+      "en": "Koysinjaq",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.011.004",
+      "region": "IRQ.011",
+      "ar": "مخمور",
+      "en": "Makhmour",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.011.005",
+      "region": "IRQ.011",
+      "ar": "راوندوز",
+      "en": "Rawanduz",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.011.006",
+      "region": "IRQ.011",
+      "ar": "شقلاوة",
+      "en": "Shaqlawa",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.011.001.001",
+      "region": "IRQ.011",
+      "ar": "بارزان",
+      "en": "Barzan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.001.002",
+      "region": "IRQ.011",
+      "ar": "مزوري بالا",
+      "en": "Mazouri Bala",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.002.001",
+      "region": "IRQ.011",
+      "ar": "قوشتبة",
+      "en": "Qushtappa",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.003.001",
+      "region": "IRQ.011",
+      "ar": "طق طق",
+      "en": "Taq Taq",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.003.002",
+      "region": "IRQ.011",
+      "ar": "سورش",
+      "en": "Shorsh",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.004.001",
+      "region": "IRQ.011",
+      "ar": "القرج",
+      "en": "Qaraj",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.004.003",
+      "region": "IRQ.011",
+      "ar": "ديبكة",
+      "en": "Dibaga",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.004.004",
+      "region": "IRQ.011",
+      "ar": "الكوير",
+      "en": "Gwyer",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.005.002",
+      "region": "IRQ.011",
+      "ar": "ديانا",
+      "en": "Diana",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.005.003",
+      "region": "IRQ.011",
+      "ar": "بالك",
+      "en": "Balak",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.005.004",
+      "region": "IRQ.011",
+      "ar": "خليفان",
+      "en": "Khailfan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.005.005",
+      "region": "IRQ.011",
+      "ar": "ميركسور",
+      "en": "Mergasur",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.005.006",
+      "region": "IRQ.011",
+      "ar": "برادوست",
+      "en": "Bradost",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.005.007",
+      "region": "IRQ.011",
+      "ar": "حاج عمران",
+      "en": "Haji Omaran",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.006.001",
+      "region": "IRQ.011",
+      "ar": "خوشناو",
+      "en": "Khoshnaw",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.006.002",
+      "region": "IRQ.011",
+      "ar": "صلاح الدين",
+      "en": "Salah Al-Din",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.011.006.003",
+      "region": "IRQ.011",
+      "ar": "حرير",
+      "en": "Harir",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.002",
+      "region": "IRQ.009",
+      "ar": "دهوك",
+      "en": "Duhok",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.009.001",
+      "region": "IRQ.009",
+      "ar": "العمادية",
+      "en": "Amadiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.009.003",
+      "region": "IRQ.009",
+      "ar": "سميل",
+      "en": "Sumail",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.009.004",
+      "region": "IRQ.009",
+      "ar": "زاخو",
+      "en": "Zakho",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.009.001.001",
+      "region": "IRQ.009",
+      "ar": "برواري بالا",
+      "en": "Barwari Bala",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.001.003",
+      "region": "IRQ.009",
+      "ar": "نروة ريكان",
+      "en": "Nerwa Rekan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.001.004",
+      "region": "IRQ.009",
+      "ar": "سرسنك",
+      "en": "Sarsank",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.002.001",
+      "region": "IRQ.009",
+      "ar": "الدوسكي",
+      "en": "Al-Duski",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.002.003",
+      "region": "IRQ.009",
+      "ar": "زاويتة",
+      "en": "Zawita",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.003.001",
+      "region": "IRQ.009",
+      "ar": "باتيل",
+      "en": "Bateel",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.003.002",
+      "region": "IRQ.009",
+      "ar": "فايدة",
+      "en": "Fayde",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.003.004",
+      "region": "IRQ.009",
+      "ar": "سندي",
+      "en": "Sindi",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.004.002",
+      "region": "IRQ.009",
+      "ar": "باتيفا",
+      "en": "Batifa",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.009.004.003",
+      "region": "IRQ.009",
+      "ar": "دركار",
+      "en": "Dercar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.001",
+      "region": "IRQ.006",
+      "ar": "السليمانية",
+      "en": "Sulaymaniyah",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.006.002",
+      "region": "IRQ.006",
+      "ar": "جمجمال",
+      "en": "Chamchamal",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.003",
+      "region": "IRQ.006",
+      "ar": "دربندخان",
+      "en": "Darbandikhan",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.004",
+      "region": "IRQ.006",
+      "ar": "دوكان",
+      "en": "Dokan",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.005",
+      "region": "IRQ.006",
+      "ar": "حلبجة",
+      "en": "Halabja",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.006",
+      "region": "IRQ.006",
+      "ar": "كلار",
+      "en": "Kalar",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.007",
+      "region": "IRQ.006",
+      "ar": "بنجوين",
+      "en": "Panjwin",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.008",
+      "region": "IRQ.006",
+      "ar": "بشدر",
+      "en": "Pshdar",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.009",
+      "region": "IRQ.006",
+      "ar": "رانية",
+      "en": "Rania",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.010",
+      "region": "IRQ.006",
+      "ar": "شهربازار",
+      "en": "Sharbazher",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.006.001.001",
+      "region": "IRQ.006",
+      "ar": "بازيان",
+      "en": "Bazian",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.001.002",
+      "region": "IRQ.006",
+      "ar": "قره داغ",
+      "en": "Qaradagh",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.001.003",
+      "region": "IRQ.006",
+      "ar": "سرجنار",
+      "en": "Sarchnar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.002.001",
+      "region": "IRQ.006",
+      "ar": "أغجلر",
+      "en": "Agjalare",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.002.003",
+      "region": "IRQ.006",
+      "ar": "قادر كرم",
+      "en": "Kadr Karam",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.002.004",
+      "region": "IRQ.006",
+      "ar": "سنكاو",
+      "en": "Cenkaw",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.004.001",
+      "region": "IRQ.006",
+      "ar": "جنارين",
+      "en": "Gnareen",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.004.002",
+      "region": "IRQ.006",
+      "ar": "سورداش",
+      "en": "Sourdash",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.005.001",
+      "region": "IRQ.006",
+      "ar": "بيارة",
+      "en": "Beyara",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.005.002",
+      "region": "IRQ.006",
+      "ar": "خورمال",
+      "en": "Khourmal",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.005.004",
+      "region": "IRQ.006",
+      "ar": "شهرزور",
+      "en": "Shahrazur",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.006.002",
+      "region": "IRQ.006",
+      "ar": "بيباز",
+      "en": "Bebaz",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.006.003",
+      "region": "IRQ.006",
+      "ar": "تيلاكو",
+      "en": "Tilako",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.007.001",
+      "region": "IRQ.006",
+      "ar": "كرمك",
+      "en": "Karmak",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.008.001",
+      "region": "IRQ.006",
+      "ar": "هيرو",
+      "en": "Hero",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.008.002",
+      "region": "IRQ.006",
+      "ar": "ناودشت",
+      "en": "Nawdasht",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.009.001",
+      "region": "IRQ.006",
+      "ar": "ميركة",
+      "en": "Mirka",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.009.003",
+      "region": "IRQ.006",
+      "ar": "بيتواتة",
+      "en": "Bitwana",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.010.001",
+      "region": "IRQ.006",
+      "ar": "سروجك",
+      "en": "Saruchik",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.010.003",
+      "region": "IRQ.006",
+      "ar": "سويل",
+      "en": "Siwail",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.006.010.004",
+      "region": "IRQ.006",
+      "ar": "ماوت",
+      "en": "Mawat",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.005",
+      "region": "IRQ.015",
+      "ar": "الموصل",
+      "en": "Mosul",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.015.001",
+      "region": "IRQ.015",
+      "ar": "عقرة",
+      "en": "Aqra",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.002",
+      "region": "IRQ.015",
+      "ar": "البعاج",
+      "en": "Al-Baaj",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.003",
+      "region": "IRQ.015",
+      "ar": "الحمدانية",
+      "en": "Al-Hamdaniya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.004",
+      "region": "IRQ.015",
+      "ar": "الحضر",
+      "en": "Al-Hatra",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.006",
+      "region": "IRQ.015",
+      "ar": "الشيخان",
+      "en": "Al-Shikhan",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.007",
+      "region": "IRQ.015",
+      "ar": "سنجار",
+      "en": "Sinjar",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.008",
+      "region": "IRQ.015",
+      "ar": "تلعفر",
+      "en": "Telafar",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.009",
+      "region": "IRQ.015",
+      "ar": "تلكيف",
+      "en": "Tilkaef",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.015.001.001",
+      "region": "IRQ.015",
+      "ar": "بردرش",
+      "en": "Bardarash",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.001.002",
+      "region": "IRQ.015",
+      "ar": "بجيل",
+      "en": "Begeel",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.001.003",
+      "region": "IRQ.015",
+      "ar": "كردسين",
+      "en": "Kurdsein",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.001.004",
+      "region": "IRQ.015",
+      "ar": "دينارتة",
+      "en": "Dinarta",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.002.002",
+      "region": "IRQ.015",
+      "ar": "القحطانية",
+      "en": "Al-Qahtanya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.003.001",
+      "region": "IRQ.015",
+      "ar": "نمرود",
+      "en": "Namroud",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.003.002",
+      "region": "IRQ.015",
+      "ar": "برطلة",
+      "en": "Bartilla",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.005.001",
+      "region": "IRQ.015",
+      "ar": "القيارة",
+      "en": "Al-Qayarra",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.005.002",
+      "region": "IRQ.015",
+      "ar": "حمام العليل",
+      "en": "Hammam Al-Alil",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.005.003",
+      "region": "IRQ.015",
+      "ar": "بعشيقة",
+      "en": "Bashiqa",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.005.004",
+      "region": "IRQ.015",
+      "ar": "المحمداث",
+      "en": "Al-Muhamadath",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.006.002",
+      "region": "IRQ.015",
+      "ar": "قسروك",
+      "en": "Qasruk",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.006.003",
+      "region": "IRQ.015",
+      "ar": "أتروش",
+      "en": "Atrush",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.007.001",
+      "region": "IRQ.015",
+      "ar": "القيروان",
+      "en": "Al-Qairawan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.007.002",
+      "region": "IRQ.015",
+      "ar": "الشمال",
+      "en": "Al-Shamal",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.008.002",
+      "region": "IRQ.015",
+      "ar": "العياضية",
+      "en": "Al-Ayadiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.008.003",
+      "region": "IRQ.015",
+      "ar": "زمار",
+      "en": "Zummar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.008.004",
+      "region": "IRQ.015",
+      "ar": "ربيعة",
+      "en": "Rabia",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.009.002",
+      "region": "IRQ.015",
+      "ar": "القوش",
+      "en": "Al-Qosh",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.015.009.003",
+      "region": "IRQ.015",
+      "ar": "وانة",
+      "en": "Wana",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004",
+      "region": "IRQ.013",
+      "ar": "كركوك",
+      "en": "Kirkuk",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.013.001",
+      "region": "IRQ.013",
+      "ar": "الحويجة",
+      "en": "Al-Hawiga",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.013.002",
+      "region": "IRQ.013",
+      "ar": "داقوق",
+      "en": "Daquq",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.013.003",
+      "region": "IRQ.013",
+      "ar": "دبس",
+      "en": "Dibis",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.013.001.002",
+      "region": "IRQ.013",
+      "ar": "الزاب",
+      "en": "Al-Zab",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.001.003",
+      "region": "IRQ.013",
+      "ar": "الرياض",
+      "en": "Al-Riyadh",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.001.004",
+      "region": "IRQ.013",
+      "ar": "العباسية",
+      "en": "Al-Abbasi",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.002.001",
+      "region": "IRQ.013",
+      "ar": "الرشاد",
+      "en": "Al-Rashad",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.003.001",
+      "region": "IRQ.013",
+      "ar": "سركران",
+      "en": "Sarkran",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.003.003",
+      "region": "IRQ.013",
+      "ar": "التون كوبري",
+      "en": "Altun Qupri",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004.001",
+      "region": "IRQ.013",
+      "ar": "تازة خورماتو",
+      "en": "Taza Khormato",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004.002",
+      "region": "IRQ.013",
+      "ar": "ليلان",
+      "en": "Lilan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004.003",
+      "region": "IRQ.013",
+      "ar": "الملتقى",
+      "en": "Al-Multaka",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004.004",
+      "region": "IRQ.013",
+      "ar": "يايجي",
+      "en": "Yaijy",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004.005",
+      "region": "IRQ.013",
+      "ar": "شوان",
+      "en": "Shwan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.013.004.007",
+      "region": "IRQ.013",
+      "ar": "قرة هنجير",
+      "en": "Qura Hanjeer",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.006",
+      "region": "IRQ.016",
+      "ar": "تكريت",
+      "en": "Tikrit",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.016.001",
+      "region": "IRQ.016",
+      "ar": "الدور",
+      "en": "Al-Daur",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.016.002",
+      "region": "IRQ.016",
+      "ar": "الشرقاط",
+      "en": "Al-Shirqat",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.016.003",
+      "region": "IRQ.016",
+      "ar": "بيجي",
+      "en": "Baiji",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.016.004",
+      "region": "IRQ.016",
+      "ar": "بلد",
+      "en": "Balad",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.016.005",
+      "region": "IRQ.016",
+      "ar": "سامراء",
+      "en": "Samarra",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.016.007",
+      "region": "IRQ.016",
+      "ar": "طوز خورماتو",
+      "en": "Tooz Khurmato",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.016.001.001",
+      "region": "IRQ.016",
+      "ar": "حمرين",
+      "en": "Hamreen",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.001.002",
+      "region": "IRQ.016",
+      "ar": "أبو دلف",
+      "en": "Abu Dalf",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.003.002",
+      "region": "IRQ.016",
+      "ar": "الصينية",
+      "en": "Al-Synia",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.003.003",
+      "region": "IRQ.016",
+      "ar": "مكحول",
+      "en": "Makkhoul",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.004.001",
+      "region": "IRQ.016",
+      "ar": "يثرب",
+      "en": "Yathreb",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.004.002",
+      "region": "IRQ.016",
+      "ar": "الإسحاقي",
+      "en": "Al-Esshaqi",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.004.003",
+      "region": "IRQ.016",
+      "ar": "الضلوعية",
+      "en": "Al-Duloeyah",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.004.004",
+      "region": "IRQ.016",
+      "ar": "الدجيل",
+      "en": "Al-Dujeel",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.005.001",
+      "region": "IRQ.016",
+      "ar": "المعتصم",
+      "en": "Al-Muotasim",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.005.002",
+      "region": "IRQ.016",
+      "ar": "الثرثار",
+      "en": "Al-Tharthar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.005.004",
+      "region": "IRQ.016",
+      "ar": "دجلة",
+      "en": "Dijla",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.006.001",
+      "region": "IRQ.016",
+      "ar": "أم القرى",
+      "en": "Um Al-Qura",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.006.002",
+      "region": "IRQ.016",
+      "ar": "العلم",
+      "en": "Al-Alam",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.007.001",
+      "region": "IRQ.016",
+      "ar": "آمرلي",
+      "en": "Ameraly",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.016.007.003",
+      "region": "IRQ.016",
+      "ar": "سليمان بيك",
+      "en": "Sulaiman Baig",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.004",
+      "region": "IRQ.010",
+      "ar": "بعقوبة",
+      "en": "Baquba",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.010.001",
+      "region": "IRQ.010",
+      "ar": "الخالص",
+      "en": "Al-Khalis",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.010.002",
+      "region": "IRQ.010",
+      "ar": "المقدادية",
+      "en": "Al-Muqdadiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.010.003",
+      "region": "IRQ.010",
+      "ar": "بلدروز",
+      "en": "Baladruz",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.010.005",
+      "region": "IRQ.010",
+      "ar": "خانقين",
+      "en": "Khanaqin",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.010.006",
+      "region": "IRQ.010",
+      "ar": "كفري",
+      "en": "Kifri",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.010.001.001",
+      "region": "IRQ.010",
+      "ar": "العظيم",
+      "en": "Al-Atheem",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.001.002",
+      "region": "IRQ.010",
+      "ar": "المنصورية",
+      "en": "Al-Mansouriyah",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.001.003",
+      "region": "IRQ.010",
+      "ar": "هبهب",
+      "en": "Hibhib",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.001.005",
+      "region": "IRQ.010",
+      "ar": "قلعة انصاب",
+      "en": "Qalaa't Ansab",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.002.001",
+      "region": "IRQ.010",
+      "ar": "الوجيهية",
+      "en": "Al-Wajihia",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.003.001",
+      "region": "IRQ.010",
+      "ar": "مندلي",
+      "en": "Mandali",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.003.003",
+      "region": "IRQ.010",
+      "ar": "قزانية",
+      "en": "Qazanya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.004.001",
+      "region": "IRQ.010",
+      "ar": "بهرز",
+      "en": "Buhriz",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.004.002",
+      "region": "IRQ.010",
+      "ar": "بني سعد",
+      "en": "Beni Saad",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.004.003",
+      "region": "IRQ.010",
+      "ar": "كنعان",
+      "en": "Kanan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.005.001",
+      "region": "IRQ.010",
+      "ar": "السعدية",
+      "en": "Al-Saadiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.005.003",
+      "region": "IRQ.010",
+      "ar": "ميدان",
+      "en": "Midan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.005.004",
+      "region": "IRQ.010",
+      "ar": "جلولاء",
+      "en": "Jalawla",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.005.005",
+      "region": "IRQ.010",
+      "ar": "قرة تو",
+      "en": "Qaratu",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.006.001",
+      "region": "IRQ.010",
+      "ar": "جبارة",
+      "en": "Jabarra",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.010.006.003",
+      "region": "IRQ.010",
+      "ar": "قرة تبة",
+      "en": "Qara Tabe",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.003",
+      "region": "IRQ.001",
+      "ar": "الرمادي",
+      "en": "Ramadi",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.001.001",
+      "region": "IRQ.001",
+      "ar": "الفلوجة",
+      "en": "Fallujah",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.001.002",
+      "region": "IRQ.001",
+      "ar": "القائم",
+      "en": "Al-Qaim",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.001.004",
+      "region": "IRQ.001",
+      "ar": "الرطبة",
+      "en": "Al-Rutba",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.001.005",
+      "region": "IRQ.001",
+      "ar": "عنة",
+      "en": "Ana",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.001.006",
+      "region": "IRQ.001",
+      "ar": "حديثة",
+      "en": "Haditha",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.001.007",
+      "region": "IRQ.001",
+      "ar": "هيت",
+      "en": "Hit",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.001.001.001",
+      "region": "IRQ.001",
+      "ar": "العامرية",
+      "en": "Al-Amirya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.001.002",
+      "region": "IRQ.001",
+      "ar": "الكرمة",
+      "en": "Al-Garma",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.002.001",
+      "region": "IRQ.001",
+      "ar": "الكرابلة",
+      "en": "Al-Karabla",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.002.002",
+      "region": "IRQ.001",
+      "ar": "العبيدي",
+      "en": "Al-Obiadi",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.002.003",
+      "region": "IRQ.001",
+      "ar": "الرمانة",
+      "en": "Al-Rummaneh",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.003.001",
+      "region": "IRQ.001",
+      "ar": "الحبانية",
+      "en": "Al-Habbaniya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.003.002",
+      "region": "IRQ.001",
+      "ar": "الرحالية",
+      "en": "Al-Rahhaliya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.004.001",
+      "region": "IRQ.001",
+      "ar": "النخيب",
+      "en": "Al-Nekhaeeb",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.004.002",
+      "region": "IRQ.001",
+      "ar": "الوليد",
+      "en": "Al-Walid",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.005.002",
+      "region": "IRQ.001",
+      "ar": "راوة",
+      "en": "Rawa",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.006.001",
+      "region": "IRQ.001",
+      "ar": "الحقلانية",
+      "en": "Al-Haqlaniya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.006.002",
+      "region": "IRQ.001",
+      "ar": "بروانة",
+      "en": "Barwana",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.007.001",
+      "region": "IRQ.001",
+      "ar": "البغدادي",
+      "en": "Al-Baghdady",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.007.002",
+      "region": "IRQ.001",
+      "ar": "الفرات",
+      "en": "Al-Forat",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.001.007.003",
+      "region": "IRQ.001",
+      "ar": "كبيسة",
+      "en": "Kubaisa",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.002",
+      "region": "IRQ.007",
+      "ar": "الحلة",
+      "en": "Hilla",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.007.001",
+      "region": "IRQ.007",
+      "ar": "الهاشمية",
+      "en": "Al-Hashimiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.007.003",
+      "region": "IRQ.007",
+      "ar": "المحاويل",
+      "en": "Al-Mahaweel",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.007.004",
+      "region": "IRQ.007",
+      "ar": "المسيب",
+      "en": "Al-Mussyab",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.007.001.001",
+      "region": "IRQ.007",
+      "ar": "القاسم",
+      "en": "Al-Qasim",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.001.002",
+      "region": "IRQ.007",
+      "ar": "الشوملي",
+      "en": "Al-Shomaly",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.001.003",
+      "region": "IRQ.007",
+      "ar": "المدحتية",
+      "en": "Al-Madhatiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.002.001",
+      "region": "IRQ.007",
+      "ar": "الكفل",
+      "en": "Al-Kifil",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.002.002",
+      "region": "IRQ.007",
+      "ar": "أبو غرق",
+      "en": "Abi Gharaq",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.003.002",
+      "region": "IRQ.007",
+      "ar": "الإمام",
+      "en": "Al-Emam",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.003.003",
+      "region": "IRQ.007",
+      "ar": "المشروع",
+      "en": "Al-Mashroo",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.004.001",
+      "region": "IRQ.007",
+      "ar": "جرف الصخر",
+      "en": "Jurf Al-Sakhar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.007.004.002",
+      "region": "IRQ.007",
+      "ar": "الإسكندرية",
+      "en": "Al-Iskandaria",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.012.003",
+      "region": "IRQ.012",
+      "ar": "كربلاء",
+      "en": "Karbala",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.012.001",
+      "region": "IRQ.012",
+      "ar": "عين التمر",
+      "en": "Ain Al-Tamur",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.012.002",
+      "region": "IRQ.012",
+      "ar": "الهندية",
+      "en": "Al-Hindiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.012.002.001",
+      "region": "IRQ.012",
+      "ar": "الجدول الغربي",
+      "en": "Al-Jadwal Al-Ghrabi",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.012.003.002",
+      "region": "IRQ.012",
+      "ar": "الحسينية",
+      "en": "Al-Hassainya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.002",
+      "region": "IRQ.018",
+      "ar": "الكوت",
+      "en": "Kut",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.018.001",
+      "region": "IRQ.018",
+      "ar": "الحي",
+      "en": "Al-Hai",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.018.003",
+      "region": "IRQ.018",
+      "ar": "النعمانية",
+      "en": "Al-Numaniyah",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.018.004",
+      "region": "IRQ.018",
+      "ar": "الصويرة",
+      "en": "Al-Suwaira",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.018.005",
+      "region": "IRQ.018",
+      "ar": "بدرة",
+      "en": "Badra",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.018.001.001",
+      "region": "IRQ.018",
+      "ar": "البشائر",
+      "en": "Al-Bashaer",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.001.002",
+      "region": "IRQ.018",
+      "ar": "الموفقية",
+      "en": "Al-Mowafaqiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.002.001",
+      "region": "IRQ.018",
+      "ar": "واسط",
+      "en": "Wasit",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.002.002",
+      "region": "IRQ.018",
+      "ar": "شيخ سعد",
+      "en": "Shaekh Saad",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.003.001",
+      "region": "IRQ.018",
+      "ar": "الأحرار",
+      "en": "Al-Ahrar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.004.001",
+      "region": "IRQ.018",
+      "ar": "الزبيدية",
+      "en": "Al-Zubaidiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.004.002",
+      "region": "IRQ.018",
+      "ar": "الشحيمية",
+      "en": "Al-Shehamiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.004.004",
+      "region": "IRQ.018",
+      "ar": "الحفرية",
+      "en": "Al-Hafriya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.004.005",
+      "region": "IRQ.018",
+      "ar": "العزيزية",
+      "en": "Al-Aziziya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.018.005.002",
+      "region": "IRQ.018",
+      "ar": "جصان",
+      "en": "Jassan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.004.003",
+      "region": "IRQ.004",
+      "ar": "النجف",
+      "en": "Najaf",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.004.001",
+      "region": "IRQ.004",
+      "ar": "الكوفة",
+      "en": "Kufa",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.004.002",
+      "region": "IRQ.004",
+      "ar": "المناذرة",
+      "en": "Al-Manathera",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.004.001.001",
+      "region": "IRQ.004",
+      "ar": "الحرية",
+      "en": "Al-Huriya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.004.002.001",
+      "region": "IRQ.004",
+      "ar": "الحيرة",
+      "en": "Al-Heera",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.004.003.001",
+      "region": "IRQ.004",
+      "ar": "الحيدرية",
+      "en": "Al-Haydariya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.004.003.002",
+      "region": "IRQ.004",
+      "ar": "الشبكة",
+      "en": "Al-Shabaka",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.002",
+      "region": "IRQ.005",
+      "ar": "الديوانية",
+      "en": "Diwaniyah",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.005.001",
+      "region": "IRQ.005",
+      "ar": "عفك",
+      "en": "Afaq",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.005.003",
+      "region": "IRQ.005",
+      "ar": "الحمزة",
+      "en": "Al-Hamza",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.005.004",
+      "region": "IRQ.005",
+      "ar": "الشامية",
+      "en": "Al-Shamiya",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.005.001.001",
+      "region": "IRQ.005",
+      "ar": "البدير",
+      "en": "Al-Bdair",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.001.002",
+      "region": "IRQ.005",
+      "ar": "الفوار",
+      "en": "Al-Fawwar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.001.004",
+      "region": "IRQ.005",
+      "ar": "سومر",
+      "en": "Sumer",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.002.001",
+      "region": "IRQ.005",
+      "ar": "الدغارة",
+      "en": "Al-Daghara",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.002.002",
+      "region": "IRQ.005",
+      "ar": "السنية",
+      "en": "Al-Saniya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.002.003",
+      "region": "IRQ.005",
+      "ar": "الشافعية",
+      "en": "Al-Shafeia",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.003.001",
+      "region": "IRQ.005",
+      "ar": "السدير",
+      "en": "Al-Sadeer",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.003.002",
+      "region": "IRQ.005",
+      "ar": "الشنافية",
+      "en": "Al-Shinafiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.004.001",
+      "region": "IRQ.005",
+      "ar": "المهناوية",
+      "en": "Al-Mihanawiya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.005.004.002",
+      "region": "IRQ.005",
+      "ar": "غماس",
+      "en": "Ghammas",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.003.004",
+      "region": "IRQ.003",
+      "ar": "السماوة",
+      "en": "Samawah",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.003.001",
+      "region": "IRQ.003",
+      "ar": "الخضر",
+      "en": "Al-Khidhir",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.003.002",
+      "region": "IRQ.003",
+      "ar": "الرميثة",
+      "en": "Al-Rumaitha",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.003.003",
+      "region": "IRQ.003",
+      "ar": "السلمان",
+      "en": "Al-Salman",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.003.002.001",
+      "region": "IRQ.003",
+      "ar": "الهلال",
+      "en": "Al-Hilal",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.003.002.002",
+      "region": "IRQ.003",
+      "ar": "المجد",
+      "en": "Al-Majd",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.003.002.003",
+      "region": "IRQ.003",
+      "ar": "النجمي",
+      "en": "Al-Najmi",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.003.002.004",
+      "region": "IRQ.003",
+      "ar": "الوركاء",
+      "en": "Al-Warka",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.003.004.001",
+      "region": "IRQ.003",
+      "ar": "السوير",
+      "en": "Al-Sowair",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.004",
+      "region": "IRQ.017",
+      "ar": "الناصرية",
+      "en": "Nasiriyah",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.017.001",
+      "region": "IRQ.017",
+      "ar": "الجبايش",
+      "en": "Al-Chibayish",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.017.002",
+      "region": "IRQ.017",
+      "ar": "الرفاعي",
+      "en": "Al-Rifai",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.017.003",
+      "region": "IRQ.017",
+      "ar": "الشطرة",
+      "en": "Al-Shatra",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.017.005",
+      "region": "IRQ.017",
+      "ar": "سوق الشيوخ",
+      "en": "Suq Al-Shoyokh",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.017.001.001",
+      "region": "IRQ.017",
+      "ar": "الفهود",
+      "en": "Al-Fuhood",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.001.002",
+      "region": "IRQ.017",
+      "ar": "الحمار",
+      "en": "Al-Hammar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.002.001",
+      "region": "IRQ.017",
+      "ar": "الفجر",
+      "en": "Al-Fajer",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.002.002",
+      "region": "IRQ.017",
+      "ar": "النصر",
+      "en": "Al-Nasr",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.002.004",
+      "region": "IRQ.017",
+      "ar": "قلعة السكر",
+      "en": "Qalat Siker",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.003.002",
+      "region": "IRQ.017",
+      "ar": "الغراف",
+      "en": "Al-Gharraf",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.003.003",
+      "region": "IRQ.017",
+      "ar": "الدواية",
+      "en": "Al-Dawaya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.004.001",
+      "region": "IRQ.017",
+      "ar": "البطحاء",
+      "en": "Al-Battha'a",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.004.003",
+      "region": "IRQ.017",
+      "ar": "سيد دخيل",
+      "en": "Said Dakhil",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.004.004",
+      "region": "IRQ.017",
+      "ar": "الإصلاح",
+      "en": "Al-Islah",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.005.001",
+      "region": "IRQ.017",
+      "ar": "كرمة بني سعيد",
+      "en": "Garmat Beni Said",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.005.002",
+      "region": "IRQ.017",
+      "ar": "الطار",
+      "en": "Al-Tar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.005.003",
+      "region": "IRQ.017",
+      "ar": "الفضلية",
+      "en": "Al-Fadhliya",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.017.005.004",
+      "region": "IRQ.017",
+      "ar": "عكيكة",
+      "en": "Akaika",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.001",
+      "region": "IRQ.014",
+      "ar": "العمارة",
+      "en": "Amarah",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.014.002",
+      "region": "IRQ.014",
+      "ar": "علي الغربي",
+      "en": "Ali Al-Gharbi",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.014.003",
+      "region": "IRQ.014",
+      "ar": "الكحلاء",
+      "en": "Al-Kahla",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.014.004",
+      "region": "IRQ.014",
+      "ar": "الميمونة",
+      "en": "Al-Maimouna",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.014.005",
+      "region": "IRQ.014",
+      "ar": "المجر الكبير",
+      "en": "Al-Mejar Al-Kabir",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.014.006",
+      "region": "IRQ.014",
+      "ar": "قلعة صالح",
+      "en": "Qalat Saleh",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.014.001.001",
+      "region": "IRQ.014",
+      "ar": "كميت",
+      "en": "Kumait",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.001.002",
+      "region": "IRQ.014",
+      "ar": "الطيب",
+      "en": "Al-Teeb",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.002.002",
+      "region": "IRQ.014",
+      "ar": "علي الشرقي",
+      "en": "Ali Al-Sharki",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.003.001",
+      "region": "IRQ.014",
+      "ar": "بني هاشم",
+      "en": "Beni Hasheem",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.003.002",
+      "region": "IRQ.014",
+      "ar": "المشرح",
+      "en": "Al-Msharah",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.004.001",
+      "region": "IRQ.014",
+      "ar": "السلام",
+      "en": "Al-Salam",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.005.001",
+      "region": "IRQ.014",
+      "ar": "العزير",
+      "en": "Al-Uzair",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.014.005.002",
+      "region": "IRQ.014",
+      "ar": "العدل",
+      "en": "Al-Adel",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.002",
+      "region": "IRQ.002",
+      "ar": "البصرة",
+      "en": "Basra",
+      "rank": 2
+    },
+    {
+      "ref": "IRQ.002.001",
+      "region": "IRQ.002",
+      "ar": "أبو الخصيب",
+      "en": "Abu Al-Khaseeb",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.002.003",
+      "region": "IRQ.002",
+      "ar": "الفاو",
+      "en": "Al-Faw",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.002.004",
+      "region": "IRQ.002",
+      "ar": "المدينة",
+      "en": "Al-Madina",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.002.005",
+      "region": "IRQ.002",
+      "ar": "القرنة",
+      "en": "Al-Qurna",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.002.006",
+      "region": "IRQ.002",
+      "ar": "الزبير",
+      "en": "Al-Zubair",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.002.007",
+      "region": "IRQ.002",
+      "ar": "شط العرب",
+      "en": "Shatt Al-Arab",
+      "rank": 1
+    },
+    {
+      "ref": "IRQ.002.001.001",
+      "region": "IRQ.002",
+      "ar": "السيبة",
+      "en": "Al-Siba",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.002.001",
+      "region": "IRQ.002",
+      "ar": "الهارثة",
+      "en": "Al-Hartha",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.003.001",
+      "region": "IRQ.002",
+      "ar": "البحار",
+      "en": "Al-Bahhar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.004.001",
+      "region": "IRQ.002",
+      "ar": "الهوير",
+      "en": "Al-Howweir",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.004.003",
+      "region": "IRQ.002",
+      "ar": "طلحة",
+      "en": "Talha",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.005.001",
+      "region": "IRQ.002",
+      "ar": "الدير",
+      "en": "Al-Dair",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.005.002",
+      "region": "IRQ.002",
+      "ar": "الثغر",
+      "en": "Al-Thagar",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.006.002",
+      "region": "IRQ.002",
+      "ar": "سفوان",
+      "en": "Safwan",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.006.003",
+      "region": "IRQ.002",
+      "ar": "أم قصر",
+      "en": "Um Qasr",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.007.001",
+      "region": "IRQ.002",
+      "ar": "النشوة",
+      "en": "Al-Nashwa",
+      "rank": 0
+    },
+    {
+      "ref": "IRQ.002.007.003",
+      "region": "IRQ.002",
+      "ar": "عتبة",
+      "en": "Outba",
+      "rank": 0
+    }
+  ]
+}

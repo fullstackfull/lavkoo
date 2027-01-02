@@ -169,7 +169,8 @@ class CategoryController extends BaseController
                     'category_id' => $request['parent_id'],
                     // parent_id is interpolated into raw SQL, so it MUST be an integer cast — otherwise a
                     // crafted parent_id is a SQL injection. Category ids are integers, so the cast is lossless.
-                    'category_ids' => DB::raw("JSON_SET(CAST(category_ids AS JSON), '$[0].id', '" . (int) $request['parent_id'] . "')")
+                    // No CAST(... AS JSON): MariaDB does not know it. What is no JSON is left as it stands.
+                    'category_ids' => DB::raw("CASE WHEN JSON_VALID(category_ids) THEN JSON_SET(category_ids, '$[0].id', '" . (int) $request['parent_id'] . "') ELSE category_ids END"),
                 ]
             );
         }

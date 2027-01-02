@@ -3,8 +3,10 @@
 use App\Http\Controllers\RestAPI\v1\GuestOrderController;
 use App\Http\Controllers\RestAPI\v1\SecondLookController;
 use App\Http\Controllers\Address\AddressCatalogController;
+use App\Http\Controllers\Address\AddressPlacesController;
 use App\Http\Controllers\RestAPI\v1\AppHealthController;
 use App\Http\Controllers\RestAPI\v1\AttributeController;
+use App\Http\Controllers\RestAPI\v1\PayPlanController;
 use App\Http\Controllers\RestAPI\v1\ProfileController;
 use App\Http\Controllers\RestAPI\v1\auth\CustomerAPIAuthController;
 use App\Http\Controllers\RestAPI\v1\auth\EmailVerificationController;
@@ -36,8 +38,10 @@ use App\Http\Controllers\RestAPI\v1\NewsletterController;
 use App\Http\Controllers\RestAPI\v1\NotificationController;
 use App\Http\Controllers\RestAPI\v1\OrderController;
 use App\Http\Controllers\RestAPI\v1\OrderEditController;
+use App\Http\Controllers\RestAPI\v1\PaymentOptionsController;
 use App\Http\Controllers\RestAPI\v1\ProductController;
 use App\Http\Controllers\RestAPI\v1\ProductQuestionController;
+use App\Http\Controllers\RestAPI\v1\WholesaleController;
 use App\Http\Controllers\RestAPI\v1\ReviewController;
 use App\Http\Controllers\RestAPI\v1\SellerController;
 use App\Http\Controllers\RestAPI\v1\ShippingMethodController;
@@ -45,6 +49,7 @@ use App\Http\Controllers\RestAPI\v1\StorefrontController;
 use App\Http\Controllers\RestAPI\v1\ThemeSectionController;
 use App\Http\Controllers\RestAPI\v1\UserLoyaltyController;
 use App\Http\Controllers\RestAPI\v1\UserWalletController;
+use App\Http\Controllers\RestAPI\v1\WayOfDeliveryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\PaymentController;
 
@@ -83,6 +88,11 @@ Route::get('/cash', function () {
     Route::group(['prefix' => 'address', 'middleware' => ['throttle:120,1,address-catalog-api']], function () {
         Route::get('regions', [AddressCatalogController::class, 'regions']);
         Route::get('cities', [AddressCatalogController::class, 'cities']);
+        Route::get('countries', [AddressPlacesController::class, 'countries']);
+        Route::get('form', [AddressPlacesController::class, 'form']);
+        Route::get('places', [AddressPlacesController::class, 'places']);
+        Route::get('places/{place}', [AddressPlacesController::class, 'place'])->whereNumber('place');
+        Route::post('missing-places', [AddressPlacesController::class, 'propose'])->middleware('throttle:6,1,address-missing-place-api');
     });
 
     /*
@@ -185,6 +195,11 @@ Route::get('/cash', function () {
             Route::get('chosen', 'chosen_shipping_methods');
             Route::get('check-shipping-type', 'check_shipping_type');
         });
+        // How the customer would like the basket to be brought, where the shop leaves that to them: an empty list everywhere else.
+        Route::controller(WayOfDeliveryController::class)->middleware('throttle:30,1,way-of-delivery-api')->group(function () {
+            Route::post('ways-of-delivery', 'index');
+            Route::post('choose-way-of-delivery', 'choose');
+        });
     });
 
     Route::group(['prefix' => 'cart', 'middleware' => ['apiGuestCheck', 'storefront', 'storefront.available']], function () {
@@ -204,6 +219,12 @@ Route::get('/cash', function () {
         // Additive: what the app tells the customer about customs duty before payment (H1-09). Answers null on every order that crosses
         // no border, which is every order a one-country platform takes.
         Route::get('customs-duty', [FulfillmentController::class, 'customsDuty']);
+    });
+
+    // Additive: what may be paid later under a price, worked out by the server. Empty lists where a shop shows nothing of it.
+    Route::prefix('pay-plans')->controller(PayPlanController::class)->middleware(['apiGuestCheck', 'storefront', 'storefront.available', 'throttle:120,1,pay-plans-app'])->group(function () {
+        Route::get('product/{product}', 'product')->whereNumber('product');
+        Route::post('basket', 'basket');
     });
 
     Route::group(['prefix' => 'customer/order', 'middleware' => 'apiGuestCheck'], function () {
@@ -349,10 +370,10 @@ Route::get('/cash', function () {
             Route::group(['prefix' => 'order'], function () {
                 Route::controller(OrderController::class)->group(function () {
                     // An order is written, so it is a POST; the GET beside it is what the installed apps send.
-                    Route::get('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery']);
-                    Route::post('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery']);
+                    Route::get('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery', 'storefront.email']);
+                    Route::post('place', 'place_order')->middleware(['storefront', 'storefront.sellable', 'storefront.method:cash_on_delivery', 'storefront.email']);
                     Route::get('offline-payment-method-list', 'offline_payment_method_list');
-                    Route::post('place-by-offline-payment', 'placeOrderByOfflinePayment')->middleware(['storefront', 'storefront.sellable', 'storefront.method:offline_payment']);
+                    Route::post('place-by-offline-payment', 'placeOrderByOfflinePayment')->middleware(['storefront', 'storefront.sellable', 'storefront.method:offline_payment', 'storefront.email']);
                 });
                 Route::controller(CustomerController::class)->group(function () {
                     Route::get('details', 'get_order_details');
@@ -379,6 +400,10 @@ Route::get('/cash', function () {
             Route::get('info', 'info')->middleware('storefront');
             Route::put('update-profile', 'update_profile');
             Route::get('account-delete/{id}', 'account_delete');
+        });
+        Route::controller(WholesaleController::class)->prefix('wholesale')->middleware('storefront')->group(function () {
+            Route::get('/', 'show');
+            Route::post('/', 'ask')->middleware('throttle:10,60,wholesale');
         });
         Route::group(['prefix' => 'data-copy', 'middleware' => 'throttle:20,1,data-copy'], function () {
             Route::get('/', [CustomerDataCopyController::class, 'state']);
@@ -428,8 +453,8 @@ Route::get('/cash', function () {
 
         Route::group(['prefix' => 'order'], function () {
             Route::controller(OrderController::class)->group(function () {
-                Route::get('place-by-wallet', 'placeOrderByWallet')->middleware(['storefront', 'storefront.sellable', 'storefront.wallet']);
-                Route::post('place-by-wallet', 'placeOrderByWallet')->middleware(['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.wallet']);
+                Route::get('place-by-wallet', 'placeOrderByWallet')->middleware(['storefront', 'storefront.sellable', 'storefront.wallet', 'storefront.email']);
+                Route::post('place-by-wallet', 'placeOrderByWallet')->middleware(['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.wallet', 'storefront.email']);
                 Route::get('refund', 'refund_request');
                 Route::post('refund-store', 'store_refund');
                 Route::get('refund-details', 'refund_details');
@@ -486,11 +511,20 @@ Route::get('/cash', function () {
         });
     });
 
-    Route::group(['prefix' => 'digital-payment', 'middleware' => ['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment']], function () {
+    Route::group(['prefix' => 'payment-options', 'middleware' => ['apiGuestCheck', 'storefront', 'throttle:60,1,payment-options']], function () {
+        Route::controller(PaymentOptionsController::class)->group(function () {
+            Route::get('/', 'options')->name('api.v1.payment-options');
+            // Looking a basket up writes its tax, so it is no GET.
+            Route::post('plans', 'plans')->name('api.v1.payment-options.plans');
+            Route::get('payment/{paymentId}', 'payment')->whereUuid('paymentId');
+        });
+    });
+
+    Route::group(['prefix' => 'digital-payment', 'middleware' => ['apiGuestCheck', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment', 'storefront.email']], function () {
         Route::post('/', [PaymentController::class, 'payment']);
     });
 
-    Route::group(['prefix' => 'add-to-fund', 'middleware' => ['auth:api', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment']], function () {
+    Route::group(['prefix' => 'add-to-fund', 'middleware' => ['auth:api', 'storefront', 'storefront.sellable', 'storefront.method:digital_payment', 'storefront.email']], function () {
         Route::post('/', [PaymentController::class, 'customer_add_to_fund_request']);
     });
 

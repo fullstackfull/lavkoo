@@ -38,7 +38,7 @@
                 <div class="k-parties__ring" aria-hidden="true"><x-k.scene name="rings_link" :height="92" /></div>
                 <div class="k-parties__them">
                     <x-k.field :label="translate('Company_Name')" for="party_name" required :error="$errors->first('party_name')">
-                        <input class="k-input k-parties__name" id="party_name" name="party_name" value="{{ old('party_name', $contract?->party_name) }}" maxlength="160" required>
+                        <input class="k-input k-parties__name" id="party_name" name="party_name" value="{{ old('party_name', $contract?->party_name ?? $asked['party_name'] ?? null) }}" maxlength="160" required>
                     </x-k.field>
                     <x-k.field :label="translate('kind_of_company')" for="party_type" required :error="$errors->first('party_type')">
                         <select class="k-select" id="party_type" name="party_type" required>
@@ -52,7 +52,7 @@
                         <input class="k-input" id="reference" name="reference" value="{{ old('reference', $contract?->reference) }}" maxlength="120">
                     </x-k.field>
                     <x-k.field class="is-wide" :label="translate('company_code')" for="provider_code" required :hint="translate('company_code_help')" :error="$errors->first('provider_code')">
-                        <input class="k-input" id="provider_code" name="provider_code" value="{{ old('provider_code', $contract?->provider_code) }}" maxlength="64" required list="provider-codes" dir="ltr">
+                        <input class="k-input" id="provider_code" name="provider_code" value="{{ old('provider_code', $contract?->provider_code ?? $asked['provider_code'] ?? null) }}" maxlength="64" required list="provider-codes" dir="ltr">
                         <datalist id="provider-codes">
                             @foreach ($providerCodes as $providerCode)<option value="{{ $providerCode }}"></option>@endforeach
                         </datalist>
@@ -98,6 +98,21 @@
             <section class="k-agreeing__rest">
                 <x-k.field :label="translate('reconciliation_tolerance_percent')" for="tolerance_percent" :hint="translate('reconciliation_tolerance_help') . ': ' . percentInFigures(figure: config('operational_costs.reconciliation.tolerance_percent'))" :error="$errors->first('tolerance_percent')">
                     <input class="k-input" type="number" min="0" max="999" step="any" id="tolerance_percent" name="tolerance_percent" value="{{ old('tolerance_percent', $contract?->settings['tolerance_percent'] ?? null) }}">
+                </x-k.field>
+                <x-k.field :label="translate('cubic_centimetres_that_weigh_a_kilogram')" for="volume_divisor" :hint="translate('volume_divisor_help')" :error="$errors->first('volume_divisor')">
+                    <input class="k-input" type="number" min="0" step="any" id="volume_divisor" name="volume_divisor" value="{{ old('volume_divisor', $contract?->settings['volume_divisor'] ?? null) }}">
+                </x-k.field>
+                <x-k.field :label="translate('weight_is_rounded_up_to_kg')" for="weight_step_kg" :hint="translate('a_term_left_empty_is_not_known')" :error="$errors->first('weight_step_kg')">
+                    <input class="k-input" type="number" min="0" step="any" id="weight_step_kg" name="weight_step_kg" value="{{ old('weight_step_kg', $contract?->settings['weight_step_kg'] ?? null) }}">
+                </x-k.field>
+                <x-k.field :label="translate('amount_is_rounded_up_to')" for="money_step" :hint="translate('a_term_left_empty_is_not_known')" :error="$errors->first('money_step')">
+                    <input class="k-input" type="number" min="0" step="any" id="money_step" name="money_step" value="{{ old('money_step', $contract?->settings['money_step'] ?? null) }}">
+                </x-k.field>
+                <x-k.field :label="translate('tax_of_the_contract_percent')" for="tax_percent" :hint="translate('tax_of_the_contract_help')" :error="$errors->first('tax_percent')">
+                    <input class="k-input" type="number" min="0" step="any" id="tax_percent" name="tax_percent" value="{{ old('tax_percent', $contract?->settings['tax_percent'] ?? null) }}">
+                </x-k.field>
+                <x-k.field :label="translate('days_the_company_promises')" for="delivery_days" :hint="translate('a_term_left_empty_is_not_known')" :error="$errors->first('delivery_days')">
+                    <input class="k-input" type="number" min="0" step="1" id="delivery_days" name="delivery_days" value="{{ old('delivery_days', $contract?->settings['delivery_days'] ?? null) }}">
                 </x-k.field>
                 <x-k.field :label="translate('notes')" for="notes" :error="$errors->first('notes')">
                     <textarea class="k-input" id="notes" name="notes" rows="3" maxlength="2000">{{ old('notes', $contract?->notes) }}</textarea>

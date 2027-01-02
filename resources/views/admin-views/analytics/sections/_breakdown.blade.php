@@ -55,7 +55,7 @@
                     <th scope="row" @class(['has-a-picture' => $row['picture'] ?? false])>
                         @if ($row['picture'] ?? false)<img src="{{ $row['picture'] }}" alt="" loading="lazy">@endif
                         @if ($isGone)
-                            <span class="is-gone" data-k-tip="{{ translate('this_record_has_been_deleted_since') }}">#{{ $row['key'] }} — {{ translate('deleted') }}</span>
+                            <span class="is-gone" data-k-tip="{{ translate('this_record_has_been_deleted_since') }}">#{{ $row['key'] }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('deleted') }}</span>
                         @else
                             <span><bdi>{{ $name }}</bdi></span>
                             @if ($showsKey ?? false)@if ($name !== (string) $row['key'])<code dir="ltr">{{ $row['key'] }}</code>@endif @endif

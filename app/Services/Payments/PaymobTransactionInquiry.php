@@ -5,13 +5,14 @@ namespace App\Services\Payments;
 use App\Models\PaymentGatewayAccount;
 use App\Services\Settings\StoredCredentials;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Asks Paymob what became of one of its transactions (D2-11), with the secret key of the account the payment was taken through.
+ * Asks Paymob what became of one of its transactions (D2-11), with the key of the account the payment was taken through.
  *
  * Paymob's retrieve-transaction endpoint answers the same fields its browser return carries — success, amount_cents, currency — with the difference
  * that this answer came over a connection the server made, authenticated with a key only the server and Paymob hold. A browser carries whatever it is
@@ -31,7 +32,18 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         'https://uae.paymob.com',
     ];
 
+    /** The regions as the settings of this gateway write them. */
+    public const HOST_OF_A_REGION = [
+        'egypt' => self::HOSTS[0],
+        'PAK' => self::HOSTS[1],
+        'KSA' => self::HOSTS[2],
+        'oman' => self::HOSTS[3],
+        'UAE' => self::HOSTS[4],
+    ];
+
     private const PATH = '/api/acceptance/transactions/';
+
+    private const TOKEN_PATH = '/api/auth/tokens';
 
     /** Paymob's inquiry by the reference WE gave the intention, which is the payment's own id (`special_reference`). */
     private const INQUIRY_PATH = '/api/ecommerce/orders/transaction_inquiry';
@@ -51,7 +63,7 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
      */
     public function canAsk(?PaymentGatewayAccount $account): bool
     {
-        return $this->secret(account: $account) !== null && $this->host() !== null;
+        return ($this->key(account: $account, name: 'api_key') ?? $this->key(account: $account, name: 'secret_key')) !== null && $this->host() !== null;
     }
 
     public function transaction(?PaymentGatewayAccount $account, string $reference): GatewayTransactionState
@@ -63,12 +75,11 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         $url = $this->host() . self::PATH . rawurlencode(trim($reference));
 
         try {
-            $response = Http::withHeaders(['Authorization' => 'Token ' . $this->secret(account: $account), 'Accept' => 'application/json'])
-                ->connectTimeout((int) config('gcc.storefronts.payment_accounts.inquiry.connect_timeout', 10))
-                ->timeout((int) config('gcc.storefronts.payment_accounts.inquiry.timeout', 30))
-                // A redirect would re-send the Authorization header, and the secret key with it, to wherever it points.
-                ->withoutRedirecting()
-                ->get($url);
+            $identity = $this->identity(account: $account);
+            if ($identity === null) {
+                return GatewayTransactionState::unknown();
+            }
+            $response = $this->http()->withHeaders(['Authorization' => $identity])->get($url);
         } catch (ConnectionException) {
             // A dropped connection says nothing about whether the money moved.
             Log::warning('paymob.inquiry_unreachable', ['account' => $account?->id]);
@@ -210,11 +221,11 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         }
 
         try {
-            $response = Http::withHeaders(['Authorization' => 'Token ' . $this->secret(account: $account), 'Accept' => 'application/json'])
-                ->connectTimeout((int) config('gcc.storefronts.payment_accounts.inquiry.connect_timeout', 10))
-                ->timeout((int) config('gcc.storefronts.payment_accounts.inquiry.timeout', 30))
-                ->withoutRedirecting()
-                ->post($this->host() . self::INQUIRY_PATH, ['merchant_order_id' => trim($ourReference)]);
+            $identity = $this->identity(account: $account);
+            if ($identity === null) {
+                return GatewayTransactionState::unknown();
+            }
+            $response = $this->http()->withHeaders(['Authorization' => $identity])->post($this->host() . self::INQUIRY_PATH, ['merchant_order_id' => trim($ourReference)]);
         } catch (ConnectionException) {
             Log::warning('paymob.inquiry_unreachable', ['account' => $account?->id, 'reference' => $ourReference]);
 
@@ -248,29 +259,70 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         return $this->read(body: $body, reference: (string) $paymobsOwnReference);
     }
 
-    /** The key Paymob is asked with: the account's own where the payment carries one, else the platform settings row's. */
-    private function secret(?PaymentGatewayAccount $account): ?string
+    /**
+     * How this shop says who it is. Paymob's questions about a transaction are asked with a token made from the API key ("Transaction inquiry",
+     * 28 June 2026, read 31 December 2026). A shop that has written no API key, or one Paymob gives no token for, is asked for as before, with its secret key:
+     * settings of an earlier form may still hold an API key that is long out of use.
+     */
+    private function identity(?PaymentGatewayAccount $account): ?string
     {
-        if ($account !== null) {
-            $fromAccount = app(GatewayAccountSecrets::class)->read(account: $account, name: 'secret_key');
-
-            if (is_string($fromAccount) && $fromAccount !== '') {
-                return $fromAccount;
-            }
+        $apiKey = $this->key(account: $account, name: 'api_key');
+        $secretKey = $this->key(account: $account, name: 'secret_key');
+        $asBefore = $secretKey === null ? null : 'Token ' . $secretKey;
+        if ($apiKey === null) {
+            return $asBefore;
         }
 
-        return $this->platformSecret();
+        $response = $this->http()->post($this->host() . self::TOKEN_PATH, ['api_key' => $apiKey]);
+        $token = $response->successful() ? $response->json('token') : null;
+        if (!is_string($token) || $token === '') {
+            Log::warning('paymob.inquiry_was_given_no_token', ['account' => $account?->id, 'status' => $response->status()]);
+
+            return $asBefore;
+        }
+
+        return 'Bearer ' . $token;
+    }
+
+    private function http(): PendingRequest
+    {
+        return Http::acceptJson()
+            ->connectTimeout((int) config('gcc.storefronts.payment_accounts.inquiry.connect_timeout', 10))
+            ->timeout((int) config('gcc.storefronts.payment_accounts.inquiry.timeout', 30))
+            // A redirect would send the key again, to wherever it points.
+            ->withoutRedirecting();
     }
 
     /**
-     * The secret key of the one platform-wide settings row, read the way the gateway's own controller reads
+     * The account's own key. A payment of no account is asked about with the platform settings row's, and so is one whose account has none of any kind: an
+     * account that has a secret key of its own is never asked for with the API key of the platform.
+     */
+    private function key(?PaymentGatewayAccount $account, string $name): ?string
+    {
+        $secrets = app(GatewayAccountSecrets::class);
+        $own = $account === null ? null : $secrets->read(account: $account, name: $name);
+        if (is_string($own) && $own !== '') {
+            return $own;
+        }
+        if ($account !== null && $name === 'api_key' && (string) $secrets->read(account: $account, name: 'secret_key') !== '') {
+            return null;
+        }
+        $ofThePlatform = $this->platformValues()[$name] ?? null;
+
+        return is_scalar($ofThePlatform) && (string) $ofThePlatform !== '' ? (string) $ofThePlatform : null;
+    }
+
+    /**
+     * The one platform-wide settings row, read the way the gateway's own controller reads
      * it: the live blob while the row's mode is live, the test blob while it is test, and nothing for a row
      * whose mode is neither -- a malformed row must never hand a test key to a live gateway or the reverse.
+     *
+     * @return array<string, mixed>
      */
-    private function platformSecret(): ?string
+    private function platformValues(): array
     {
         if (!Schema::hasTable('addon_settings')) {
-            return null;
+            return [];
         }
 
         $row = app(StoredCredentials::class)->row(
@@ -282,14 +334,21 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
             default => null,
         };
         $values = json_decode((string) $blob, true);
-        $secret = is_array($values) ? ($values['secret_key'] ?? null) : null;
 
-        return is_scalar($secret) && (string) $secret !== '' ? (string) $secret : null;
+        return is_array($values) ? $values : [];
     }
 
-    /** The configured region's host, only while it is one Paymob publishes. */
+    /**
+     * The host the payments are made at, which the platform row names by its region; the configured one where the row names none. Only while it is one
+     * Paymob publishes.
+     */
     private function host(): ?string
     {
+        $ofTheRow = self::HOST_OF_A_REGION[$this->platformValues()['supported_country'] ?? ''] ?? null;
+        if ($ofTheRow !== null) {
+            return $ofTheRow;
+        }
+
         $configured = (string) config('gcc.storefronts.payment_accounts.inquiry.paymob_host', self::HOSTS[0]);
 
         return in_array($configured, self::HOSTS, true) ? $configured : null;

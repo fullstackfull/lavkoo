@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DailyManagementRoutes;
+use Tests\Support\ExpenseRoutesOfThePhone;
 
 /**
  * Level 3 of GCC-20 -- the critical actions, their dual approval and the store-status switch -- is NOT built, and it needs the owner's separate
@@ -75,7 +76,7 @@ class LevelsTwoAndThreeAreNotBuiltTest extends PlatformAdminTestCase
     /** @return list<string> the six acts of 2026-12-20, and the acts of daily management and of theme drafts the owner asked for on 2026-12-25 ({@see DailyManagementRoutes}) */
     private static function everyAct(): array
     {
-        return [...self::ACTS_OF_DAILY_OPERATIONS, ...array_keys(DailyManagementRoutes::ACTS)];
+        return [...self::ACTS_OF_DAILY_OPERATIONS, ...array_keys(DailyManagementRoutes::ACTS + ExpenseRoutesOfThePhone::ACTS)];
     }
 
     /** The reads that are of ONE market and refuse "every market at once", so the walk below asks each for a market it may see. */

@@ -10,6 +10,8 @@ use App\Models\OperationalCostInvoice;
 use App\Models\OperationalCostInvoiceItem;
 use App\Models\ProviderFulfillment;
 use App\Services\AuditLogger;
+use App\Services\Fulfillment\Depots\CostsOfACarrier;
+use App\Services\DirectSupply\DirectBillPosting;
 use App\Services\OperationalCosts\CostLedger;
 use App\Services\OperationalCosts\Data\CostDraft;
 use App\Services\OperationalCosts\Data\LayerReceipt;
@@ -46,6 +48,11 @@ class InvoiceService
 {
     public const KINDS = ['service', 'purchase', 'marketplace_statement'];
 
+    /** The bills of suppliers for goods that went straight to customers. They have a page of their own and are booked by {@see DirectBillPosting}, so they are not among the kinds a person picks here. */
+    public const DIRECT_BILL = 'direct_purchase';
+    public const DIRECT_CREDIT_NOTE = 'direct_credit_note';
+    public const DIRECT_KINDS = [self::DIRECT_BILL, self::DIRECT_CREDIT_NOTE];
+
     public function __construct(
         private readonly CostLedger $ledger,
         private readonly InventoryCostLayerService $layers,
@@ -56,6 +63,7 @@ class InvoiceService
         private readonly ShipmentFactsFactory $shipmentFacts,
         private readonly ReconciliationService $reconciliation,
         private readonly PurchaseOrderInvoiceLinks $purchaseOrders,
+        private readonly CostsOfACarrier $carrierCosts,
     ) {
     }
 
@@ -165,7 +173,11 @@ class InvoiceService
         $count = DB::transaction(function () use ($invoice, $adminId): int {
             $items = $invoice->items()->lockForUpdate()->get();
             $this->purchaseOrders->assertMayBeApproved($invoice, $items);
-            $count = $invoice->kind === 'purchase' ? $this->receiveGoods($invoice, $items) : $this->recordServices($invoice, $items);
+            $count = match (true) {
+                $invoice->kind === 'purchase' => $this->receiveGoods($invoice, $items),
+                in_array($invoice->kind, self::DIRECT_KINDS, true) => app(DirectBillPosting::class)->approve(invoice: $invoice),
+                default => $this->recordServices($invoice, $items),
+            };
             $invoice->forceFill(['status' => OperationalCostInvoice::STATUS_APPROVED, 'approved_at' => now(), 'approved_by' => $adminId])->save();
 
             return $count;
@@ -210,6 +222,9 @@ class InvoiceService
             $amount = $net['amount'] ?? Money::of($item->amount);
             $fx = $this->fx->convert($amount, $item->currency, $this->fx->baseCurrency());
             $forAShipment = in_array($subjectType, ['shipment', 'external_shipment'], true);
+            if ($subjectType === 'shipment') {
+                $this->carrierCosts->giveWayToTheBill($subjectId, $component, by: $invoice->approved_by);
+            }
 
             $outcome = $this->ledger->record(new CostDraft(
                 subjectType: $subjectType,
@@ -447,7 +462,7 @@ class InvoiceService
     private function invoiceAttributes(array $data): array
     {
         $kind = (string) ($data['kind'] ?? 'service');
-        if (!in_array($kind, self::KINDS, true)) {
+        if (!in_array($kind, [...self::KINDS, ...self::DIRECT_KINDS], true)) {
             throw new InvalidContractChange('Unknown kind of invoice.');
         }
         foreach (['provider_code', 'party_name', 'invoice_number', 'invoice_date', 'currency'] as $required) {

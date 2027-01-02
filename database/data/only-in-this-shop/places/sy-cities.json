@@ -1,0 +1,1916 @@
+{
+  "_meta": {
+    "source": "sy_cod_ab",
+    "country": "SY",
+    "snapshot_date": "2026-12-18",
+    "origin": "https://data.humdata.org/dataset/cod-ab-syr (OCHA Common Operational Datasets), read 2026-12-31; codes: ISO 3166-2",
+    "license": "CC BY-IGO",
+    "description": "The subdistricts of each governorate, each under the name of its town, without the word \"centre\" the source writes before it."
+  },
+  "cities": [
+    {
+      "ref": "SYR.001.001.001",
+      "region": "SYR.001",
+      "ar": "دمشق",
+      "en": "Damascus",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.002.001.001",
+      "region": "SYR.002",
+      "ar": "حلب",
+      "en": "Aleppo",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.002.001.002",
+      "region": "SYR.002",
+      "ar": "أتارب",
+      "en": "Atareb",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.002.001.003",
+      "region": "SYR.002",
+      "ar": "تل الضمان",
+      "en": "Tall Ed-daman",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.002.001.004",
+      "region": "SYR.002",
+      "ar": "حريتان",
+      "en": "Haritan",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.002.001.005",
+      "region": "SYR.002",
+      "ar": "دارة عزة",
+      "en": "Daret Azza",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.002.001.006",
+      "region": "SYR.002",
+      "ar": "الزربة",
+      "en": "Zarbah",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.002.001.007",
+      "region": "SYR.002",
+      "ar": "الحاضر",
+      "en": "Hadher",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.002.002.001",
+      "region": "SYR.002",
+      "ar": "الباب",
+      "en": "Al Bab",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.002.002.002",
+      "region": "SYR.002",
+      "ar": "تادف",
+      "en": "Tadaf",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.002.002.003",
+      "region": "SYR.002",
+      "ar": "دير حافر",
+      "en": "Dayr Hafir",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.002.002.004",
+      "region": "SYR.002",
+      "ar": "الراعي",
+      "en": "Ar-Ra'ee",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.002.002.005",
+      "region": "SYR.002",
+      "ar": "كويرس شرقي",
+      "en": "Eastern Kwaires",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.002.002.006",
+      "region": "SYR.002",
+      "ar": "رسم حرمل الامام",
+      "en": "Rasm Haram El-Imam",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.002.002.007",
+      "region": "SYR.002",
+      "ar": "عريمة",
+      "en": "A'rima",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.002.003.001",
+      "region": "SYR.002",
+      "ar": "عفرين",
+      "en": "Afrin",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.002.003.002",
+      "region": "SYR.002",
+      "ar": "بلبل",
+      "en": "Bulbul",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.002.003.003",
+      "region": "SYR.002",
+      "ar": "جنديرس",
+      "en": "Jandairis",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.002.003.004",
+      "region": "SYR.002",
+      "ar": "راجو",
+      "en": "Raju",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.002.003.005",
+      "region": "SYR.002",
+      "ar": "شران",
+      "en": "Sharan",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.002.003.006",
+      "region": "SYR.002",
+      "ar": "شيخ الحديد",
+      "en": "Sheikh El-Hadid",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.002.003.007",
+      "region": "SYR.002",
+      "ar": "معبطلي",
+      "en": "Ma'btali",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.002.004.001",
+      "region": "SYR.002",
+      "ar": "اعزاز",
+      "en": "A'zaz",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.002.004.002",
+      "region": "SYR.002",
+      "ar": "اخترين",
+      "en": "Aghtrin",
+      "rank": 23
+    },
+    {
+      "ref": "SYR.002.004.003",
+      "region": "SYR.002",
+      "ar": "تل رفعت",
+      "en": "Tall Refaat",
+      "rank": 24
+    },
+    {
+      "ref": "SYR.002.004.004",
+      "region": "SYR.002",
+      "ar": "مارع",
+      "en": "Mare'",
+      "rank": 25
+    },
+    {
+      "ref": "SYR.002.004.005",
+      "region": "SYR.002",
+      "ar": "نبل",
+      "en": "Nabul",
+      "rank": 26
+    },
+    {
+      "ref": "SYR.002.004.006",
+      "region": "SYR.002",
+      "ar": "صوران",
+      "en": "Suran",
+      "rank": 27
+    },
+    {
+      "ref": "SYR.002.005.001",
+      "region": "SYR.002",
+      "ar": "منبج",
+      "en": "Menbij",
+      "rank": 28
+    },
+    {
+      "ref": "SYR.002.005.002",
+      "region": "SYR.002",
+      "ar": "أبو قلقل",
+      "en": "Abu Qalqal",
+      "rank": 29
+    },
+    {
+      "ref": "SYR.002.005.003",
+      "region": "SYR.002",
+      "ar": "الخفسة",
+      "en": "Al-Khafsa",
+      "rank": 30
+    },
+    {
+      "ref": "SYR.002.005.004",
+      "region": "SYR.002",
+      "ar": "مسكنة",
+      "en": "Maskana",
+      "rank": 31
+    },
+    {
+      "ref": "SYR.002.006.001",
+      "region": "SYR.002",
+      "ar": "عين العرب",
+      "en": "Ain al Arab",
+      "rank": 32
+    },
+    {
+      "ref": "SYR.002.006.002",
+      "region": "SYR.002",
+      "ar": "شيوخ تحتاني",
+      "en": "Lower Shyookh",
+      "rank": 33
+    },
+    {
+      "ref": "SYR.002.006.003",
+      "region": "SYR.002",
+      "ar": "صرين",
+      "en": "Sarin",
+      "rank": 34
+    },
+    {
+      "ref": "SYR.002.007.001",
+      "region": "SYR.002",
+      "ar": "السفيرة",
+      "en": "As-Safira",
+      "rank": 35
+    },
+    {
+      "ref": "SYR.002.007.002",
+      "region": "SYR.002",
+      "ar": "خناصر",
+      "en": "Khanaser",
+      "rank": 36
+    },
+    {
+      "ref": "SYR.002.007.003",
+      "region": "SYR.002",
+      "ar": "بنان",
+      "en": "Banan",
+      "rank": 37
+    },
+    {
+      "ref": "SYR.002.007.004",
+      "region": "SYR.002",
+      "ar": "الحاجب",
+      "en": "Hajeb",
+      "rank": 38
+    },
+    {
+      "ref": "SYR.002.008.001",
+      "region": "SYR.002",
+      "ar": "جرابلس",
+      "en": "Jarablus",
+      "rank": 39
+    },
+    {
+      "ref": "SYR.002.008.002",
+      "region": "SYR.002",
+      "ar": "غندورة",
+      "en": "Ghandorah",
+      "rank": 40
+    },
+    {
+      "ref": "SYR.003.001.001",
+      "region": "SYR.003",
+      "ar": "الكسوة",
+      "en": "Kisweh",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.003.001.002",
+      "region": "SYR.003",
+      "ar": "ببيلا",
+      "en": "Babella",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.003.001.003",
+      "region": "SYR.003",
+      "ar": "جرمانا",
+      "en": "Jaramana",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.003.001.004",
+      "region": "SYR.003",
+      "ar": "المليحة",
+      "en": "Maliha",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.003.001.005",
+      "region": "SYR.003",
+      "ar": "كفر بطنا",
+      "en": "Kafr Batna",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.003.001.006",
+      "region": "SYR.003",
+      "ar": "عربين",
+      "en": "Arbin",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.003.001.007",
+      "region": "SYR.003",
+      "ar": "قدسيا",
+      "en": "Qudsiya",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.003.002.001",
+      "region": "SYR.003",
+      "ar": "دوما",
+      "en": "Duma",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.003.002.002",
+      "region": "SYR.003",
+      "ar": "حرستا",
+      "en": "Harasta",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.003.002.003",
+      "region": "SYR.003",
+      "ar": "السبع بيار",
+      "en": "Sabe Byar",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.003.002.004",
+      "region": "SYR.003",
+      "ar": "الضمير",
+      "en": "Dhameer",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.003.002.005",
+      "region": "SYR.003",
+      "ar": "النشابية",
+      "en": "Nashabiyeh",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.003.002.006",
+      "region": "SYR.003",
+      "ar": "الغزلانية",
+      "en": "Ghizlaniyyeh",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.003.002.007",
+      "region": "SYR.003",
+      "ar": "حران العواميد",
+      "en": "Haran Al'awameed",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.003.003.001",
+      "region": "SYR.003",
+      "ar": "القطيفة",
+      "en": "Al Qutayfah",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.003.003.002",
+      "region": "SYR.003",
+      "ar": "جيرود",
+      "en": "Jirud",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.003.003.003",
+      "region": "SYR.003",
+      "ar": "معلولا",
+      "en": "Ma'loula",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.003.003.004",
+      "region": "SYR.003",
+      "ar": "الرحيبة",
+      "en": "Raheiba",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.003.004.001",
+      "region": "SYR.003",
+      "ar": "التل",
+      "en": "At Tall",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.003.004.002",
+      "region": "SYR.003",
+      "ar": "صيدنايا",
+      "en": "Sidnaya",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.003.004.003",
+      "region": "SYR.003",
+      "ar": "رنكوس",
+      "en": "Rankus",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.003.005.001",
+      "region": "SYR.003",
+      "ar": "يبرود",
+      "en": "Yabroud",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.003.005.002",
+      "region": "SYR.003",
+      "ar": "عسال الورد",
+      "en": "Esal El-Ward",
+      "rank": 23
+    },
+    {
+      "ref": "SYR.003.006.001",
+      "region": "SYR.003",
+      "ar": "النبك",
+      "en": "An Nabk",
+      "rank": 24
+    },
+    {
+      "ref": "SYR.003.006.002",
+      "region": "SYR.003",
+      "ar": "دير عطية",
+      "en": "Deir Attiyeh",
+      "rank": 25
+    },
+    {
+      "ref": "SYR.003.007.001",
+      "region": "SYR.003",
+      "ar": "الزبداني",
+      "en": "Az-Zabdani",
+      "rank": 26
+    },
+    {
+      "ref": "SYR.003.007.002",
+      "region": "SYR.003",
+      "ar": "الديماس",
+      "en": "Dimas",
+      "rank": 27
+    },
+    {
+      "ref": "SYR.003.007.003",
+      "region": "SYR.003",
+      "ar": "عين الفيجة",
+      "en": "Ein Elfijeh",
+      "rank": 28
+    },
+    {
+      "ref": "SYR.003.007.004",
+      "region": "SYR.003",
+      "ar": "مضايا",
+      "en": "Madaya",
+      "rank": 29
+    },
+    {
+      "ref": "SYR.003.007.005",
+      "region": "SYR.003",
+      "ar": "سرغايا",
+      "en": "Sarghaya",
+      "rank": 30
+    },
+    {
+      "ref": "SYR.003.008.001",
+      "region": "SYR.003",
+      "ar": "قطنا",
+      "en": "Qatana",
+      "rank": 31
+    },
+    {
+      "ref": "SYR.003.008.002",
+      "region": "SYR.003",
+      "ar": "بيت جن",
+      "en": "Bait Jan",
+      "rank": 32
+    },
+    {
+      "ref": "SYR.003.008.003",
+      "region": "SYR.003",
+      "ar": "سعسع",
+      "en": "Sa'sa'",
+      "rank": 33
+    },
+    {
+      "ref": "SYR.003.009.001",
+      "region": "SYR.003",
+      "ar": "داريا",
+      "en": "Darayya",
+      "rank": 34
+    },
+    {
+      "ref": "SYR.003.009.002",
+      "region": "SYR.003",
+      "ar": "صحنايا",
+      "en": "Sahnaya",
+      "rank": 35
+    },
+    {
+      "ref": "SYR.003.009.003",
+      "region": "SYR.003",
+      "ar": "الحجر الأسود",
+      "en": "Hajar Aswad",
+      "rank": 36
+    },
+    {
+      "ref": "SYR.004.001.001",
+      "region": "SYR.004",
+      "ar": "حمص",
+      "en": "Homs",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.004.001.002",
+      "region": "SYR.004",
+      "ar": "تلدو",
+      "en": "Taldu",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.004.001.003",
+      "region": "SYR.004",
+      "ar": "خربة تين نور",
+      "en": "Kherbet Tin Noor",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.004.001.004",
+      "region": "SYR.004",
+      "ar": "عين النسر",
+      "en": "Ein Elniser",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.004.001.005",
+      "region": "SYR.004",
+      "ar": "الفرقلس",
+      "en": "Farqalas",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.004.001.006",
+      "region": "SYR.004",
+      "ar": "الرقاما",
+      "en": "Raqama",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.004.001.007",
+      "region": "SYR.004",
+      "ar": "القريتين",
+      "en": "Qaryatein",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.004.001.008",
+      "region": "SYR.004",
+      "ar": "مهين",
+      "en": "Mahin",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.004.001.009",
+      "region": "SYR.004",
+      "ar": "حسياء",
+      "en": "Hasyaa",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.004.001.010",
+      "region": "SYR.004",
+      "ar": "صدد",
+      "en": "Sadad",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.004.001.011",
+      "region": "SYR.004",
+      "ar": "القبو",
+      "en": "Qabu",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.004.001.012",
+      "region": "SYR.004",
+      "ar": "شين",
+      "en": "Shin",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.004.002.001",
+      "region": "SYR.004",
+      "ar": "القصير",
+      "en": "Al-Qusayr",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.004.003.001",
+      "region": "SYR.004",
+      "ar": "تلكلخ",
+      "en": "Tall Kalakh",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.004.003.002",
+      "region": "SYR.004",
+      "ar": "حديدة",
+      "en": "Hadideh",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.004.003.003",
+      "region": "SYR.004",
+      "ar": "الناصرة",
+      "en": "Nasra",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.004.003.004",
+      "region": "SYR.004",
+      "ar": "الحواش",
+      "en": "Hawash",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.004.004.001",
+      "region": "SYR.004",
+      "ar": "الرستن",
+      "en": "Ar-Rastan",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.004.004.002",
+      "region": "SYR.004",
+      "ar": "تلبيسة",
+      "en": "Talbiseh",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.004.005.001",
+      "region": "SYR.004",
+      "ar": "تدمر",
+      "en": "Tadmor",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.004.005.002",
+      "region": "SYR.004",
+      "ar": "السخنة",
+      "en": "Sokhneh",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.004.006.001",
+      "region": "SYR.004",
+      "ar": "المخرم",
+      "en": "Al Makhrim",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.004.006.002",
+      "region": "SYR.004",
+      "ar": "جب الجراح",
+      "en": "Jeb Ej-Jarrah",
+      "rank": 23
+    },
+    {
+      "ref": "SYR.005.001.001",
+      "region": "SYR.005",
+      "ar": "حماة",
+      "en": "Hama",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.005.001.002",
+      "region": "SYR.005",
+      "ar": "صوران",
+      "en": "Suran",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.005.001.003",
+      "region": "SYR.005",
+      "ar": "حربنفسه",
+      "en": "Harbanifse",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.005.001.004",
+      "region": "SYR.005",
+      "ar": "الحمراء",
+      "en": "Hamra",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.005.002.001",
+      "region": "SYR.005",
+      "ar": "السقيلبية",
+      "en": "As-Suqaylabiyah",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.005.002.002",
+      "region": "SYR.005",
+      "ar": "تلسلحب",
+      "en": "Tell Salhib",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.005.002.003",
+      "region": "SYR.005",
+      "ar": "الزيارة",
+      "en": "Ziyara",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.005.002.004",
+      "region": "SYR.005",
+      "ar": "شطحة",
+      "en": "Shat-ha",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.005.002.005",
+      "region": "SYR.005",
+      "ar": "قلعة المضيق",
+      "en": "Madiq Castle",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.005.003.001",
+      "region": "SYR.005",
+      "ar": "السلمية",
+      "en": "As-Salamiyeh",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.005.003.002",
+      "region": "SYR.005",
+      "ar": "بري شرقي",
+      "en": "Eastern Bari",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.005.003.003",
+      "region": "SYR.005",
+      "ar": "السعن",
+      "en": "As-Saan",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.005.003.004",
+      "region": "SYR.005",
+      "ar": "صبورة",
+      "en": "Saboura",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.005.003.005",
+      "region": "SYR.005",
+      "ar": "عقيربات",
+      "en": "Oqeirbat",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.005.004.001",
+      "region": "SYR.005",
+      "ar": "مصياف",
+      "en": "Masyaf",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.005.004.002",
+      "region": "SYR.005",
+      "ar": "جب رملة",
+      "en": "Jeb Ramleh",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.005.004.003",
+      "region": "SYR.005",
+      "ar": "عوج",
+      "en": "Oj",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.005.004.004",
+      "region": "SYR.005",
+      "ar": "عين حلاقيم",
+      "en": "Ein Halaqim",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.005.004.005",
+      "region": "SYR.005",
+      "ar": "وادي العيون",
+      "en": "Wadi El-oyoun",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.005.005.001",
+      "region": "SYR.005",
+      "ar": "محردة",
+      "en": "Muhradah",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.005.005.002",
+      "region": "SYR.005",
+      "ar": "كفرزيتا",
+      "en": "Kafr Zeita",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.005.005.003",
+      "region": "SYR.005",
+      "ar": "كرناز",
+      "en": "Karnaz",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.006.001.001",
+      "region": "SYR.006",
+      "ar": "اللاذقية",
+      "en": "Lattakia",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.006.001.002",
+      "region": "SYR.006",
+      "ar": "البهلولية",
+      "en": "Bahlolieh",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.006.001.003",
+      "region": "SYR.006",
+      "ar": "ربيعة",
+      "en": "Rabee'a",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.006.001.004",
+      "region": "SYR.006",
+      "ar": "عين البيضا",
+      "en": "Ein El-Bayda",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.006.001.005",
+      "region": "SYR.006",
+      "ar": "قسطل معاف",
+      "en": "Qastal Maaf",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.006.001.006",
+      "region": "SYR.006",
+      "ar": "كسب",
+      "en": "Kasab",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.006.001.007",
+      "region": "SYR.006",
+      "ar": "هنادي",
+      "en": "Hanadi",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.006.002.001",
+      "region": "SYR.006",
+      "ar": "جبلة",
+      "en": "Jablah",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.006.002.002",
+      "region": "SYR.006",
+      "ar": "عين الشرقية",
+      "en": "Ein Elsharqiyeh",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.006.002.003",
+      "region": "SYR.006",
+      "ar": "القطيلبية",
+      "en": "Qteilbiyyeh",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.006.002.004",
+      "region": "SYR.006",
+      "ar": "عين شقاق",
+      "en": "Ein Shaqaq",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.006.002.005",
+      "region": "SYR.006",
+      "ar": "دالية",
+      "en": "Dalyeh",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.006.002.006",
+      "region": "SYR.006",
+      "ar": "بيت ياشوط",
+      "en": "Beit Yashout",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.006.003.001",
+      "region": "SYR.006",
+      "ar": "الحفة",
+      "en": "Al-Haffa",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.006.003.002",
+      "region": "SYR.006",
+      "ar": "صلنفة",
+      "en": "Salanfa",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.006.003.003",
+      "region": "SYR.006",
+      "ar": "عين التينة",
+      "en": "Ein Et-teeneh",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.006.003.004",
+      "region": "SYR.006",
+      "ar": "كنسبا",
+      "en": "Kansaba",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.006.003.005",
+      "region": "SYR.006",
+      "ar": "مزيرعة",
+      "en": "Mzair'a",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.006.004.001",
+      "region": "SYR.006",
+      "ar": "القرداحة",
+      "en": "Al-Qardaha",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.006.004.002",
+      "region": "SYR.006",
+      "ar": "حرف المسيترة",
+      "en": "Harf Elmseitra",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.006.004.003",
+      "region": "SYR.006",
+      "ar": "الفاخورة",
+      "en": "Fakhura",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.006.004.004",
+      "region": "SYR.006",
+      "ar": "جوبة برغال",
+      "en": "Jobet Berghal",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.007.001.001",
+      "region": "SYR.007",
+      "ar": "إدلب",
+      "en": "Idleb",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.007.001.002",
+      "region": "SYR.007",
+      "ar": "أبو الظهور",
+      "en": "Abul Thohur",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.007.001.003",
+      "region": "SYR.007",
+      "ar": "بنش",
+      "en": "Bennsh",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.007.001.004",
+      "region": "SYR.007",
+      "ar": "سراقب",
+      "en": "Saraqab",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.007.001.005",
+      "region": "SYR.007",
+      "ar": "تفتناز",
+      "en": "Teftnaz",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.007.001.006",
+      "region": "SYR.007",
+      "ar": "معرة تمصرين",
+      "en": "Maaret Tamsrin",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.007.001.007",
+      "region": "SYR.007",
+      "ar": "سرمين",
+      "en": "Sarmin",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.007.002.001",
+      "region": "SYR.007",
+      "ar": "معرة النعمان",
+      "en": "Ma'arrat An Nu'man",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.007.002.002",
+      "region": "SYR.007",
+      "ar": "خان شيخون",
+      "en": "Khan Shaykun",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.007.002.003",
+      "region": "SYR.007",
+      "ar": "سنجار",
+      "en": "Sanjar",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.007.002.004",
+      "region": "SYR.007",
+      "ar": "كفر نبل",
+      "en": "Kafr Nobol",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.007.002.005",
+      "region": "SYR.007",
+      "ar": "التمانعة",
+      "en": "Tamanaah",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.007.002.006",
+      "region": "SYR.007",
+      "ar": "حيش",
+      "en": "Heish",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.007.003.001",
+      "region": "SYR.007",
+      "ar": "حارم",
+      "en": "Harim",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.007.003.002",
+      "region": "SYR.007",
+      "ar": "دانا",
+      "en": "Dana",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.007.003.003",
+      "region": "SYR.007",
+      "ar": "سلقين",
+      "en": "Salqin",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.007.003.004",
+      "region": "SYR.007",
+      "ar": "كفر تخاريم",
+      "en": "Kafr Takharim",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.007.003.005",
+      "region": "SYR.007",
+      "ar": "قورقينا",
+      "en": "Qourqeena",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.007.003.006",
+      "region": "SYR.007",
+      "ar": "أرمناز",
+      "en": "Armanaz",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.007.004.001",
+      "region": "SYR.007",
+      "ar": "جسر الشغور",
+      "en": "Jisr-Ash-Shugur",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.007.004.002",
+      "region": "SYR.007",
+      "ar": "بداما",
+      "en": "Badama",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.007.004.003",
+      "region": "SYR.007",
+      "ar": "دركوش",
+      "en": "Darkosh",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.007.004.004",
+      "region": "SYR.007",
+      "ar": "الجانودية",
+      "en": "Janudiyeh",
+      "rank": 23
+    },
+    {
+      "ref": "SYR.007.005.001",
+      "region": "SYR.007",
+      "ar": "أريحا",
+      "en": "Ariha",
+      "rank": 24
+    },
+    {
+      "ref": "SYR.007.005.002",
+      "region": "SYR.007",
+      "ar": "احسم",
+      "en": "Ehsem",
+      "rank": 25
+    },
+    {
+      "ref": "SYR.007.005.003",
+      "region": "SYR.007",
+      "ar": "محمبل",
+      "en": "Mhambal",
+      "rank": 26
+    },
+    {
+      "ref": "SYR.008.001.001",
+      "region": "SYR.008",
+      "ar": "الحسكة",
+      "en": "Al-Hasakeh",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.008.001.002",
+      "region": "SYR.008",
+      "ar": "تل تمر",
+      "en": "Tal Tamer",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.008.001.003",
+      "region": "SYR.008",
+      "ar": "شدادة",
+      "en": "Shadadah",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.008.001.004",
+      "region": "SYR.008",
+      "ar": "مركدة",
+      "en": "Markada",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.008.001.005",
+      "region": "SYR.008",
+      "ar": "بئر الحلو الوردية",
+      "en": "Be'r Al-Hulo Al-Wardeyyeh",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.008.001.006",
+      "region": "SYR.008",
+      "ar": "العريشة",
+      "en": "Areesheh",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.008.001.007",
+      "region": "SYR.008",
+      "ar": "الهول",
+      "en": "Hole",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.008.002.001",
+      "region": "SYR.008",
+      "ar": "القامشلي",
+      "en": "Quamishli",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.008.002.002",
+      "region": "SYR.008",
+      "ar": "تل حميس",
+      "en": "Tal Hmis",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.008.002.003",
+      "region": "SYR.008",
+      "ar": "عامودا",
+      "en": "Amuda",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.008.002.004",
+      "region": "SYR.008",
+      "ar": "قحطانية",
+      "en": "Qahtaniyyeh",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.008.003.001",
+      "region": "SYR.008",
+      "ar": "المالكية",
+      "en": "Al-Malikeyyeh",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.008.003.002",
+      "region": "SYR.008",
+      "ar": "جوادية",
+      "en": "Jawadiyah",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.008.003.003",
+      "region": "SYR.008",
+      "ar": "يعربية",
+      "en": "Ya'robiyah",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.008.004.001",
+      "region": "SYR.008",
+      "ar": "رأس العين",
+      "en": "Ras Al Ain",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.008.004.002",
+      "region": "SYR.008",
+      "ar": "درباسية",
+      "en": "Darbasiyah",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.009.001.001",
+      "region": "SYR.009",
+      "ar": "دير الزور",
+      "en": "Deir-ez-Zor",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.009.001.002",
+      "region": "SYR.009",
+      "ar": "كسرة",
+      "en": "Kisreh",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.009.001.003",
+      "region": "SYR.009",
+      "ar": "بصيرة",
+      "en": "Basira",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.009.001.004",
+      "region": "SYR.009",
+      "ar": "موحسن",
+      "en": "Muhasan",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.009.001.005",
+      "region": "SYR.009",
+      "ar": "التبني",
+      "en": "Tabni",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.009.001.006",
+      "region": "SYR.009",
+      "ar": "خشام",
+      "en": "Khasham",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.009.001.007",
+      "region": "SYR.009",
+      "ar": "صور",
+      "en": "Sur",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.009.002.001",
+      "region": "SYR.009",
+      "ar": "البوكمال",
+      "en": "Abu Kamal",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.009.002.002",
+      "region": "SYR.009",
+      "ar": "هجين",
+      "en": "Hajin",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.009.002.003",
+      "region": "SYR.009",
+      "ar": "الجلاء",
+      "en": "Jalaa",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.009.002.004",
+      "region": "SYR.009",
+      "ar": "سوسة",
+      "en": "Susat",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.009.003.001",
+      "region": "SYR.009",
+      "ar": "الميادين",
+      "en": "Al Mayadin",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.009.003.002",
+      "region": "SYR.009",
+      "ar": "ذيبان",
+      "en": "Thiban",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.009.003.003",
+      "region": "SYR.009",
+      "ar": "عشارة",
+      "en": "Ashara",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.010.001.001",
+      "region": "SYR.010",
+      "ar": "طرطوس",
+      "en": "Tartous",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.010.001.002",
+      "region": "SYR.010",
+      "ar": "أرواد",
+      "en": "Arwad",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.010.001.003",
+      "region": "SYR.010",
+      "ar": "الحميدية",
+      "en": "Hameidiyyeh",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.010.001.004",
+      "region": "SYR.010",
+      "ar": "خربة المعزة",
+      "en": "Kherbet Elma'aza",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.010.001.005",
+      "region": "SYR.010",
+      "ar": "سودا خوابي",
+      "en": "Soda Khawabi",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.010.001.006",
+      "region": "SYR.010",
+      "ar": "كريمة",
+      "en": "Kareemeh",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.010.001.007",
+      "region": "SYR.010",
+      "ar": "صفصافة",
+      "en": "Safsafa",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.010.002.001",
+      "region": "SYR.010",
+      "ar": "بانياس",
+      "en": "Banyas",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.010.002.002",
+      "region": "SYR.010",
+      "ar": "الروضة",
+      "en": "Rawda",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.010.002.003",
+      "region": "SYR.010",
+      "ar": "تالين",
+      "en": "Taleen",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.010.003.001",
+      "region": "SYR.010",
+      "ar": "صافيتا",
+      "en": "Safita",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.010.003.002",
+      "region": "SYR.010",
+      "ar": "مشتى الحلو",
+      "en": "Mashta Elhiu",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.010.003.003",
+      "region": "SYR.010",
+      "ar": "البارقية",
+      "en": "Bariqiyeh",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.010.003.004",
+      "region": "SYR.010",
+      "ar": "سبة",
+      "en": "Sibbeh",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.010.003.005",
+      "region": "SYR.010",
+      "ar": "السيسنية",
+      "en": "Sisniyyeh",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.010.003.006",
+      "region": "SYR.010",
+      "ar": "رأس الخشوفة",
+      "en": "Ras El-Khashufeh",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.010.004.001",
+      "region": "SYR.010",
+      "ar": "دريكيش",
+      "en": "Dreikish",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.010.004.002",
+      "region": "SYR.010",
+      "ar": "جنينة رسلان",
+      "en": "Jneinet Raslan",
+      "rank": 18
+    },
+    {
+      "ref": "SYR.010.004.003",
+      "region": "SYR.010",
+      "ar": "حمين",
+      "en": "Hamin",
+      "rank": 19
+    },
+    {
+      "ref": "SYR.010.004.004",
+      "region": "SYR.010",
+      "ar": "دوير رسلان",
+      "en": "Dweir Raslan",
+      "rank": 20
+    },
+    {
+      "ref": "SYR.010.005.001",
+      "region": "SYR.010",
+      "ar": "الشيخ بدر",
+      "en": "Sheikh Badr",
+      "rank": 21
+    },
+    {
+      "ref": "SYR.010.005.002",
+      "region": "SYR.010",
+      "ar": "برمانة المشايخ",
+      "en": "Baramanet Elmashayekh",
+      "rank": 22
+    },
+    {
+      "ref": "SYR.010.005.003",
+      "region": "SYR.010",
+      "ar": "قمصية",
+      "en": "Qumseyyeh",
+      "rank": 23
+    },
+    {
+      "ref": "SYR.010.006.001",
+      "region": "SYR.010",
+      "ar": "العنازة",
+      "en": "Anaza",
+      "rank": 24
+    },
+    {
+      "ref": "SYR.010.006.002",
+      "region": "SYR.010",
+      "ar": "القدموس",
+      "en": "Qadmous",
+      "rank": 25
+    },
+    {
+      "ref": "SYR.010.006.003",
+      "region": "SYR.010",
+      "ar": "حمام واصل",
+      "en": "Hamam Wasil",
+      "rank": 26
+    },
+    {
+      "ref": "SYR.010.006.004",
+      "region": "SYR.010",
+      "ar": "الطواحين",
+      "en": "Tawahin",
+      "rank": 27
+    },
+    {
+      "ref": "SYR.011.001.001",
+      "region": "SYR.011",
+      "ar": "الرقة",
+      "en": "Ar-Raqqa",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.011.001.002",
+      "region": "SYR.011",
+      "ar": "السبخة",
+      "en": "Sabka",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.011.001.003",
+      "region": "SYR.011",
+      "ar": "الكرامة",
+      "en": "Karama",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.011.001.004",
+      "region": "SYR.011",
+      "ar": "معدان",
+      "en": "Maadan",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.011.002.001",
+      "region": "SYR.011",
+      "ar": "تل أبيض",
+      "en": "Tell Abiad",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.011.002.002",
+      "region": "SYR.011",
+      "ar": "سلوك",
+      "en": "Suluk",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.011.002.003",
+      "region": "SYR.011",
+      "ar": "عين عيسى",
+      "en": "Ein Issa",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.011.003.001",
+      "region": "SYR.011",
+      "ar": "الثورة",
+      "en": "Al-Thawrah",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.011.003.002",
+      "region": "SYR.011",
+      "ar": "المنصورة",
+      "en": "Mansura",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.011.003.003",
+      "region": "SYR.011",
+      "ar": "الجرنية",
+      "en": "Jurneyyeh",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.012.001.001",
+      "region": "SYR.012",
+      "ar": "درعا",
+      "en": "Dar'a",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.012.001.002",
+      "region": "SYR.012",
+      "ar": "بصرى الشام",
+      "en": "Busra Esh-Sham",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.012.001.003",
+      "region": "SYR.012",
+      "ar": "خربة غزالة",
+      "en": "Kherbet Ghazala",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.012.001.004",
+      "region": "SYR.012",
+      "ar": "الشجرة",
+      "en": "Ash-Shajara",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.012.001.005",
+      "region": "SYR.012",
+      "ar": "داعل",
+      "en": "Da'el",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.012.001.006",
+      "region": "SYR.012",
+      "ar": "مزيريب",
+      "en": "Mzeireb",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.012.001.007",
+      "region": "SYR.012",
+      "ar": "الجيزة",
+      "en": "Jizeh",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.012.001.008",
+      "region": "SYR.012",
+      "ar": "المسيفرة",
+      "en": "Mseifra",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.012.002.001",
+      "region": "SYR.012",
+      "ar": "الصنمين",
+      "en": "As-Sanamayn",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.012.002.002",
+      "region": "SYR.012",
+      "ar": "المسمية",
+      "en": "Masmiyyeh",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.012.002.003",
+      "region": "SYR.012",
+      "ar": "غباغب",
+      "en": "Ghabagheb",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.012.003.001",
+      "region": "SYR.012",
+      "ar": "ازرع",
+      "en": "Izra'",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.012.003.002",
+      "region": "SYR.012",
+      "ar": "جاسم",
+      "en": "Jasim",
+      "rank": 13
+    },
+    {
+      "ref": "SYR.012.003.003",
+      "region": "SYR.012",
+      "ar": "الحراك",
+      "en": "Hrak",
+      "rank": 14
+    },
+    {
+      "ref": "SYR.012.003.004",
+      "region": "SYR.012",
+      "ar": "نوى",
+      "en": "Nawa",
+      "rank": 15
+    },
+    {
+      "ref": "SYR.012.003.005",
+      "region": "SYR.012",
+      "ar": "الشيخ مسكين",
+      "en": "Sheikh Miskine",
+      "rank": 16
+    },
+    {
+      "ref": "SYR.012.003.006",
+      "region": "SYR.012",
+      "ar": "تسيل",
+      "en": "Tassil",
+      "rank": 17
+    },
+    {
+      "ref": "SYR.013.001.001",
+      "region": "SYR.013",
+      "ar": "السويداء",
+      "en": "As-Sweida",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.013.001.002",
+      "region": "SYR.013",
+      "ar": "المزرعة",
+      "en": "Mazra'a",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.013.001.003",
+      "region": "SYR.013",
+      "ar": "المشنف",
+      "en": "Mashnaf",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.013.002.001",
+      "region": "SYR.013",
+      "ar": "صلخد",
+      "en": "Salkhad",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.013.002.002",
+      "region": "SYR.013",
+      "ar": "القريا",
+      "en": "Qarayya",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.013.002.003",
+      "region": "SYR.013",
+      "ar": "الغارية",
+      "en": "Gharyeh",
+      "rank": 6
+    },
+    {
+      "ref": "SYR.013.002.004",
+      "region": "SYR.013",
+      "ar": "ذيبين",
+      "en": "Thibeen",
+      "rank": 7
+    },
+    {
+      "ref": "SYR.013.002.005",
+      "region": "SYR.013",
+      "ar": "ملح",
+      "en": "Milh",
+      "rank": 8
+    },
+    {
+      "ref": "SYR.013.003.001",
+      "region": "SYR.013",
+      "ar": "شهبا",
+      "en": "Shahba",
+      "rank": 9
+    },
+    {
+      "ref": "SYR.013.003.002",
+      "region": "SYR.013",
+      "ar": "شقا",
+      "en": "Shaqa",
+      "rank": 10
+    },
+    {
+      "ref": "SYR.013.003.003",
+      "region": "SYR.013",
+      "ar": "العريقة",
+      "en": "Ariqa",
+      "rank": 11
+    },
+    {
+      "ref": "SYR.013.003.004",
+      "region": "SYR.013",
+      "ar": "الصورة الصغيرة",
+      "en": "Little Sura",
+      "rank": 12
+    },
+    {
+      "ref": "SYR.014.001.001",
+      "region": "SYR.014",
+      "ar": "القنيطرة",
+      "en": "Quneitra",
+      "rank": 1
+    },
+    {
+      "ref": "SYR.014.001.002",
+      "region": "SYR.014",
+      "ar": "خان أرنبة",
+      "en": "Khan Arnaba",
+      "rank": 2
+    },
+    {
+      "ref": "SYR.014.001.003",
+      "region": "SYR.014",
+      "ar": "الخشنية",
+      "en": "Al-Khashniyyeh",
+      "rank": 3
+    },
+    {
+      "ref": "SYR.014.001.004",
+      "region": "SYR.014",
+      "ar": "مسعدة",
+      "en": "Masaada",
+      "rank": 4
+    },
+    {
+      "ref": "SYR.014.002.001",
+      "region": "SYR.014",
+      "ar": "فيق",
+      "en": "Fiq",
+      "rank": 5
+    },
+    {
+      "ref": "SYR.014.002.002",
+      "region": "SYR.014",
+      "ar": "البطيحة",
+      "en": "Al-Butayhah",
+      "rank": 6
+    }
+  ]
+}

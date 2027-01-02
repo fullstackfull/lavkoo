@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 use App\Services\Marketplace\BatchService;
+use App\Services\Marketplace\Buying\BuyingDesk;
+use App\Services\Marketplace\Buying\BuyingRule;
 
 /**
  * The goods of the house that are running low, kept as they get there, and the letters about them.
@@ -137,6 +139,7 @@ final class LowShelves
 
         $shown = $shelves->clone()->with(['product' => static fn ($product) => $product->withoutGlobalScopes()])->orderBy('left')->orderBy('id')->limit(self::SHOWN)->get();
         $shelves->clone()->update(['told_at' => now()]);
-        Mail::to($to)->send(new LowShelvesMail(shelves: $shown, count: $count, isTheMorning: $isTheMorning, expiring: $expiring));
+        $toOrder = $isTheMorning && app(BuyingRule::class)->isOn() ? app(BuyingDesk::class)->howMany() : 0;
+        Mail::to($to)->send(new LowShelvesMail(shelves: $shown, count: $count, isTheMorning: $isTheMorning, expiring: $expiring, toOrder: $toOrder));
     }
 }

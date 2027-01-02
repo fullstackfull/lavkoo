@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Migrations;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\EmptiesTheWholeDatabase;
 use Tests\TestCase;
@@ -124,6 +125,39 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
         '2027_05_13_100100_let_the_batches_follow_the_stock.php',
         '2027_05_14_100100_say_what_lies_in_a_parcel.php',
         '2027_06_01_100100_say_how_a_cart_reminder_went_and_in_which_money.php',
+        '2027_06_02_100000_say_what_to_order_from_the_suppliers.php',
+        '2027_07_01_100100_hear_a_hint_of_odoo_and_keep_what_a_preview_found.php',
+        '2027_07_01_100200_say_which_choice_an_event_for_odoo_waits_for.php',
+        '2027_07_03_100100_name_the_payment_odoo_keeps_units_for.php',
+        '2027_07_08_100200_say_who_sells_and_who_owes_the_tax.php',
+        '2027_07_08_100300_say_where_a_supplier_is_and_what_needs_no_tax_line.php',
+        '2027_08_01_100000_let_one_payment_account_serve_many_markets.php',
+        '2027_08_01_100400_judge_a_routing_rule_by_currency_and_channel.php',
+        '2027_08_01_100500_hold_a_reference_within_its_merchant.php',
+        '2027_08_01_100600_say_who_ended_an_attempt_nobody_answered.php',
+        '2027_08_01_100700_say_what_a_contract_with_a_gateway_allows.php',
+        '2027_08_01_100800_say_which_ways_an_account_carries.php',
+        '2027_08_01_100900_keep_the_goods_for_a_code_as_long_as_the_shop_says.php',
+        '2027_08_01_100950_name_who_agreed_to_what_a_gateway_proved.php',
+        '2027_08_01_100960_let_two_people_decide_about_money_put_aside.php',
+        '2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over.php',
+        '2027_08_07_100100_tell_the_lender_and_its_share_in_a_settlement.php',
+        '2027_09_01_100200_keep_the_works_and_the_figures_of_the_directory.php',
+        '2027_09_01_100300_say_as_what_a_town_is_offered.php',
+        '2027_09_02_100000_keep_what_a_carrier_lists.php',
+        '2027_09_02_100100_take_a_carriers_list_from_a_file.php',
+        '2027_09_04_100200_keep_what_a_customer_chose_at_the_checkout.php',
+        '2027_09_05_100200_keep_what_the_owner_decides_for_a_desk.php',
+        '2027_09_10_110000_keep_who_ships_for_whom.php',
+        '2027_09_10_120000_keep_the_decision_with_the_parcel.php',
+        '2027_09_10_130000_keep_who_brings_goods_back.php',
+        '2027_09_10_140000_keep_what_a_decided_parcel_costs.php',
+        '2027_09_11_100000_let_a_carrier_have_several_accounts_in_a_country.php',
+        '2027_09_11_100100_keep_which_supply_an_item_of_a_carrier_is_of.php',
+        '2027_09_14_100400_share_out_what_a_shelf_costs.php',
+        '2027_09_15_100000_keep_the_draft_of_who_ships_for_whom.php',
+        '2027_09_15_100100_keep_why_a_return_was_given_by_hand.php',
+        '2027_09_16_100000_let_a_bank_line_pay_the_transfer_of_a_carrier.php',
     ];
 
     /**
@@ -187,6 +221,15 @@ class EveryColumnAddedToOurOwnTablesRollsBackTest extends TestCase
     private function shape(): array
     {
         $shape = [];
+
+        // A server engine is asked once for every table: asked table by table, the walk outlasts the time a run is given.
+        if (DB::getDriverName() !== 'sqlite') {
+            foreach (DB::select('SELECT table_name AS t, column_name AS c, column_type AS type FROM information_schema.columns WHERE table_schema = DATABASE() ORDER BY table_name, ordinal_position') as $column) {
+                $shape[$column->t][$column->c] = (string) $column->type;
+            }
+
+            return $shape;
+        }
 
         foreach ($this->tablesOfThisDatabase() as $table) {
             $shape[$table] = collect(Schema::getColumns($table))

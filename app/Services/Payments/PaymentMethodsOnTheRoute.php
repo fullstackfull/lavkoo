@@ -2,6 +2,9 @@
 
 namespace App\Services\Payments;
 
+use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
+use App\Services\Fulfillment\Decision\Accounts\RoadsOfAccounts;
+use App\Services\Fulfillment\Decision\Data\GoodsOfAnAccount;
 use App\Services\Fulfillment\Support\ProviderRouteSupport;
 use App\Services\Shipping\DestinationCountryCode;
 use App\Services\Storefront\StorefrontCatalog;
@@ -58,6 +61,10 @@ final class PaymentMethodsOnTheRoute
     /** Any country, on either side of a declared pair, and any method in a declared list. */
     private const ANY = '*';
 
+    public function __construct(private readonly RoadsOfAccounts $roads)
+    {
+    }
+
     public static function isAsked(): bool
     {
         return (bool) config('gcc.payments.route_methods.enabled', false);
@@ -100,7 +107,7 @@ final class PaymentMethodsOnTheRoute
     /**
      * The decision for one route, for a caller that already holds it.
      *
-     * @param list<string|null> $providers the carrier of each line; null is the shop's own delivery
+     * @param list<GoodsOfAnAccount|string|null> $providers the carrier of each line, or the account where the shop wrote accounts down; null is the shop's own delivery
      */
     public function refusalForRoute(string $method, ?string $source, ?string $destination, array $providers): ?string
     {
@@ -143,11 +150,15 @@ final class PaymentMethodsOnTheRoute
         }
 
         $default = StorefrontResolver::fromConfig()->defaultCountry();
+        $carried = array_filter($lines, static fn (object $line): bool => $line->provider !== null);
+        $supplied = $this->roads->whoSupplies(array_map(static fn (object $line): array => [
+            'provider' => (string) $line->provider, 'product' => (int) ($line->product_id ?? 0), 'variant' => (string) ($line->variant ?? ''), 'market' => DestinationCountryCode::of($line->source) ?? $default,
+        ], $carried));
         $byRoute = [];
 
-        foreach ($lines as $line) {
+        foreach ($lines as $key => $line) {
             $source = DestinationCountryCode::of($line->source) ?? $default;
-            $byRoute[$source][] = $line->provider === null ? null : (string) $line->provider;
+            $byRoute[$source][] = $supplied[$key] ?? ($line->provider === null ? null : (string) $line->provider);
         }
 
         foreach ($byRoute as $source => $providers) {
@@ -196,7 +207,7 @@ final class PaymentMethodsOnTheRoute
      * other half of the money with nobody, which is the same failure {@see \App\Services\Fulfillment\CheckoutCodGuard} refuses a split
      * basket for.
      *
-     * @param list<string|null> $providers
+     * @param list<GoodsOfAnAccount|string|null> $providers
      */
     private function cashCanBeCollected(string $from, string $to, array $providers): bool
     {
@@ -210,7 +221,7 @@ final class PaymentMethodsOnTheRoute
                 continue;
             }
 
-            if (!ProviderRouteSupport::collectsCashOn($provider, $from, $to)) {
+            if (!($provider instanceof GoodsOfAnAccount ? $this->roads->takesCash($provider, $to) : ProviderRouteSupport::collectsCashOn($provider, $from, $to))) {
                 return false;
             }
         }
@@ -239,7 +250,7 @@ final class PaymentMethodsOnTheRoute
             ->whereIn('carts.cart_group_id', $cartGroupIds)
             ->where('carts.is_checked', 1);
 
-        return StorefrontCatalog::restrictJoinedProducts(query: $query)->get($this->lineColumns())->all();
+        return StorefrontCatalog::restrictJoinedProducts(query: $query)->get($this->lineColumns(table: 'carts'))->all();
     }
 
     /**
@@ -254,14 +265,15 @@ final class PaymentMethodsOnTheRoute
         return DB::table('order_details')
             ->join('products', 'products.id', '=', 'order_details.product_id')
             ->where('order_details.order_id', $orderId)
-            ->get($this->lineColumns())
+            ->get($this->lineColumns(table: 'order_details'))
             ->all();
     }
 
     /** @return list<mixed> */
-    private function lineColumns(): array
+    private function lineColumns(string $table): array
     {
         return [
+            ...(DecisionRecords::began() ? [$table . '.product_id as product_id', $table . '.variant as variant'] : []),
             Schema::hasColumn('products', StorefrontCatalog::COLUMN)
                 ? 'products.' . StorefrontCatalog::COLUMN . ' as source'
                 : DB::raw('NULL as source'),

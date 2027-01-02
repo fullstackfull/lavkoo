@@ -87,6 +87,7 @@ class EveryRequiredAuditLineNamesItsMarketTest extends TestCase
         'app/Services/Profiles/ProfileWriter.php' => 1,
         'app/Services/SalesChannels/Attention/AttentionActions.php' => 1,
         'app/Services/Staff/StaffCountryAssignments.php' => 4,
+        'app/Services/ProductCards/OrderOfOffers.php' => 1,
     ];
 
     protected function setUp(): void

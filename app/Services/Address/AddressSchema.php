@@ -73,6 +73,12 @@ final class AddressSchema
         });
     }
 
+    /** The column that keeps the place of an address in the directory of the world: without it nothing of that directory is offered to an address. */
+    public static function placeColumnReady(): bool
+    {
+        return self::remembered('place', static fn (): bool => self::columnsReady() && Schema::hasColumn('shipping_addresses', 'geo_place_id'));
+    }
+
     /** Provider mappings and the city sync history: needed by the shipping integrations, not by the address book. */
     public static function mappingsReady(): bool
     {

@@ -2,6 +2,8 @@
     use App\Utils\Helpers;
     use App\Enums\EmailTemplateKey;
     use App\Services\Address\AddressSchema;
+    use App\Services\Payments\Panel\PaymentPanelPermissionService;
+    use App\Services\Payments\Panel\PaymentPanelSwitch;
     use App\Services\Storefront\StorefrontResolver;
     $v2Auction = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction');
     $v2Tax = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'TaxModule');
@@ -18,6 +20,7 @@
     $v2ReadsShopProduct = Request::is('admin/products/view/vendor/*') ? (int) data_get($product ?? null, 'request_status', 1) : null;
     // A shop of one country is shown no page about what goes from one country to another.
     $v2SeveralCountries = StorefrontResolver::fromConfig()->isEnabled();
+    $v2Gateways = PaymentPanelSwitch::isOn() && PaymentPanelPermissionService::canOpenThePages();
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
@@ -175,6 +178,12 @@
                     <a class="v2-nav-item {{ Request::is('admin/product-facts*') ? 'v2-is-active' : '' }}" data-item="product-facts" href="{{ route('admin.product-facts.index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('what_products_tell') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-facts" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
+                @if (app(\App\Services\ProductCards\ProductCards::class)->areOn())
+                    <a class="v2-nav-item {{ Request::is('admin/product-cards*') ? 'v2-is-active' : '' }}" data-item="product-cards" href="{{ route('admin.product-cards.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('one_product_of_several_sellers') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-cards" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 @endif
                 <a class="v2-nav-item {{ Request::is('admin/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="product-gallery" href="{{ route('admin.products.product-gallery') }}">
@@ -434,6 +443,13 @@
                         </a>
                     @endif
 
+                    @if (Helpers::module_permission_check('wholesale') && app(\App\Services\Wholesale\WholesaleSettings::class)->areOn())
+                        <a class="v2-nav-item {{ Request::is('admin/wholesale*') ? 'v2-is-active' : '' }}" data-item="wholesale" href="{{ route('admin.wholesale.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('wholesale_prices') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="wholesale" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+
                     @if (Helpers::module_permission_check('creator_commissions') && app(\App\Services\Profiles\Commission\CommissionStage::class)->isOn())
                         <a class="v2-nav-item {{ Request::is('admin/creator-commissions*') ? 'v2-is-active' : '' }}" data-item="creator-commissions" href="{{ route('admin.creator-commissions.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('what_people_earn') }}</span></span>
@@ -678,7 +694,7 @@
     @endif
 
     {{-- ================= SALES CHANNELS & OPERATIONAL COSTS ================= --}}
-    @if (Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens())
+    @if (Helpers::module_permission_check('sales_channels') || Helpers::module_permission_check('operational_costs') || \App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens() || app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen())
         @php
             $v2ChannelGroups = [];
             if (Helpers::module_permission_check('sales_channels')) {
@@ -699,9 +715,23 @@
                     ['costs-products', 'Product_Costs', 'admin.operational-costs.product-costs.index', 'admin/operational-costs/product-costs*'],
                     ['costs-entries', 'Shipment_&_Storage_Costs', 'admin.operational-costs.entries.index', 'admin/operational-costs/entries*'],
                     ['costs-invoices', 'Invoices_&_Reconciliation', 'admin.operational-costs.invoices.index', 'admin/operational-costs/invoices*'],
+                    ...(app(\App\Services\Odoo\Expenses\ExpenseSettings::class)->isOn(switch: \App\Services\Odoo\Expenses\ExpenseSettings::ENTRY) ? [['shop-expenses', 'shop_expenses', 'admin.odoo.expenses.index', 'admin/odoo/expenses*']] : []),
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
+                    ['costs-direct-supply', 'goods_sent_by_suppliers', 'admin.odoo.purchases.orders.index', 'admin/odoo/purchases*'],
                     ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
+                    ...(app(\App\Services\Odoo\Channels\ChannelMoney::class)->keepsStatements() ? [['costs-settlements', 'what_the_channels_owe', 'admin.accounting.odoo.settlements.index', 'admin/accounting/odoo/settlements*']] : []),
+                    ['costs-odoo-stock', 'stock_and_orders_with_odoo', 'admin.odoo.stock-and-orders.shelves', 'admin/odoo/stock-and-orders*'],
+                    ...collect(app()->tagged(\App\Services\Odoo\Contracts\StandsInTheSidebar::TAG))
+                        ->flatMap(static fn (\App\Services\Odoo\Contracts\StandsInTheSidebar $part): array => $part->lines())
+                        ->map(static fn (\App\Services\Odoo\Data\SidebarLine $line): array => [$line->slug, $line->label, $line->route, $line->pattern])->all(),
+                ]];
+            }
+            if (app(\App\Services\Payments\Settlements\Panel\SettlementsInSight::class)->isOpen()) {
+                $v2ChannelGroups[] = ['name' => 'settlements_of_the_gateways', 'items' => [
+                    ['gateway-settlements', 'payments_of_the_gateways', 'admin.payment-settlements.index', ['admin/payment-settlements', 'admin/payment-settlements/payments*', 'admin/payment-settlements/report*']],
+                    ['gateway-settlement-differences', 'what_does_not_agree', 'admin.payment-settlements.differences.index', 'admin/payment-settlements/differences*'],
+                    ['gateway-settlement-accounts', 'accounts_and_their_rules', 'admin.payment-settlements.accounts.index', ['admin/payment-settlements/accounts*', 'admin/payment-settlements/rules*']],
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {
@@ -719,9 +749,10 @@
             @foreach ($v2ChannelGroups as $v2ChannelGroup)
                 <div class="v2-ctx-group">
                     <div class="v2-ctx-group-head"><span>{{ translate($v2ChannelGroup['name']) }}</span></div>
+                    @php $v2ChannelHere = collect($v2ChannelGroup['items'])->filter(fn (array $item): bool => Request::is($item[3]))->sortByDesc(fn (array $item): int => max(array_map(callback: strlen(...), array: (array) $item[3])))->value(0); @endphp
                     @foreach ($v2ChannelGroup['items'] as [$v2ChannelSlug, $v2ChannelLabel, $v2ChannelRoute, $v2ChannelPattern])
                         @if (Route::has($v2ChannelRoute))
-                            <a class="v2-nav-item {{ Request::is($v2ChannelPattern) ? 'v2-is-active' : '' }}" data-item="{{ $v2ChannelSlug }}" href="{{ route($v2ChannelRoute) }}">
+                            <a class="v2-nav-item {{ $v2ChannelSlug === $v2ChannelHere ? 'v2-is-active' : '' }}" data-item="{{ $v2ChannelSlug }}" href="{{ route($v2ChannelRoute) }}">
                                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($v2ChannelLabel) }}</span></span>
                                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="{{ $v2ChannelSlug }}" aria-label="{{ translate('pin') }}"></button></div>
                             </a>
@@ -943,8 +974,14 @@
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
                             <span class="v2-nav-child-label">{{ translate('suppliers') }}</span>
                         </a>
+                        @if (Route::has('admin.marketplace.purchase-orders.suggested') && app(\App\Services\Marketplace\Buying\BuyingRule::class)->isOn())
+                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders/suggested*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.suggested') }}">
+                                <span class="v2-nav-child-dot" data-tone="primary"></span>
+                                <span class="v2-nav-child-label">{{ translate('what_to_order') }}</span>
+                            </a>
+                        @endif
                         @if (Route::has('admin.marketplace.purchase-orders.index'))
-                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.index') }}">
+                            <a class="v2-nav-child {{ Request::is('admin/marketplace/purchase-orders*') && !Request::is('admin/marketplace/purchase-orders/suggested*') ? 'v2-is-on' : '' }}" href="{{ route('admin.marketplace.purchase-orders.index') }}">
                                 <span class="v2-nav-child-dot" data-tone="primary"></span>
                                 <span class="v2-nav-child-label">{{ translate('purchase_orders') }}</span>
                             </a>
@@ -1042,7 +1079,7 @@
     @endif
 
     {{-- ================= SETTINGS ================= --}}
-    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons') || Helpers::module_permission_check('shop_features'))
+    @if (Helpers::module_permission_check('business_settings') || Helpers::module_permission_check('system_settings') || Helpers::module_permission_check('3rd_party_setup') || Helpers::module_permission_check('themes_and_addons') || Helpers::module_permission_check('shop_features') || $v2Gateways)
         <div class="v2-ctx-section" data-section="settings">
             <div class="v2-ctx-head"><div class="v2-ctx-title">{{ translate('settings') }}</div></div>
             <div class="v2-ctx-group v2-is-pinned" style="display:none;">
@@ -1182,6 +1219,16 @@
                 </div>
             @endif
 
+            @if ($v2Gateways)
+                <div class="v2-ctx-group">
+                    <div class="v2-ctx-group-head"><span>{{ translate('payments') }}</span></div>
+                    <a class="v2-nav-item {{ Request::is('admin/payments/gateways*') ? 'v2-is-active' : '' }}" data-item="payment-gateways" href="{{ route('admin.payments.gateways.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('payment_gateways') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="payment-gateways" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                </div>
+            @endif
+
             @if (Helpers::module_permission_check('3rd_party_setup'))
                 <div class="v2-ctx-group">
                     <div class="v2-ctx-group-head"><span>{{ translate('3rd_Party_Setup') }}</span></div>
@@ -1214,9 +1261,15 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="other-config" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     @if (Route::has('admin.fulfillment-providers.index'))
-                        <a class="v2-nav-item {{ Request::is('admin/fulfillment-providers*') ? 'v2-is-active' : '' }}" data-item="fulfillment-providers" href="{{ route('admin.fulfillment-providers.index') }}">
+                        <a class="v2-nav-item {{ Request::is('admin/fulfillment-providers*') && !Request::is('admin/fulfillment-providers/places*') ? 'v2-is-active' : '' }}" data-item="fulfillment-providers" href="{{ route('admin.fulfillment-providers.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Fulfillment_Providers') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="fulfillment-providers" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
+                    @if (Route::has('admin.fulfillment-providers.places.index') && app(\App\Services\Geography\Matching\CarrierPlacesSwitch::class)->isOn())
+                        <a class="v2-nav-item {{ Request::is('admin/fulfillment-providers/places*') ? 'v2-is-active' : '' }}" data-item="carrier-places" href="{{ route('admin.fulfillment-providers.places.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('addresses_and_shipping_matching') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="carrier-places" aria-label="{{ translate('pin') }}"></button></div>
                         </a>
                     @endif
                 </div>

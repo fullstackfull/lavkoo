@@ -7,7 +7,7 @@ sites slice 1 left partial or uncovered (the pickers, the exports, the gallery, 
 Decisions behind it: GCC-02/03 (every country has its own product rows), GCC-08 and GCC-18 (catalog products stay independent per country). The owner's
 rule: the same physical box carries the same EAN in Saudi Arabia and in Kuwait, so the same SKU or barcode may exist in two **countries**, never twice in
 **one** country. The survey this work follows is `docs/gcc/audits/2026-11-16-sku-barcode-lookup-map.md` (on the survey branch, not yet merged), 35
-sites and display groups, ids A1 to G9, and C12 which came later (46 rows below).
+sites and display groups, ids A1 to G9, and B3, C12 to C16, D9 and E4 which came later (53 rows below).
 
 ## What the switch does
 
@@ -66,7 +66,7 @@ Status of every site of the survey.
   covered site still treats a code as if it named one product, wholly or in part; a deferred one is safe as it is and waits for a feature the owner has
   not approved.
 
-Totals after slice 3 (a test keeps this line equal to the registry): **20 covered, 8 labelled, 18 not needed (id-keyed), 0 open**.
+Totals after slice 3 (a test keeps this line equal to the registry): **21 covered, 9 labelled, 23 not needed (id-keyed), 0 open**.
 
 | # | Where | Status | What it does now |
 |---|---|---|---|
@@ -83,6 +83,7 @@ Totals after slice 3 (a test keeps this line equal to the registry): **20 covere
 | A11 | `Variant SKU gate and till lookup` | covered | A variant SKU names one variant inside its product's country: it may not be repeated inside a product, nor be one another product of that country holds, and the seller till finds a product by one. `ProductVariantSku` narrows through `ProductCodeScope` and confirms the SKU by decoding the stored list. See "Variant SKUs (slice 3)". |
 | B1 | `ProductService::getImportBulkProductData ($productsTax)` | covered | The tax ids are listed in the order of the sheet rows, not keyed by code. |
 | B2 | `Admin ProductController::importBulkProduct` | covered | The tax rows go to the ids of the rows the import just created; no product is found by its code. |
+| B3 | `WholesaleSheet` | covered | The sheet of the prices of a group of traders finds a product by its code inside the country of the group. |
 | C1 | `RestAPI v3 seller POSController::get_product_by_barcode` | covered | Looks at the code, the barcode and (slice 3) the **variant SKUs** of the seller's own products, narrowed to the country of the request (`country`, else the default storefront); more than one match answers 409 ambiguous_code. Switch off: the first product with the code, as before. |
 | C2 | `ProductRepository::getListWithScope (search_from=pos)` | labelled | The admin POS search rows name the country at the end of the SKU line. The vendor POS search rows list the seller's own products, which are all in the table default country (no seller path writes another), so they stay as they are; a test pins it. |
 | C3 | `ProductRepository::getWebListWithScope` | labelled | The admin POS grid cards, the admin product gallery cards and their details panels name the country after the name, and the admin product export has a country column after its last one (the admin product list has had its country column since GCC-14a). The vendor POS grid, export and gallery list the seller's own products, all in the table default country, and stay as they are; a test pins it. |
@@ -95,6 +96,10 @@ Totals after slice 3 (a test keeps this line equal to the registry): **20 covere
 | C10 | `SellerCenter InventoryList` | not needed (id-keyed) | A list a person reads (code LIKE); every action on a row is keyed by its id. |
 | C11 | `SellerCenter Search` | not needed (id-keyed) | A list a person reads (code LIKE); every action on a row is keyed by its id. |
 | C12 | `The goods finder of the marketplace desk (GoodsByNumber)` | labelled | The forms of the warehouses, purchase orders, batches and counts find a product by its name, its code or its number. The answers name the country of each product, an employee of some countries is answered only with theirs, and the form is saved by the picked id. |
+| C13 | `WhereGoodsStandController` | labelled | Where goods stand, asked by a code: every product of the code is offered with its country, and one is shown by its id. |
+| C14 | `BuyingRepository` | not needed (id-keyed) | A list a person reads (code LIKE), narrowed to one country where one is chosen; every line of an order is written by its id. |
+| C15 | `CardsOfASeller and EqualBarcodes` | not needed (id-keyed) | The same article of two sellers is looked for inside one country and tied by the ids; two countries are never compared. |
+| C16 | `BasketOfAPreview` | not needed (id-keyed) | The preview of a basket runs inside the market that is previewed, where the product of another one is not found. |
 | D1 | `SalesChannels ProductMatcher` | covered | A listing is proposed only the products of the country its account sells in: a Trendyol storefront, a noon country, or an Amazon account whose marketplaces all name one country. Slice 3 added the marketplaces Amazon publishes outside the Gulf, so an account of one of those names a country this platform has **no storefront for** and is proposed **nothing**, instead of being read as "country unknown" and matched against every country's products; the same holds for a Turkish Trendyol storefront or a noon country we do not serve. An account of marketplaces of two of our own countries, of a marketplace the list does not know, or of none, is still not narrowed: a code two countries share stays a conflict and nothing links on a guess. |
 | D2 | `ChannelOrderIngestor` | not needed (id-keyed) | The mapping is found by the account and the channel's own listing key; a code never picks it. |
 | D3 | `ListingDraftService / ListingPublisher` | covered | The default outbound key is the product code; a key a listing of the account already holds for another product refuses the second publish. Pinned across two countries, switch on and off. |
@@ -103,9 +108,11 @@ Totals after slice 3 (a test keeps this line equal to the registry): **20 covere
 | D6 | `RoutingRuleMatcher` | covered | A SKU condition also needs the line's product to be in the country the rule names, or in the default storefront's when it names none; an unknown product country matches no SKU rule. A rule keyed by a product id is untouched. |
 | D7 | `Admin SalesChannels ProductDirectory` | labelled | The listing-link picker (and the routing rule's product picker, which shares it) offers every country and names the country at the end of each row; the link is saved by the picked id. |
 | D8 | `LocationStockPage` | not needed (id-keyed) | A stock page filter (code LIKE); a list a person reads. |
+| D9 | `FindsOurProduct` | not needed (id-keyed) | What Odoo says of a code is offered only among the products of the market of its connection, and a person ties the two. |
 | E1 | `ProviderMappingService::suggestionsFor` | covered | Suggests only the products of the connection's own country (`ProviderStorefrontCountry`): its `storefront_country` setting, else the country setting the provider already had (M5AZN's `country_code`), else the default storefront's. A connection whose `storefront_country` names a country we have no storefront for is suggested nothing. |
 | E2 | `TorodMatchingController::productSearch` | covered | Offers only the products of the Torod connection's own country, by the same three steps, and nothing at all when that connection serves a country we have no storefront for. |
 | E3 | `TorodChecks` | not needed (id-keyed) | A diagnostic that reads warehouse items, not store products. |
+| E4 | `ThingsOfTheShop` | not needed (id-keyed) | The goods of one carrier account are narrowed to the country of the account before a code is asked; two things of one code are none. |
 | F1 | `Admin ProductCostController picker` | labelled | The cost-layer picker offers every country and names the country at the end of each row and of the chosen product; the layer is written by the picked product id. |
 | G1 | `Printed labels and seller PDFs` | not needed (id-keyed) | Display only: the label prints the code of a product chosen by id. |
 | G2 | `Product screens and exports` | not needed (id-keyed) | Display only (the admin list has a country column since GCC-14a). |

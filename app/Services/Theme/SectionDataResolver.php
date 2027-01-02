@@ -15,10 +15,14 @@ use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Marketplace\OutsideSellers;
 use App\Services\Marketplace\ReviewsOfShops;
+use App\Services\Markets\DayOfTheMarket;
+use App\Services\ProductCards\OffersInLists;
+use App\Services\ProductCards\ProductCards;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Wholesale\WholesalePrices;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -236,10 +240,12 @@ class SectionDataResolver
             $series = Cache::remember(storefrontCacheKey(key: CACHE_OF_THE_SHELVES), self::A_SHELF_STANDS_FOR_SECONDS, static fn (): string => Str::random(8));
             // An empty shelf is asked again each time: its first product is to stand there at once.
             $ids = rememberInTheLanguageRead(
-                key: storefrontCacheKey(key: implode('|', [CACHE_OF_THE_SHELVES, $series, $source->kind, $source->id, $limit])),
+                key: storefrontCacheKey(key: implode('|', [CACHE_OF_THE_SHELVES, $series, $source->kind, $source->id, $limit, ...(app(ProductCards::class)->standOnce() ? ['cards'] : [])])),
                 keptFor: self::A_SHELF_STANDS_FOR_SECONDS,
                 read: $read,
             ) ?: $read();
+            // Which offer stands first is asked now: a shelf stands for minutes, and one of its offers may have sold out since.
+            $ids = app(OffersInLists::class)->firstOffersOf(productIds: $ids);
 
             // The card shows the brand under the image; loading it here keeps a rail of ten
             // products at one query instead of eleven.
@@ -262,7 +268,7 @@ class SectionDataResolver
             default        => $query->where('featured', 1)->latest('id'),
         };
 
-        return $query->take($limit)->get()->modelKeys();
+        return app(OffersInLists::class)->once(products: $query)->take($limit)->get()->modelKeys();
     }
 
     /** What the card of a product is asked for. A price of the clearance sale is read only while the sale runs, as the basket reads it, and with one question for the whole shelf. */
@@ -838,9 +844,9 @@ class SectionDataResolver
                 ->when($dealId, fn ($query) => $query->where('id', $dealId))
                 ->when(!$dealId, fn ($query) => $query
                     ->where('status', 1)
-                    ->whereDate('start_date', '<=', date('Y-m-d'))
+                    ->whereDate('start_date', '<=', DayOfTheMarket::today())
                     ->whereNotIn('id', array_filter(array_map('intval', $exclude))))
-                ->whereDate('end_date', '>=', date('Y-m-d'))
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())
                 ->withCount('activeProducts as products_count')
                 ->orderByDesc('id')
                 ->first();
@@ -988,8 +994,8 @@ class SectionDataResolver
     {
         return $this->safely(function () use ($limit) {
             $deal = \App\Models\FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])
-                ->whereDate('start_date', '<=', date('Y-m-d'))
-                ->whereDate('end_date', '>=', date('Y-m-d'))
+                ->whereDate('start_date', '<=', DayOfTheMarket::today())
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())
                 ->latest('id')
                 ->first();
 
@@ -1024,8 +1030,8 @@ class SectionDataResolver
         return $this->safely(fn () => \App\Models\Coupon::where('status', 1)
             ->forStorefront()
             ->offeredTo(customerId: auth('customer')->id())
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())
             ->whereIn('coupon_type', ['discount_on_purchase', 'free_delivery'])
             // A coupon written for one customer is that customer's, as in the app's own list of coupons.
             ->where(static fn ($coupons) => $coupons->whereNull('customer_id')->orWhereIn('customer_id', [0, (int) auth('customer')->id()]))
@@ -1133,9 +1139,10 @@ class SectionDataResolver
 
         $terms = BundleOffers::termsOfASection(['settings' => $settings]);
         $percent = BundleOffers::percentOf($settings);
+        $wholesale = app(WholesalePrices::class);
         $chargedFor = static function (Product $product, float $percent): float {
             $units = BundleOffers::unitsOf($product);
-            $discount = $units * (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price);
+            $discount = $units * (float) getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product->unit_price, quantity: $units);
             $price = $units * (float) $product->unit_price;
             $taken = WholeCoins::of(amount: ($price - $discount) * $percent / 100);
 
@@ -1143,7 +1150,7 @@ class SectionDataResolver
         };
         $total = (float) $products->sum(static fn (Product $product): float => $chargedFor($product, 0));
         $discounted = (float) $products->sum(static fn (Product $product): float => $chargedFor(
-            $product, BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms) ? $percent : 0,
+            $product, BundleOffers::isGivenOnProductsOf(seller: $product->added_by, terms: $terms) && !$wholesale->isLowered(product: $product, units: BundleOffers::unitsOf($product)) ? $percent : 0,
         ));
         $saved = $total - $discounted;
 

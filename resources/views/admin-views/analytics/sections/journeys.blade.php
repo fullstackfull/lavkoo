@@ -24,7 +24,7 @@
         <x-k.facts :items="[
             [translate('first_seen'), dateForItsReaders($visitor->first_seen_at, 'j F Y, H:i')],
             [translate('last_seen'), dateForItsReaders($visitor->last_seen_at, 'j F Y, H:i')],
-            [translate('first_touch'), collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $visitor->first_source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $visitor->first_medium)])->unique()->implode(' – ')],
+            [translate('first_touch'), collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $visitor->first_source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $visitor->first_medium)])->unique()->implode(session('direction') === 'rtl' ? '، ' : ', ')],
             [translate('visits'), number_format($visitor->sessions)],
             [translate('orders'), number_format($visitor->orders)],
             [translate('signed_in_first_on'), $visitor->identified_at ? dateForItsReaders($visitor->identified_at, 'j F Y, H:i') : null],

@@ -112,6 +112,9 @@ jobs:
     # without anybody writing it down: `the-rest` leaves out what begins with N to Z, and the other two divide exactly that.
     # `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` puts every test class of the repository through the three.
     #
+    # FOUR SINCE 2027-01-02. The feature tests from N to Z read 84 to 107 minutes on five heads, beside a bound of 110. N to P is the larger half:
+    # Odoo, the ways of paying, the platform admin and the profiles.
+    #
     # The cut is where the weight is. `--list-tests` on this head, bucketed by namespace: Feature\Storefront 5,792, Feature\Security
     # 4,690 and Feature\SalesChannels 2,177 are the three heaviest, so the pattern names exactly those three. Then the two shards were
     # counted as the workflow will run them -- `--filter` 12,655 and `--exclude-filter` 12,608, which sum to the 25,263 run 877 counted,
@@ -133,14 +136,17 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.2', '8.3']
-        shard: ['storefront-security-channels', 'features-n-to-z', 'the-rest']
+        shard: ['storefront-security-channels', 'features-n-to-p', 'features-q-to-z', 'the-rest']
         include:
           - shard: 'storefront-security-channels'
             select: '--filter'
             pattern: '/^Tests.Feature.(Storefront|Security|SalesChannels)/'
-          - shard: 'features-n-to-z'
+          - shard: 'features-n-to-p'
             select: '--filter'
-            pattern: '/^Tests.Feature.(?!Storefront|Security|SalesChannels)[N-Z]/'
+            pattern: '/^Tests.Feature.[N-P]/'
+          - shard: 'features-q-to-z'
+            select: '--filter'
+            pattern: '/^Tests.Feature.(?!Storefront|Security|SalesChannels)[Q-Z]/'
           - shard: 'the-rest'
             select: '--exclude-filter'
             pattern: '/^Tests.Feature.[N-Z]/'
@@ -258,7 +264,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Customer API answer shapes', 'Fulfillment, seller API and payment tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment, seller API and payment tests', 'Address tests', 'Storefront tests', 'Storefront tests (St)', 'Platform admin tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Profile and refund tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Security tests (A to E)', 'Till stock tests', 'Payment engine tests', 'Odoo, supply, places and wholesale tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -295,7 +301,11 @@ jobs:
             # tests/Feature/Customer is the customer's two money ledgers and what closing an account does to them: a money question, so it
             # is answered by a real engine and not only by SQLite. Its source scan (tests/Unit/Customer) reads text and touches no database.
             # The fulfillment directories run in the group above, on the same two engines.
-            paths: tests/Feature/Security tests/Feature/Customer tests/Feature/CiDatabaseTest.php
+            paths: tests/Feature/Security tests/Feature/Customer tests/Feature/CiDatabaseTest.php --exclude-filter '/^Tests.Feature.Security.[A-E]/'
+          - group: Security tests (A to E)
+            # The other half of tests/Feature/Security, by the pattern the group above excludes: together they took 105 minutes on MySQL 8 (job
+            # 164320466232 of web_iraqcosmatic_98), beside a bound of 110.
+            paths: tests/Feature/Security --filter '/^Tests.Feature.Security.[A-E]/'
           - group: Address tests
             paths: tests/Feature/Address
           - group: Storefront tests
@@ -305,10 +315,13 @@ jobs:
             # writes a currency row per market and a stamped order, so the columns it fills -- and the NOT NULL ones the proprietary dump
             # has -- only answer on a real engine. It is here rather than in the checkout group because it is storefront-shaped and that
             # group is already the largest; a job at its own ceiling is a recorded failure of this workflow (M1-V4).
-            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders --exclude-filter '/^Tests.Feature.Storefront.St/'
+            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/Seeders --exclude-filter '/^Tests.Feature.Storefront.St/'
           - group: Storefront tests (St)
             # The other half of tests/Feature/Storefront: see the ceiling comment above. The pattern is the one the group above excludes.
             paths: tests/Feature/Storefront --filter '/^Tests.Feature.Storefront.St/'
+          - group: Platform admin tests
+            # About 49 of the 109 minutes the storefront group took on MySQL 8 (job 164320466214 of web_iraqcosmatic_98), beside a bound of 110.
+            paths: tests/Feature/PlatformAdmin
           - group: Catalog tests
             # tests/Feature/Theme is the theme builder's permission and route-tree guards (F-352, F-330), added in round 10. It drives
             # admin routes and reads route middleware, so what it asserts is the panel's own behaviour on the engine the panel runs on;
@@ -340,7 +353,10 @@ jobs:
             # tests/Feature/CourierCash is the cash a rider brings back, tests/Feature/Orders the payment and the edits of an order, tests/Feature/Media
             # the pictures a person sends, tests/Feature/SellersSupervised a shop that looks at what its sellers do. MEASURED 2026-12-31 on
             # MariaDB 10.11.14 with DB_STRICT_TESTS=1: 10, 8, 5 and 77 tests, green, the last one 9m28s.
-            paths: tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised tests/Feature/AI tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/Profiles tests/Feature/Payment tests/Feature/Permissions tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Support tests/Feature/Web tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+            paths: tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised tests/Feature/AI tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Permissions tests/Feature/Referral tests/Feature/Shipping tests/Feature/Support tests/Feature/Web tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+          - group: Profile and refund tests
+            # About 51 of the 102 minutes the group above took on MySQL 8 (job 164320466229 of web_iraqcosmatic_98), beside a bound of 110.
+            paths: tests/Feature/Profiles tests/Feature/Refund
           # The named gate of the Saudi store (master tracker M2-01): the golden answers of the checkout, recorded from main, on both real engines. The pack is also in the
           # Address group; this job is the one a branch protection rule can require by name.
           - group: Saudi baseline pack
@@ -395,6 +411,10 @@ jobs:
             # CiDatabaseTest comes with it, as it does for the fulfillment group: if a configuration slip ran this group on
             # SQLite after all, the till tests would still pass and the group would be green and worthless.
             paths: tests/Feature/Pos tests/Feature/CiDatabaseTest.php
+          - group: 'Payment engine tests'
+            paths: tests/Feature/PaymentEngine tests/Feature/CiDatabaseTest.php
+          - group: 'Odoo, supply, places and wholesale tests'
+            paths: tests/Feature/Odoo tests/Unit/Odoo tests/Feature/DirectSupply tests/Feature/Geography tests/Feature/Wholesale
     services:
       mysql:
         image: ${{ matrix.image }}
@@ -1392,6 +1412,11 @@ jobs:
     # of 6,936 tests still to run, while the same cell took 72 and 88 minutes on the two heads above it. A cell whose pass depends on which
     # runner it was given is a cell that is too long. The sales channels, almost half of its tests, are now a cell of their own. No bound was
     # raised.
+    #
+    # AND AREAS CROSSED AGAIN, 2027-01-02. With the new carriers, the fulfillment cell was stopped at its bound on two heads, with none failed (jobs
+    # 164910224038 of web_iraqcosmatic_98 and 164909284800 of web_pharmacy_98). Payments went to the cell of the payment engine, the catalogue and the
+    # marketplace to the sales channels: about 32 of its minutes, to cells that take 44 to 71 and 46. The money cell, at 91, got nothing. No bound was
+    # raised.
     timeout-minutes: 120
     strategy:
       # Each cell is a read of its own half, so one half's failure must not take the other half's answer away with it.
@@ -1400,13 +1425,17 @@ jobs:
         include:
           - group: sales channels
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Feature/AI tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld
+              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Feature/AI tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Catalogue
           - group: money and catalogue
             paths: >-
               tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Feature/Profiles tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Unit/Catalog tests/Feature/Banner tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Feature/Deals tests/Unit/Analytics tests/Unit/Reports tests/Feature/CustomerApi
+          - group: payment engine, Odoo, supply, places and wholesale
+            # Folders added with the ways of paying and the books of Odoo: a cell of their own, because the others stand near their bound.
+            paths: >-
+              tests/Feature/PaymentEngine tests/Feature/Odoo tests/Unit/Odoo tests/Feature/DirectSupply tests/Feature/Geography tests/Feature/Wholesale tests/Feature/Payments tests/Unit/Payments
           - group: fulfillment, costs and the rest
             paths: >-
-              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised
     services:
       mysql:
         image: mariadb:11.4.2

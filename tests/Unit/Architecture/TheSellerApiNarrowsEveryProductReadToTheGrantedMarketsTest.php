@@ -198,6 +198,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
                 'OrderController::breakdown',
                 'OrderController::details',
                 'OrderController::invoice',
+                'OrderController::parcels',
                 'OrderController::shipmentHolds',
             ],
             $askers,

@@ -94,8 +94,8 @@ class OrderItemOwnershipSnapshotter
         }
 
         $market = $this->marketOf($product);
-        $account = $provider === null ? null : $this->accountOf($provider, $market);
         $variantKey = (string) ($variant ?? '');
+        $account = $provider === null ? null : $this->accountOf($provider, $market, (int) $product['id'], $variantKey);
         $mapping = $provider === null ? null : $this->mappingFor($provider, $account, (int) $product['id'], $variantKey);
         $variation = $this->variationEntry($product, $variantKey);
         $lineTotalStored = $netAmount + ($taxModel === 'exclude' ? $lineTax : 0.0);
@@ -300,18 +300,20 @@ class OrderItemOwnershipSnapshotter
     }
 
     /**
-     * The account this market's shipments run against, or null where the table has no column to name one: such a line will be read as the
-     * platform-wide account's, so that account's list is also the one its codes come from.
+     * The account this market's shipments run against, or the further one whose goods the product is, or null where the table has no column to
+     * name one: such a line will be read as the platform-wide account's, so that account's list is also the one its codes come from.
      */
-    private function accountOf(ProviderIdentity $provider, ?string $market): ?ProviderConfig
+    private function accountOf(ProviderIdentity $provider, ?string $market, int $productId, string $variantKey): ?ProviderConfig
     {
-        return Schema::hasColumn('provider_fulfillment_items', OwnershipHistory::ACCOUNT) ? $this->connections->config($provider, $market) : null;
+        return Schema::hasColumn('provider_fulfillment_items', OwnershipHistory::ACCOUNT)
+            ? (new AccountThatSupplies($this->connections))->of(provider: $provider, productId: $productId, market: $market, variantKey: $variantKey)
+            : null;
     }
 
     /** The variant's own mapping first, then the whole-product mapping, never another provider's and never from another account's list. */
     private function mappingFor(ProviderIdentity $provider, ?ProviderConfig $account, int $productId, string $variantKey): ?ProviderProductMapping
     {
-        $candidates = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account?->country ?? RowsOfAnAccount::PLATFORM_WIDE)
+        $candidates = RowsOfAnAccount::narrow(ProviderProductMapping::query(), $account?->listKey() ?? RowsOfAnAccount::PLATFORM_WIDE)
             ->where('provider', $provider->code())
             ->where('product_id', $productId)
             ->whereIn('variant_key', array_unique([$variantKey, '']))

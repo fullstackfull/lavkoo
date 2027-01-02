@@ -26,6 +26,14 @@
             </li>
         @endforeach
     @endif
+    @if ($data['to_order'] ?? 0)
+        <li>
+            <a href="{{ route('admin.marketplace.purchase-orders.suggested') }}" class="k-attention__item k-attention__item--warning">
+                <span class="k-attention__count k-num">{{ number_format($data['to_order']) }}</span>
+                <span class="k-attention__text">{{ translate('to_order_from_your_suppliers') }}</span>
+            </a>
+        </li>
+    @endif
 </x-k.attention>
 <x-k.journey class="k-desk__road" :title="translate('where_the_orders_are')"
              :steps="[

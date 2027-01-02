@@ -16,8 +16,9 @@ class LowShelvesMail extends Mailable
     /**
      * @param Collection<int, LowShelf> $shelves the ones shown, the emptiest first
      * @param int $expiring how many batches of the house expire soon or have expired
+     * @param int $toOrder how many goods the shop suggests to order from the suppliers
      */
-    public function __construct(public Collection $shelves, public int $count, public bool $isTheMorning, public int $expiring = 0)
+    public function __construct(public Collection $shelves, public int $count, public bool $isTheMorning, public int $expiring = 0, public int $toOrder = 0)
     {
     }
 

@@ -307,6 +307,8 @@ class EverySellerApiAndWebRefusalOneSideMakesAloneIsReadTest extends TestCase
             . 'straight to that same manager, which refuses a product it cannot find at `CartManager:920` with '
             . '`[\'status\' => 0, \'message\' => translate(\'Product_is_unavailable\')]` -- and a null id finds nothing. Both refuse a post with no '
             . 'product in it; v1 just says which field was missing.',
+        "web/v1\tWholesaleController.php::callAction\tright only: not_found" =>
+            'While wholesale is off `Web/WholesaleController::callAction` answers its own 404 page and the app the word `not_found`: the same refusal, spelled for an app.',
     ];
 
     /**

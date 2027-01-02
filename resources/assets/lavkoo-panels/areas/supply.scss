@@ -6,10 +6,12 @@
 @import "supply/count";
 @import "supply/batches";
 @import "supply/buying";
+@import "supply/needs";
 @import "supply/zones";
 @import "supply/wayback";
 @import "supply/operations";
 @import "supply/carriers";
+@import "supply/places";
 
 // The old sheet of the panel puts a gap under every step of an ordered list; the roads here run through.
 .content.container-fluid ol > li { margin-bottom: 0; }

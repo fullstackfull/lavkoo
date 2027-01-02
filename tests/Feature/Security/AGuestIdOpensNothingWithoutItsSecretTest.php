@@ -98,7 +98,8 @@ class AGuestIdOpensNothingWithoutItsSecretTest extends ApiAddressTestCase
         foreach ([GuestIdentifier::ASKED_OF_GUESTS_WHO_HOLD_ONE, GuestIdentifier::ASKED_OF_EVERY_GUEST] as $reading) {
             config(['gcc.identity.guest_id.proof' => $reading]);
             foreach ($routes as $route) {
-                [$method, $uri] = [$route->methods()[0], '/' . preg_replace(['/\{[^}]+\?\}/', '/\{[^}]+\}/'], ['', '1'], $route->uri())];
+                // A payment is named by a uuid and by nothing else, so a number there is no address at all.
+                [$method, $uri] = [$route->methods()[0], '/' . preg_replace(['/\{[^}]+\?\}/', '/\{paymentId\}/', '/\{[^}]+\}/'], ['', '5b3c1f0e-8a0d-4a52-9d0e-3f6f1f8a2c11', '1'], $route->uri())];
                 foreach ($strangers as $stranger => $secret) {
                     $answer = $this->sending($secret)->json($method, $uri, ['guest_id' => $guest['id']]);
                     $this->assertSame(401, $answer->getStatusCode(), "{$reading}: {$method} {$uri}, with {$stranger}");

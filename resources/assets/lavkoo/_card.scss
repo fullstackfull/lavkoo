@@ -38,6 +38,9 @@ body.lk .ml-look { @include round-glass; position: absolute; z-index: 3; top: 60
 @media (hover: hover) { body.lk .ml-card .ml-look { opacity: 0; transform: translateY(-8px) scale(.9); transition: opacity var(--lk-swift), transform var(--lk-swift) var(--lk-ease); } body.lk .ml-card:is(:hover, :focus-within) .ml-look { opacity: 1; transform: none; } }
 body.lk .ml-stars { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--lk-text); font-weight: 700; font-variant-numeric: tabular-nums; .lk-icon { color: var(--lk-sand); fill: currentColor; } small { color: var(--lk-muted-text); font-size: .94em; font-weight: 500; } }
 body.lk .ml-card .ml-stars { margin-inline-start: auto; }
+// How many sellers have it, where one card stands for the offers of several.
+body.lk .ml-card .ml-sellers { align-self: flex-start; color: var(--lk-second-ink); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.6; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+body.lk .tbs-align-center .ml-card .ml-sellers { align-self: center; }
 body.lk .ml-soldout { position: absolute; z-index: 2; bottom: 18px; inset-inline-start: 12px; max-width: calc(100% - 24px); padding: 5px 13px; border-radius: 999px; background: var(--lk-lamp-card); color: var(--lk-lamp-card-ink); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 700; line-height: 1.5; }
 // Where the button offers to tell when it is back, the sign says its word more quietly.
 body.lk[data-lk-sold-out="tell_me"] .ml-card:has(.lk-tell-me) .ml-soldout { background: var(--lk-pane-over); color: var(--lk-text); box-shadow: inset 0 0 0 1px var(--lk-hair); }

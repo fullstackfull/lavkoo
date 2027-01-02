@@ -5977,7 +5977,7 @@ return [
 	"store_secondary_banner" => "সেকেন্ডারি ব্যানার স্টোর করুন",
 	"stores" => "দোকান",
 	"street_1,_street_2,_street_3,_street_4" => "রাস্তা 1, রাস্তা 2, রাস্তা 3, রাস্তা 4",
-	"stripe" => "ডোরাকাটা",
+	"stripe" => "Stripe",
 	"sub" => "উপ",
 	"sub-title" => "উপ-শিরোনাম",
 	"sub_Categories" => "উপ বিভাগ",

@@ -67,6 +67,22 @@ final readonly class WhatAnOrderStillHolds
         return new self(inAll: self::orNothing($inAll), fromTheWallet: self::orNothing($fromTheWallet->min($inAll)));
     }
 
+    /**
+     * What an order cost when it was paid for, before its edits and before anything went back, and what its edits made the customer pay later.
+     *
+     * @param array<string, mixed>|ArrayAccess<string, mixed> $order
+     */
+    public static function chargedFor(array|ArrayAccess $order): Money
+    {
+        return self::chargedAtTheCheckout(order: $order, edits: WhatAnOrderGaveBack::editsOf([$order['id']]));
+    }
+
+    /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
+    public static function paidLaterFor(array|ArrayAccess $order): Money
+    {
+        return self::duesPaid(WhatAnOrderGaveBack::editsOf([$order['id']]));
+    }
+
     /** @param array<string, mixed>|ArrayAccess<string, mixed> $order */
     public static function wasPaidFromTheWallet(array|ArrayAccess $order): bool
     {

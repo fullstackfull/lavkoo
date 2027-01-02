@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\OperationalCosts;
 
+use App\Services\DirectSupply\Support\SupplyRefusal;
 use Throwable;
 
 /**
@@ -34,6 +35,7 @@ class RefusalInWords
         '~^The lines are linked to purchase orders of different~' => 'refused_different_suppliers',
         '~^The minimum charge is above~' => 'refused_minimum_over_maximum',
         '~^The reconciliation tolerance must~' => 'refused_tolerance_not_percent',
+        '~^The figure \'(?<field>[^\']+)\' must be a number above zero~' => 'refused_term_not_above_zero',
         '~^The start and end dates must be dates~' => 'refused_dates_not_dates',
         '~^This contract already has a draft~' => 'refused_draft_exists',
         '~^This contract is in force~' => 'refused_contract_in_force',
@@ -78,6 +80,9 @@ class RefusalInWords
 
     public static function of(Throwable $refusal): string
     {
+        if ($refusal instanceof SupplyRefusal) {
+            return $refusal->said();
+        }
         foreach (self::SENTENCES as $pattern => $key) {
             if (preg_match($pattern, $refusal->getMessage(), $parts) === 1) {
                 return self::said($key, $parts);

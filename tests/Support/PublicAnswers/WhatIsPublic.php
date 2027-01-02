@@ -68,6 +68,7 @@ final class WhatIsPublic
             ...self::WHERE_IT_GOES, 'bring_change_amount_currency', 'cause', 'delivery_service_name', 'order_note', 'payment_note', 'shipping_decision', 'shipping_rate_source',
             'transaction_ref', 'verification_code',
         ],
+        'provider_fulfillment_items' => ['name'],
         'provider_fulfillments' => ['tracking_number', 'tracking_url'],
         'refund_objections' => ['message', 'shop_answer'],
         'refund_requests' => ['approved_note', 'refund_reason'],

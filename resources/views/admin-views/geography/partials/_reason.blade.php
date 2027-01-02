@@ -1,0 +1,1 @@
+<x-k.field :label="translate('reason')" :for="$id" name="reason" required :error="$errors->first('reason') ?: null"><input class="form-control" id="{{ $id }}" name="reason" value="{{ old('reason') }}" maxlength="500" required dir="auto"></x-k.field>

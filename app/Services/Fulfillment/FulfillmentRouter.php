@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Reads ONLY the immutable item snapshots, never a product's current provider, and groups strictly by
  * provider — an M5AZN line can only ever land in an M5AZN fulfillment and a Torod Point line in a Torod
- * Point one. The customer still has one order, one payment and one parent reference; each fulfillment
+ * Point one. Goods of two accounts of a supplier, or of two of its services, leave in parcels of their own ({@see GoodsOfOneSupplier}). The customer still has one order, one payment and one parent reference; each fulfillment
  * gets its own reference, status, tracking and API history.
  *
  * Idempotent and safe to run concurrently: the order row is locked, the fulfillment key is unique in the
@@ -34,6 +34,7 @@ class FulfillmentRouter
         private readonly FulfillmentQueue $queue,
         private readonly ProviderRegistry $registry,
         private readonly ShipmentAccounts $accounts,
+        private readonly GoodsOfOneSupplier $split,
     ) {
     }
 
@@ -65,16 +66,24 @@ class FulfillmentRouter
                 if ($provider === null) {
                     continue;
                 }
-                $account = $this->accountOf($items, $provider);
-                if (!$this->eligibility->isEligible($order, $account ?? $this->connections->config($provider))) {
-                    continue;
+                $parts = $this->split->of($items, $provider);
+                $made = [];
+                $isBusy = count($parts) === 1 && $this->hasLiveFulfillment($orderId, $provider);
+                foreach ($isBusy ? [] : $parts as $part) {
+                    $account = $this->accountOf($part, $provider);
+                    if (!$this->eligibility->isEligible($order, $account ?? $this->connections->config($provider))
+                        || (count($parts) > 1 && $this->hasLiveFulfillment($orderId, $provider, except: array_column($made, 'id'), account: $account))) {
+                        continue;
+                    }
+                    $fulfillment = $this->create($order, $provider, $part, $allItems, $account);
+                    if ($fulfillment !== null) {
+                        $made[] = $fulfillment;
+                    }
                 }
-                if ($this->hasLiveFulfillment($orderId, $provider)) {
-                    continue;
+                if (count($parts) > 1) {
+                    $this->shareTheMoney($order, $provider, $made);
                 }
-
-                $fulfillment = $this->create($order, $provider, $items, $allItems, $account);
-                if ($fulfillment !== null) {
+                foreach ($made as $fulfillment) {
                     $created[] = $fulfillment->id;
                     if ($fulfillment->status === FulfillmentStatus::Pending) {
                         $dispatchable[] = $fulfillment->id;
@@ -117,7 +126,7 @@ class FulfillmentRouter
                 return;
             }
 
-            $money = $this->money->assess($order, $provider, $fulfillment->items, $this->money->allItems($order->id), $account);
+            $money = $this->money->ofShipment($order, $provider, $fulfillment, $account);
             if ($money->blockedReason !== null) {
                 return;
             }
@@ -161,7 +170,7 @@ class FulfillmentRouter
      */
     private function create(Order $order, ProviderIdentity $provider, Collection $items, Collection $allItems, ?ProviderConfig $account): ?ProviderFulfillment
     {
-        $generation = (int) ProviderFulfillment::where('order_id', $order->id)->where('provider', $provider->code())->max('generation') + 1;
+        $generation = self::nextGeneration($order, $provider);
         $itemIds = $items->pluck('id')->sort()->values()->all();
         $money = $this->money->assess($order, $provider, $items, $allItems, $account);
         $hold = $account === null ? HoldReason::ACCOUNT_MISSING : $money->blockedReason;
@@ -194,12 +203,63 @@ class FulfillmentRouter
         return $fulfillment;
     }
 
-    /** A fulfillment for this order+provider that is not finished: new unrouted items must not start a second one. */
-    private function hasLiveFulfillment(int $orderId, ProviderIdentity $provider): bool
+    /**
+     * The parcel of a carrier that takes the shop's own goods ({@see CarriesOwnGoods}). No line of the order changes hands, so no item row is written:
+     * which units are in it is the carrier's record, and it is written by the caller in the same transaction, under the lock of the order.
+     */
+    public function parcelOfOwnGoods(Order $order, ProviderIdentity $provider, ProviderConfig $account, string $contents, ?int $madeBy): ProviderFulfillment
+    {
+        $generation = self::nextGeneration($order, $provider);
+
+        return ProviderFulfillment::create([
+            'reference' => $order->id . '-' . $provider->referenceCode() . $generation,
+            'order_id' => $order->id,
+            'provider' => $provider->code(),
+            'generation' => $generation,
+            'idempotency_key' => hash('sha256', implode('|', ['v1', $order->id, $provider->code(), $generation, $contents])),
+            'status' => FulfillmentStatus::Pending,
+            'created_by_type' => $madeBy === null ? 'system' : 'admin',
+            'created_by' => $madeBy,
+        ] + ShipmentAccounts::stamp($account));
+    }
+
+    private static function nextGeneration(Order $order, ProviderIdentity $provider): int
+    {
+        return (int) ProviderFulfillment::where('order_id', $order->id)->where('provider', $provider->code())->max('generation') + 1;
+    }
+
+    /**
+     * What each of several parcels of one supplier is worth can only be told once all of them are there.
+     *
+     * @param list<ProviderFulfillment> $made
+     */
+    private function shareTheMoney(Order $order, ProviderIdentity $provider, array $made): void
+    {
+        foreach ($made as $fulfillment) {
+            $account = $this->accounts->settingsOf($fulfillment);
+            if ($account === null) {
+                continue;
+            }
+            $money = $this->money->ofShipment($order, $provider, $fulfillment->unsetRelation('items'), $account);
+            $fulfillment->forceFill($money->columns() + ($money->blockedReason === null
+                ? ['status' => FulfillmentStatus::Pending, 'hold_reason' => null]
+                : ['status' => FulfillmentStatus::Held, 'hold_reason' => $money->blockedReason]))->save();
+        }
+    }
+
+    /**
+     * A fulfillment for this order+provider that is not finished: new unrouted items must not start a second one. Goods that leave in several parcels are
+     * asked about account by account.
+     *
+     * @param list<int> $except
+     */
+    private function hasLiveFulfillment(int $orderId, ProviderIdentity $provider, array $except = [], ?ProviderConfig $account = null): bool
     {
         return ProviderFulfillment::where('order_id', $orderId)
             ->where('provider', $provider->code())
             ->whereIn('status', FulfillmentStatus::activeValues())
+            ->whereNotIn('id', $except)
+            ->when($account !== null, static fn ($shipments) => ShipmentAccounts::narrow($shipments, $account->account()))
             ->exists();
     }
 }

@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Storefront\StorefrontCurrency;
+use App\Enums\Markets\CustomerEmail;
+use App\Enums\Markets\UnitOfTheCurrency;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Models\StorefrontLegalDocument;
 use App\Services\Markets\MarketRegisterWriter;
@@ -21,6 +24,7 @@ use Illuminate\Support\Facades\Schema;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsWhatANewMarketNeeds;
+use Tests\Support\LaysMarketDrafts;
 
 /**
  * What keeps the storefront screens safe when something goes wrong or someone does too much. A failure of the database is not a refusal of a service, and its message holds the statement
@@ -30,6 +34,7 @@ use Tests\Support\BuildsWhatANewMarketNeeds;
 class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
 {
     use BuildsWhatANewMarketNeeds;
+    use LaysMarketDrafts;
 
     private const REASON = 'Decision of the launch meeting';
 
@@ -69,6 +74,10 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
         'admin.storefronts.markets.tax' => 'storefront-legal-write',
         'admin.storefronts.markets.tax.approve' => 'storefront-legal-approve',
         'admin.storefronts.markets.legal-review' => 'storefront-legal-approve',
+        'admin.storefronts.markets.drafts.lay' => 'storefront-market',
+        'admin.storefronts.markets.amounts' => 'storefront-market',
+        'admin.storefronts.markets.customer-email' => 'storefront-market',
+        'admin.storefronts.markets.units' => 'storefront-market',
     ];
 
     /** The attempts a minute each family allows: the number is part of what keeps a screen from being hammered, so a change of it is a change of this test. */
@@ -210,6 +219,18 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
     }
 
     /**
+     * A shop that prepares a market, whichever shop the test runs in: one that prepares none has no such step.
+     *
+     * @return array<string, string> the step names no market
+     */
+    private function whereAMarketIsPrepared(): array
+    {
+        $this->thisShopPrepares([$this->jordan()]);
+
+        return [];
+    }
+
+    /**
      * The steps of the register, on Egypt, which was added to it and has nothing yet.
      *
      * @return array{int, string, array<string, mixed>}
@@ -234,7 +255,19 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             'tax' => [$writer, route($route, 'EG'), ['type' => StorefrontTaxWriter::ORDER_WISE, 'rates' => [['name' => 'VAT of the test world', 'rate' => '14']]]],
             'tax.approve' => [$approver, route($route, 'EG'), ['decision' => StorefrontTaxApproval::DECISION_NO_TAX, ...array_diff_key($confirmation, ['confirmed_on' => true])]],
             'legal-review' => [$approver, route($route, $this->anEgyptWithItsTexts()), $confirmation],
+            'drafts.lay' => [$lifecycle, route($route, $this->whereAMarketIsPrepared()), []],
+            'amounts' => [$lifecycle, route($route, 'EG'), [StorefrontCurrency::STOREFRONT_AMOUNTS[0] => '50']],
+            'customer-email' => [$lifecycle, route($route, 'EG'), ['customer_email' => CustomerEmail::cases()[0]->value]],
+            'units' => [$lifecycle, route($route, $this->anEgyptWithTwoUnits()), ['unit_of_the_prices' => UnitOfTheCurrency::cases()[0]->value]],
         };
+    }
+
+    /** A market whose currency was given a new unit and kept its code, in a shop that prepares one. */
+    private function anEgyptWithTwoUnits(): string
+    {
+        $this->thisShopPrepares([[...$this->draftOfEgypt(), 'currency_has_two_units' => true]]);
+
+        return 'EG';
     }
 
     private function withTheAccountsOfTheMarkets(): void

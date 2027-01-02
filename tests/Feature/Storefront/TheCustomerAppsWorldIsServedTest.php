@@ -238,7 +238,11 @@ class TheCustomerAppsWorldIsServedTest extends ApiAddressTestCase
         $drawn = Str::random(40);
         $this->openTheGatewayAt("http://127.0.0.1:{$port}", $drawn);
 
-        $folder = $this->keepThisWorld(self::SWITCHES + ['STAND_IN_PROVIDER_PORT' => (string) $port, 'STAND_IN_PROVIDER_KEY' => $drawn]);
+        $folder = $this->keepThisWorld(self::SWITCHES + [
+            'STAND_IN_PROVIDER_PORT' => (string) $port, 'STAND_IN_PROVIDER_KEY' => $drawn,
+            // The keys of an account are sent to an address of this machine only where the operator declared a test world and named its stand-in.
+            'LAVKOO_TEST_WORLD' => 'the-world-of-the-app', 'LAVKOO_TEST_WORLD_PAYMENTS' => "http://127.0.0.1:{$port}",
+        ]);
         foreach (['private', 'public'] as $half) {
             file_put_contents("{$folder}/storage/oauth-{$half}.key", (string) config("passport.{$half}_key"));
             chmod("{$folder}/storage/oauth-{$half}.key", 0600);

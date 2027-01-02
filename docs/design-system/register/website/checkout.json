@@ -17,6 +17,13 @@
         "state": "composed",
         "composed": "What failed and that nothing was ordered, the goods that still wait and two ways on; with an empty basket only the way back to the shop"
     },
+    "resources/themes/default/web-views/checkout/payment-waiting.blade.php": {
+        "name": "Payment waiting",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The end of buying while the bank has not answered: the card of the waiting payment, which asks again by itself."
+    },
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",
         "kind": "page",
@@ -27,7 +34,8 @@
             "customer.web-payment-request",
             "offline-payment-checkout-complete"
         ],
-        "fields": 5,
+        "tables": 1,
+        "fields": 6,
         "old look": 0,
         "state": "composed",
         "composed": "Every way to pay is a plate with its mark and one sentence, what the chosen one needs unfolds under it, and the button of the page says what will happen and how much; the address and the way of sending lie folded below."
@@ -40,7 +48,8 @@
             "#billing-address-form",
             "#coupon-code-ajax"
         ],
-        "fields": 35,
+        "tables": 1,
+        "fields": 40,
         "old look": 0,
         "state": "composed",
         "composed": "The saved addresses lie on the page as labels for the parcel, with a blank one for a new address; the form unfolds beneath the label it belongs to, the road and the receipt stand beside it, a refusal marks each missing field, and who buys without an account is offered the door."

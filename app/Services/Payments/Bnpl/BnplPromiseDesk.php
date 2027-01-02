@@ -5,6 +5,7 @@ namespace App\Services\Payments\Bnpl;
 use App\Models\AuditLog;
 use App\Models\BnplPaymentAttempt;
 use App\Services\AuditLogger;
+use App\Services\Refund\NotHandedOver;
 use App\Services\Staff\SensitiveAdminAction;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -111,7 +112,7 @@ final class BnplPromiseDesk
     }
 
     /** Send some or all of what was taken back to the customer, through the provider. */
-    public function refund(BnplPaymentAttempt $attempt, string $amount, ?string $reason, string $requestKey, int $by): BnplOperationResult
+    public function refund(BnplPaymentAttempt $attempt, string $amount, ?string $reason, string $requestKey, int $by, ?NotHandedOver $said = null): BnplOperationResult
     {
         $provider = $this->adapters->of($attempt);
 
@@ -123,6 +124,7 @@ final class BnplPromiseDesk
             reason: $reason,
             requestedBy: $by,
             requestedByType: 'admin',
+            said: $said,
         );
     }
 }

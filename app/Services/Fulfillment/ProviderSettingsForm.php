@@ -86,6 +86,12 @@ class ProviderSettingsForm
             : [];
     }
 
+    /** @return list<string> the fields of every provider's form that carry a key */
+    public static function secretFields(): array
+    {
+        return array_merge(...array_values(array_column(self::FIELDS, 'secrets')));
+    }
+
     /** @return array<string, mixed> Laravel validation rules */
     public function rules(ProviderCode $provider): array
     {

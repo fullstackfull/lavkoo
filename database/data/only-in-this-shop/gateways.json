@@ -1,0 +1,6 @@
+{
+  "_meta": {
+    "description": "The gateways this shop has beside those of every shop. A name here gives the gateway its place in the settings and switches nothing on. No account, key or price stands here."
+  },
+  "gateways": ["qi_card", "zaincash", "fastpay", "fib", "asiapay", "wayl"]
+}

@@ -6,9 +6,12 @@ use App\Enums\Bnpl\AttemptStatus;
 use App\Models\AuditLog;
 use App\Models\BnplAttemptOperation;
 use App\Models\BnplPaymentAttempt;
+use App\Models\MoneyNotHandedOver;
 use App\Models\Order;
 use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\Bnpl\BnplProviderOutcome;
+use App\Services\Refund\MaySendBack;
+use App\Services\Refund\NotHandedOver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -277,5 +280,27 @@ class AnOperatorMovesTheMoneyOfAnOrderPaidLaterTest extends ApiAddressTestCase
 
         $this->assertSame('error: This provider cannot be asked right now.', $this->whatTheOperatorIsTold());
         $this->assertSame(0, BnplAttemptOperation::query()->count());
+    }
+
+    /** The record of an edit says that somebody gave 20 back by hand, and the whole of the promise is asked back beside it. */
+    public function test_money_that_is_written_down_as_given_by_hand_is_not_sent_as_well(): void
+    {
+        foreach (['2026_11_26_100000_add_storefront_snapshot_to_orders_table.php', '2026_01_11_211839_create_order_edit_histories_table.php', '2027_08_01_100970_remember_money_that_was_written_down_and_not_handed_over.php'] as $migration) {
+            (require database_path('migrations/' . $migration))->up();
+        }
+        $this->ask('capture', ['amount' => '100.000']);
+        $edit = DB::table('order_edit_histories')->insertGetId([
+            'u_id' => (string) Str::uuid(), 'order_id' => self::ORDER, 'order_return_amount' => 20, 'order_return_payment_status' => 'returned', 'order_return_payment_method' => 'manually',
+        ]);
+        DB::table('orders')->where('id', self::ORDER)->decrement('order_amount', 20);
+
+        $this->ask('refund', ['amount' => '100.000'])->assertSessionHas(MaySendBack::SHOWN . '.records.0.name', 'order_edit-' . $edit);
+        $this->assertSame([0, 0], [$this->provider->timesAsked('refund'), MoneyNotHandedOver::query()->count()]);
+
+        $this->ask('refund', ['amount' => '100.000', NotHandedOver::RECORDS_FIELD => ['order_edit-' . $edit], NotHandedOver::REASON_FIELD => 'The customer never came']);
+
+        $this->assertSame(['refunded' => '100.000', 'marked' => 1], [
+            'refunded' => $this->promise->refresh()->refunded_amount, 'marked' => MoneyNotHandedOver::query()->where('reason', 'The customer never came')->count(),
+        ]);
     }
 }

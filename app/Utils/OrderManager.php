@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Marketplace\Batches\StockCause;
+use App\Services\Markets\DayOfTheMarket;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\Checkout\WholeCoins;
 use App\Services\Checkout\WhatTheCustomerPays;
@@ -54,9 +55,14 @@ use Illuminate\Support\Facades\Log;
 use App\Models\DigitalProductVariation;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Wallet\WalletPaymentRefused;
+use App\Services\Wholesale\SmallestWholesaleOrder;
+use App\Services\Wholesale\WholesaleOfAnOrder;
+use App\Services\Wholesale\WholesalePrices;
 use App\Services\DiscountShares\OrderDiscountShares;
+use App\Services\Fulfillment\Decision\Parcels\WhoShipsAnOrder;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Fulfillment\Providers\Oto\OtoCheckout;
 use App\Services\Loyalty\PointsRecordedOnTheLines;
 use App\Services\Marketplace\CategoriesUpwards;
 use App\Services\Marketplace\InventoryService;
@@ -108,6 +114,7 @@ use App\Services\Tax\IncludedTax;
 use App\Events\ProductStockMoved;
 use App\Services\Analytics\WayToTheBasket;
 use App\Services\Checkout\UnitsHeldWhilePaying;
+use App\Services\Odoo\StockAndOrders\Orders\RecordsSales;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -461,8 +468,8 @@ class OrderManager
             ->forStorefront()
             ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())->first();
 
         if (!$firstCoupon) {
             return [
@@ -730,8 +737,8 @@ class OrderManager
             ->forStorefront()
             ->offeredTo(customerId: $user['id'] ?? null)
             ->where('status', 1)
-            ->whereDate('start_date', '<=', date('Y-m-d'))
-            ->whereDate('expire_date', '>=', date('Y-m-d'))->first();
+            ->whereDate('start_date', '<=', DayOfTheMarket::today())
+            ->whereDate('expire_date', '>=', DayOfTheMarket::today())->first();
 
         $coupon = $firstCoupon && $firstCoupon['coupon_type'] == 'first_order' ? $firstCoupon : ($firstCoupon['limit'] > $couponLimit ? $firstCoupon : null);
 
@@ -1569,7 +1576,8 @@ class OrderManager
             }
 
             $productDiscount = PaymentSettlementScope::current()?->basket?->discountOfOneUnit(line: $cartSingleItem)
-                ?? getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price']);
+                ?? getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartSingleItem['price'], variant: $cartSingleItem['variant'], quantity: (int) $cartSingleItem['quantity']);
+            $wholesaleRule = $cartSingleItem instanceof Cart ? app(WholesalePrices::class)->ofALine(line: $cartSingleItem, product: $product) : null;
             $bundleDiscount = BundleDiscountOfALine::ofTheBasket(
                 cartLine: $cartSingleItem,
                 leftOfThePrice: ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'],
@@ -1703,6 +1711,9 @@ class OrderManager
             }
 
             $orderDetailsId = DB::table('order_details')->insertGetId($orderDetails);
+            app(WholesaleOfAnOrder::class)->record(
+                orderId: $orderId, orderDetailsId: $orderDetailsId, rule: $wholesaleRule, paidPrice: $cartSingleItem['price'] - $orderDetails['discount'] / max(1, $orderedQuantity),
+            );
 
             // Freeze who fulfils this line (M5AZN / Torod Point / in-house), here, inside the order
             // transaction. A product with no provider — every existing one — writes nothing. A
@@ -1842,6 +1853,9 @@ class OrderManager
         if (PointsRecordedOnTheLines::areInForce()) {
             app(PointsRecordedOnTheLines::class)->record(orderId: $orderId, surface: 'order_placed');
         }
+
+        // Told to Odoo later; nothing at all while it is off.
+        app(RecordsSales::class)->orderMoved(orderId: $orderId);
     }
 
     /**
@@ -2253,6 +2267,8 @@ class OrderManager
                 vendorCart: $vendorWiseCart
             );
 
+            app(OtoCheckout::class)->becameTheOrder(cartGroupId: (string) $vendorWiseCart['cart_group_id'], orderId: (int) $order_id);
+
             // The lines are saved, the order is stamped once from the country they belong to, and only
             // then do the money rows take that currency. The order cannot be stamped before its lines
             // exist, so a line that asked for the order's currency as it was inserted would read an
@@ -2264,6 +2280,9 @@ class OrderManager
             // Who brought this order, where the shop credits anybody. It reads nothing for a customer who opened no link and entered no coupon.
             app(OrderCredit::class)->write(orderId: $order_id, couponCode: CouponGrant::couponOfTheCart($vendorWiseCartList)['code'])
                 && app(CommissionLines::class)->write(orderId: $order_id);
+
+            // Who ships each parcel of it, by the rules of the owner, which may ask who brought it. An order that was taken is never lost over this answer: it is asked again before any booking.
+            app(WhoShipsAnOrder::class)->askWhenPlaced(orderId: $order_id);
 
             // Which legal texts the customer confirmed they were shown, recorded against THIS order while its
             // transaction is still open (GCC-11, I2-05).
@@ -3033,6 +3052,12 @@ class OrderManager
                     $amount = $amount + $newAmount;
                 }
             }
+        }
+
+        $wholesaleRefusal = $cart_group_id ? null : app(SmallestWholesaleOrder::class)->refusalOf(chosenLines: static fn (): EloquentCollection => CartManager::getCartListQueryAPI(request: $request, type: 'checked'));
+        if ($wholesaleRefusal !== null) {
+            $status = 0;
+            $messages[] = $wholesaleRefusal;
         }
 
         return [

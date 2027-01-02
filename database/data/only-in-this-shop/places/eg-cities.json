@@ -1,0 +1,2210 @@
+{
+  "_meta": {
+    "source": "eg_cod_ab",
+    "country": "EG",
+    "snapshot_date": "2026-12-18",
+    "origin": "https://data.humdata.org/dataset/cod-ab-egy (OCHA Common Operational Datasets, administrative boundaries of CAPMAS), read 2026-12-31; codes: ISO 3166-2",
+    "license": "CC BY-IGO",
+    "description": "The cities and districts of each governorate, named as shoppers know them. The numbered police districts of one town are one place, under the reference of the first. The source names them in English; the Arabic names were written for this file."
+  },
+  "cities": [
+    {
+      "ref": "EGY.001.038",
+      "region": "EGY.001",
+      "ar": "النزهة",
+      "en": "El Nozha",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.001.039",
+      "region": "EGY.001",
+      "ar": "مصر الجديدة",
+      "en": "Heliopolis",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.001.040",
+      "region": "EGY.001",
+      "ar": "مدينة نصر",
+      "en": "Nasr City",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.001.042",
+      "region": "EGY.001",
+      "ar": "القاهرة الجديدة",
+      "en": "New Cairo",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.001.006",
+      "region": "EGY.001",
+      "ar": "المعادي",
+      "en": "Maadi",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.001.012",
+      "region": "EGY.001",
+      "ar": "المقطم",
+      "en": "Mokattam",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.001.027",
+      "region": "EGY.001",
+      "ar": "شبرا",
+      "en": "Shubra",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.001.028",
+      "region": "EGY.001",
+      "ar": "روض الفرج",
+      "en": "Rod El Farag",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.001.029",
+      "region": "EGY.001",
+      "ar": "الساحل",
+      "en": "El Sahel",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.001.030",
+      "region": "EGY.001",
+      "ar": "الزاوية الحمراء",
+      "en": "El Zawya El Hamra",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.001.026",
+      "region": "EGY.001",
+      "ar": "الشرابية",
+      "en": "El Sharabiya",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.001.025",
+      "region": "EGY.001",
+      "ar": "حدائق القبة",
+      "en": "Hadayek El Kobba",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.001.024",
+      "region": "EGY.001",
+      "ar": "الوايلي",
+      "en": "El Wayli",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.001.023",
+      "region": "EGY.001",
+      "ar": "الظاهر",
+      "en": "El Daher",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.001.032",
+      "region": "EGY.001",
+      "ar": "الزيتون",
+      "en": "El Zaytoun",
+      "rank": 15
+    },
+    {
+      "ref": "EGY.001.033",
+      "region": "EGY.001",
+      "ar": "المطرية",
+      "en": "El Matareya",
+      "rank": 16
+    },
+    {
+      "ref": "EGY.001.031",
+      "region": "EGY.001",
+      "ar": "الأميرية",
+      "en": "El Amiriya",
+      "rank": 17
+    },
+    {
+      "ref": "EGY.001.034",
+      "region": "EGY.001",
+      "ar": "عين شمس",
+      "en": "Ain Shams",
+      "rank": 18
+    },
+    {
+      "ref": "EGY.001.035",
+      "region": "EGY.001",
+      "ar": "المرج",
+      "en": "El Marg",
+      "rank": 19
+    },
+    {
+      "ref": "EGY.001.036",
+      "region": "EGY.001",
+      "ar": "السلام",
+      "en": "El Salam",
+      "rank": 20
+    },
+    {
+      "ref": "EGY.001.045",
+      "region": "EGY.001",
+      "ar": "الشروق",
+      "en": "El Shorouk",
+      "rank": 21
+    },
+    {
+      "ref": "EGY.001.046",
+      "region": "EGY.001",
+      "ar": "بدر",
+      "en": "Badr City",
+      "rank": 22
+    },
+    {
+      "ref": "EGY.001.017",
+      "region": "EGY.001",
+      "ar": "قصر النيل",
+      "en": "Qasr El Nil",
+      "rank": 23
+    },
+    {
+      "ref": "EGY.001.018",
+      "region": "EGY.001",
+      "ar": "الزمالك",
+      "en": "Zamalek",
+      "rank": 24
+    },
+    {
+      "ref": "EGY.001.019",
+      "region": "EGY.001",
+      "ar": "بولاق",
+      "en": "Bulaq",
+      "rank": 25
+    },
+    {
+      "ref": "EGY.001.020",
+      "region": "EGY.001",
+      "ar": "الأزبكية",
+      "en": "El Azbakeya",
+      "rank": 26
+    },
+    {
+      "ref": "EGY.001.021",
+      "region": "EGY.001",
+      "ar": "باب الشعرية",
+      "en": "Bab El Shaareya",
+      "rank": 27
+    },
+    {
+      "ref": "EGY.001.022",
+      "region": "EGY.001",
+      "ar": "الجمالية",
+      "en": "El Gamaleya",
+      "rank": 28
+    },
+    {
+      "ref": "EGY.001.016",
+      "region": "EGY.001",
+      "ar": "عابدين",
+      "en": "Abdeen",
+      "rank": 29
+    },
+    {
+      "ref": "EGY.001.015",
+      "region": "EGY.001",
+      "ar": "الموسكي",
+      "en": "El Mosky",
+      "rank": 30
+    },
+    {
+      "ref": "EGY.001.014",
+      "region": "EGY.001",
+      "ar": "الدرب الأحمر",
+      "en": "El Darb El Ahmar",
+      "rank": 31
+    },
+    {
+      "ref": "EGY.001.010",
+      "region": "EGY.001",
+      "ar": "السيدة زينب",
+      "en": "El Sayeda Zeinab",
+      "rank": 32
+    },
+    {
+      "ref": "EGY.001.011",
+      "region": "EGY.001",
+      "ar": "الخليفة",
+      "en": "El Khalifa",
+      "rank": 33
+    },
+    {
+      "ref": "EGY.001.013",
+      "region": "EGY.001",
+      "ar": "منشأة ناصر",
+      "en": "Manshiyat Naser",
+      "rank": 34
+    },
+    {
+      "ref": "EGY.001.009",
+      "region": "EGY.001",
+      "ar": "مصر القديمة",
+      "en": "Old Cairo",
+      "rank": 35
+    },
+    {
+      "ref": "EGY.001.008",
+      "region": "EGY.001",
+      "ar": "دار السلام",
+      "en": "Dar El Salam",
+      "rank": 36
+    },
+    {
+      "ref": "EGY.001.007",
+      "region": "EGY.001",
+      "ar": "البساتين",
+      "en": "El Basatin",
+      "rank": 37
+    },
+    {
+      "ref": "EGY.001.005",
+      "region": "EGY.001",
+      "ar": "طرة",
+      "en": "Tura",
+      "rank": 38
+    },
+    {
+      "ref": "EGY.001.003",
+      "region": "EGY.001",
+      "ar": "المعصرة",
+      "en": "El Maasara",
+      "rank": 39
+    },
+    {
+      "ref": "EGY.001.002",
+      "region": "EGY.001",
+      "ar": "حلوان",
+      "en": "Helwan",
+      "rank": 40
+    },
+    {
+      "ref": "EGY.001.004",
+      "region": "EGY.001",
+      "ar": "مدينة 15 مايو",
+      "en": "15th of May City",
+      "rank": 41
+    },
+    {
+      "ref": "EGY.001.001",
+      "region": "EGY.001",
+      "ar": "التبين",
+      "en": "El Tebbin",
+      "rank": 42
+    },
+    {
+      "ref": "EGY.002.001",
+      "region": "EGY.002",
+      "ar": "المنتزه",
+      "en": "El Montaza",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.002.003",
+      "region": "EGY.002",
+      "ar": "الرمل",
+      "en": "El Raml",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.002.005",
+      "region": "EGY.002",
+      "ar": "سيدي جابر",
+      "en": "Sidi Gaber",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.002.006",
+      "region": "EGY.002",
+      "ar": "باب شرقي",
+      "en": "Bab Sharqi",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.002.007",
+      "region": "EGY.002",
+      "ar": "العطارين",
+      "en": "El Attarin",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.002.008",
+      "region": "EGY.002",
+      "ar": "محرم بك",
+      "en": "Moharam Bek",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.002.009",
+      "region": "EGY.002",
+      "ar": "كرموز",
+      "en": "Karmouz",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.002.010",
+      "region": "EGY.002",
+      "ar": "اللبان",
+      "en": "El Labban",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.002.011",
+      "region": "EGY.002",
+      "ar": "المنشية",
+      "en": "El Mansheya",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.002.012",
+      "region": "EGY.002",
+      "ar": "الجمرك",
+      "en": "El Gomrok",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.002.013",
+      "region": "EGY.002",
+      "ar": "مينا البصل",
+      "en": "Mina El Basal",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.002.014",
+      "region": "EGY.002",
+      "ar": "الدخيلة",
+      "en": "El Dekheila",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.002.015",
+      "region": "EGY.002",
+      "ar": "العامرية",
+      "en": "El Amreya",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.002.017",
+      "region": "EGY.002",
+      "ar": "برج العرب",
+      "en": "Borg El Arab",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.002.018",
+      "region": "EGY.002",
+      "ar": "برج العرب الجديدة",
+      "en": "New Borg El Arab City",
+      "rank": 15
+    },
+    {
+      "ref": "EGY.002.019",
+      "region": "EGY.002",
+      "ar": "الساحل الشمالي",
+      "en": "North Coast",
+      "rank": 16
+    },
+    {
+      "ref": "EGY.003.001",
+      "region": "EGY.003",
+      "ar": "الشرق",
+      "en": "El Sharq",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.003.002",
+      "region": "EGY.003",
+      "ar": "العرب",
+      "en": "El Arab",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.003.003",
+      "region": "EGY.003",
+      "ar": "المناخ",
+      "en": "El Manakh",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.003.004",
+      "region": "EGY.003",
+      "ar": "الضواحي",
+      "en": "El Dawahy",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.003.005",
+      "region": "EGY.003",
+      "ar": "الزهور",
+      "en": "El Zohour",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.003.007",
+      "region": "EGY.003",
+      "ar": "الجنوب",
+      "en": "El Ganoub",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.003.009",
+      "region": "EGY.003",
+      "ar": "بورفؤاد",
+      "en": "Port Fouad",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.003.011",
+      "region": "EGY.003",
+      "ar": "شرق التفريعة",
+      "en": "East Tafreaa",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.004.001",
+      "region": "EGY.004",
+      "ar": "السويس",
+      "en": "Suez",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.004.002",
+      "region": "EGY.004",
+      "ar": "الأربعين",
+      "en": "El Arbaeen",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.004.003",
+      "region": "EGY.004",
+      "ar": "عتاقة",
+      "en": "Ataqah",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.004.004",
+      "region": "EGY.004",
+      "ar": "فيصل",
+      "en": "Faisal",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.004.005",
+      "region": "EGY.004",
+      "ar": "الجناين",
+      "en": "El Ganayen",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.005.001",
+      "region": "EGY.005",
+      "ar": "دمياط",
+      "en": "Damietta",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.005.008",
+      "region": "EGY.005",
+      "ar": "دمياط الجديدة",
+      "en": "New Damietta City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.005.010",
+      "region": "EGY.005",
+      "ar": "رأس البر",
+      "en": "Ras El Bar",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.005.004",
+      "region": "EGY.005",
+      "ar": "فارسكور",
+      "en": "Faraskour",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.005.005",
+      "region": "EGY.005",
+      "ar": "الزرقا",
+      "en": "El Zarqa",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.005.006",
+      "region": "EGY.005",
+      "ar": "كفر سعد",
+      "en": "Kafr Saad",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.005.007",
+      "region": "EGY.005",
+      "ar": "كفر البطيخ",
+      "en": "Kafr El Batikh",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.005.011",
+      "region": "EGY.005",
+      "ar": "السرو",
+      "en": "El Serw",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.006.001",
+      "region": "EGY.006",
+      "ar": "المنصورة",
+      "en": "Mansoura",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.006.020",
+      "region": "EGY.006",
+      "ar": "طلخا",
+      "en": "Talkha",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.006.005",
+      "region": "EGY.006",
+      "ar": "ميت غمر",
+      "en": "Mit Ghamr",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.006.007",
+      "region": "EGY.006",
+      "ar": "السنبلاوين",
+      "en": "El Senbellawein",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.006.004",
+      "region": "EGY.006",
+      "ar": "أجا",
+      "en": "Aga",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.006.018",
+      "region": "EGY.006",
+      "ar": "شربين",
+      "en": "Sherbin",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.006.022",
+      "region": "EGY.006",
+      "ar": "بلقاس",
+      "en": "Belqas",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.006.011",
+      "region": "EGY.006",
+      "ar": "دكرنس",
+      "en": "Dekernes",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.006.016",
+      "region": "EGY.006",
+      "ar": "المنزلة",
+      "en": "El Manzala",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.006.012",
+      "region": "EGY.006",
+      "ar": "منية النصر",
+      "en": "Minyat El Nasr",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.006.017",
+      "region": "EGY.006",
+      "ar": "المطرية",
+      "en": "El Matareya",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.006.021",
+      "region": "EGY.006",
+      "ar": "نبروه",
+      "en": "Nabaroh",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.006.008",
+      "region": "EGY.006",
+      "ar": "تمي الأمديد",
+      "en": "Temai El Amdid",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.006.009",
+      "region": "EGY.006",
+      "ar": "بني عبيد",
+      "en": "Bani Ebeid",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.006.010",
+      "region": "EGY.006",
+      "ar": "محلة دمنة",
+      "en": "Mahallat Damana",
+      "rank": 15
+    },
+    {
+      "ref": "EGY.006.013",
+      "region": "EGY.006",
+      "ar": "الكردي",
+      "en": "El Kurdi",
+      "rank": 16
+    },
+    {
+      "ref": "EGY.006.014",
+      "region": "EGY.006",
+      "ar": "ميت سلسيل",
+      "en": "Mit Salsil",
+      "rank": 17
+    },
+    {
+      "ref": "EGY.006.015",
+      "region": "EGY.006",
+      "ar": "الجمالية",
+      "en": "El Gamaleya",
+      "rank": 18
+    },
+    {
+      "ref": "EGY.006.019",
+      "region": "EGY.006",
+      "ar": "جمصة",
+      "en": "Gamasa",
+      "rank": 19
+    },
+    {
+      "ref": "EGY.007.001",
+      "region": "EGY.007",
+      "ar": "الزقازيق",
+      "en": "Zagazig",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.007.008",
+      "region": "EGY.007",
+      "ar": "العاشر من رمضان",
+      "en": "10th of Ramadan City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.007.007",
+      "region": "EGY.007",
+      "ar": "بلبيس",
+      "en": "Bilbeis",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.007.005",
+      "region": "EGY.007",
+      "ar": "منيا القمح",
+      "en": "Minya El Qamh",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.007.010",
+      "region": "EGY.007",
+      "ar": "أبو حماد",
+      "en": "Abu Hammad",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.007.020",
+      "region": "EGY.007",
+      "ar": "فاقوس",
+      "en": "Faqous",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.007.014",
+      "region": "EGY.007",
+      "ar": "أبو كبير",
+      "en": "Abu Kebir",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.007.012",
+      "region": "EGY.007",
+      "ar": "ديرب نجم",
+      "en": "Diarb Negm",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.007.011",
+      "region": "EGY.007",
+      "ar": "ههيا",
+      "en": "Hehya",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.007.019",
+      "region": "EGY.007",
+      "ar": "الحسينية",
+      "en": "El Husseiniya",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.007.015",
+      "region": "EGY.007",
+      "ar": "كفر صقر",
+      "en": "Kafr Saqr",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.007.016",
+      "region": "EGY.007",
+      "ar": "أولاد صقر",
+      "en": "Awlad Saqr",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.007.006",
+      "region": "EGY.007",
+      "ar": "مشتول السوق",
+      "en": "Mashtoul El Souq",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.007.013",
+      "region": "EGY.007",
+      "ar": "الإبراهيمية",
+      "en": "El Ibrahimiya",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.007.004",
+      "region": "EGY.007",
+      "ar": "القنايات",
+      "en": "El Qanayat",
+      "rank": 15
+    },
+    {
+      "ref": "EGY.007.022",
+      "region": "EGY.007",
+      "ar": "القرين",
+      "en": "El Qurein",
+      "rank": 16
+    },
+    {
+      "ref": "EGY.007.023",
+      "region": "EGY.007",
+      "ar": "الصالحية الجديدة",
+      "en": "New Salheya",
+      "rank": 17
+    },
+    {
+      "ref": "EGY.007.017",
+      "region": "EGY.007",
+      "ar": "صان الحجر",
+      "en": "San El Hagar",
+      "rank": 18
+    },
+    {
+      "ref": "EGY.007.018",
+      "region": "EGY.007",
+      "ar": "منشأة أبو عمر",
+      "en": "Monshaat Abu Omar",
+      "rank": 19
+    },
+    {
+      "ref": "EGY.008.001",
+      "region": "EGY.008",
+      "ar": "بنها",
+      "en": "Banha",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.008.010",
+      "region": "EGY.008",
+      "ar": "شبرا الخيمة",
+      "en": "Shubra El Kheima",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.008.016",
+      "region": "EGY.008",
+      "ar": "العبور",
+      "en": "El Obour",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.008.012",
+      "region": "EGY.008",
+      "ar": "الخصوص",
+      "en": "El Khosous",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.008.014",
+      "region": "EGY.008",
+      "ar": "الخانكة",
+      "en": "El Khanka",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.008.008",
+      "region": "EGY.008",
+      "ar": "قليوب",
+      "en": "Qalyub",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.008.007",
+      "region": "EGY.008",
+      "ar": "القناطر الخيرية",
+      "en": "El Qanater El Khayreya",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.008.013",
+      "region": "EGY.008",
+      "ar": "شبين القناطر",
+      "en": "Shibin El Qanater",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.008.005",
+      "region": "EGY.008",
+      "ar": "طوخ",
+      "en": "Toukh",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.008.006",
+      "region": "EGY.008",
+      "ar": "قها",
+      "en": "Qaha",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.008.004",
+      "region": "EGY.008",
+      "ar": "كفر شكر",
+      "en": "Kafr Shukr",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.009.001",
+      "region": "EGY.009",
+      "ar": "كفر الشيخ",
+      "en": "Kafr El Sheikh",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.009.012",
+      "region": "EGY.009",
+      "ar": "دسوق",
+      "en": "Desouk",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.009.006",
+      "region": "EGY.009",
+      "ar": "بيلا",
+      "en": "Biyala",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.009.011",
+      "region": "EGY.009",
+      "ar": "سيدي سالم",
+      "en": "Sidi Salem",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.009.009",
+      "region": "EGY.009",
+      "ar": "مطوبس",
+      "en": "Metoubes",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.009.010",
+      "region": "EGY.009",
+      "ar": "فوه",
+      "en": "Fuwwah",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.009.014",
+      "region": "EGY.009",
+      "ar": "قلين",
+      "en": "Qallin",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.009.005",
+      "region": "EGY.009",
+      "ar": "الحامول",
+      "en": "El Hamool",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.009.004",
+      "region": "EGY.009",
+      "ar": "الرياض",
+      "en": "El Reyad",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.009.008",
+      "region": "EGY.009",
+      "ar": "البرلس",
+      "en": "Burullus",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.010.001",
+      "region": "EGY.010",
+      "ar": "طنطا",
+      "en": "Tanta",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.010.007",
+      "region": "EGY.010",
+      "ar": "المحلة الكبرى",
+      "en": "El Mahalla El Kubra",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.010.013",
+      "region": "EGY.010",
+      "ar": "كفر الزيات",
+      "en": "Kafr El Zayat",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.010.005",
+      "region": "EGY.010",
+      "ar": "زفتى",
+      "en": "Zefta",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.010.006",
+      "region": "EGY.010",
+      "ar": "سمنود",
+      "en": "Samannoud",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.010.004",
+      "region": "EGY.010",
+      "ar": "السنطة",
+      "en": "El Santa",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.010.011",
+      "region": "EGY.010",
+      "ar": "قطور",
+      "en": "Qutour",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.010.012",
+      "region": "EGY.010",
+      "ar": "بسيون",
+      "en": "Basyoun",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.011.001",
+      "region": "EGY.011",
+      "ar": "شبين الكوم",
+      "en": "Shibin El Kom",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.011.010",
+      "region": "EGY.011",
+      "ar": "منوف",
+      "en": "Menouf",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.011.008",
+      "region": "EGY.011",
+      "ar": "أشمون",
+      "en": "Ashmoun",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.011.006",
+      "region": "EGY.011",
+      "ar": "قويسنا",
+      "en": "Quweisna",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.011.012",
+      "region": "EGY.011",
+      "ar": "السادات",
+      "en": "Sadat City",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.011.007",
+      "region": "EGY.011",
+      "ar": "الباجور",
+      "en": "El Bagour",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.011.004",
+      "region": "EGY.011",
+      "ar": "تلا",
+      "en": "Tala",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.011.003",
+      "region": "EGY.011",
+      "ar": "الشهداء",
+      "en": "El Shohada",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.011.005",
+      "region": "EGY.011",
+      "ar": "بركة السبع",
+      "en": "Berket El Sabaa",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.011.009",
+      "region": "EGY.011",
+      "ar": "سرس الليان",
+      "en": "Sirs El Layan",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.012.001",
+      "region": "EGY.012",
+      "ar": "دمنهور",
+      "en": "Damanhour",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.012.005",
+      "region": "EGY.012",
+      "ar": "كفر الدوار",
+      "en": "Kafr El Dawwar",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.012.008",
+      "region": "EGY.012",
+      "ar": "رشيد",
+      "en": "Rashid",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.012.007",
+      "region": "EGY.012",
+      "ar": "إدكو",
+      "en": "Edku",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.012.014",
+      "region": "EGY.012",
+      "ar": "كوم حمادة",
+      "en": "Kom Hamada",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.012.013",
+      "region": "EGY.012",
+      "ar": "إيتاي البارود",
+      "en": "Itay El Baroud",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.012.009",
+      "region": "EGY.012",
+      "ar": "أبو حمص",
+      "en": "Abu Hummus",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.012.004",
+      "region": "EGY.012",
+      "ar": "أبو المطامير",
+      "en": "Abu El Matamir",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.012.003",
+      "region": "EGY.012",
+      "ar": "حوش عيسى",
+      "en": "Hosh Essa",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.012.016",
+      "region": "EGY.012",
+      "ar": "الدلنجات",
+      "en": "El Delengat",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.012.010",
+      "region": "EGY.012",
+      "ar": "المحمودية",
+      "en": "El Mahmoudiyah",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.012.011",
+      "region": "EGY.012",
+      "ar": "الرحمانية",
+      "en": "El Rahmaniya",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.012.012",
+      "region": "EGY.012",
+      "ar": "شبراخيت",
+      "en": "Shubrakhit",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.012.015",
+      "region": "EGY.012",
+      "ar": "بدر",
+      "en": "Badr",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.012.017",
+      "region": "EGY.012",
+      "ar": "وادي النطرون",
+      "en": "Wadi El Natrun",
+      "rank": 15
+    },
+    {
+      "ref": "EGY.012.018",
+      "region": "EGY.012",
+      "ar": "غرب النوبارية",
+      "en": "West Nubariya",
+      "rank": 16
+    },
+    {
+      "ref": "EGY.013.001",
+      "region": "EGY.013",
+      "ar": "الإسماعيلية",
+      "en": "Ismailia",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.013.007",
+      "region": "EGY.013",
+      "ar": "فايد",
+      "en": "Fayed",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.013.009",
+      "region": "EGY.013",
+      "ar": "التل الكبير",
+      "en": "El Tal El Kebir",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.013.008",
+      "region": "EGY.013",
+      "ar": "أبو صوير",
+      "en": "Abu Suwir",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.013.010",
+      "region": "EGY.013",
+      "ar": "القصاصين الجديدة",
+      "en": "New El Qassasin",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.013.005",
+      "region": "EGY.013",
+      "ar": "القنطرة غرب",
+      "en": "El Qantara Gharb",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.013.006",
+      "region": "EGY.013",
+      "ar": "القنطرة شرق",
+      "en": "El Qantara Sharq",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.014.005",
+      "region": "EGY.014",
+      "ar": "الجيزة",
+      "en": "Giza",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.014.004",
+      "region": "EGY.014",
+      "ar": "الدقي",
+      "en": "Dokki",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.014.003",
+      "region": "EGY.014",
+      "ar": "العجوزة",
+      "en": "Agouza",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.014.021",
+      "region": "EGY.014",
+      "ar": "6 أكتوبر",
+      "en": "6th of October City",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.014.020",
+      "region": "EGY.014",
+      "ar": "الشيخ زايد",
+      "en": "Sheikh Zayed City",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.014.009",
+      "region": "EGY.014",
+      "ar": "الأهرام",
+      "en": "El Haram",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.014.007",
+      "region": "EGY.014",
+      "ar": "العمرانية",
+      "en": "El Omraniya",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.014.008",
+      "region": "EGY.014",
+      "ar": "الطالبية",
+      "en": "El Talbia",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.014.006",
+      "region": "EGY.014",
+      "ar": "بولاق الدكرور",
+      "en": "Bulaq El Dakrour",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.014.002",
+      "region": "EGY.014",
+      "ar": "إمبابة",
+      "en": "Imbaba",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.014.018",
+      "region": "EGY.014",
+      "ar": "الوراق",
+      "en": "El Warraq",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.014.017",
+      "region": "EGY.014",
+      "ar": "أوسيم",
+      "en": "Ausim",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.014.016",
+      "region": "EGY.014",
+      "ar": "كرداسة",
+      "en": "Kerdasa",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.014.019",
+      "region": "EGY.014",
+      "ar": "منشأة القناطر",
+      "en": "Manshiyet El Qanater",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.014.010",
+      "region": "EGY.014",
+      "ar": "أبو النمرس",
+      "en": "Abu El Numrus",
+      "rank": 15
+    },
+    {
+      "ref": "EGY.014.011",
+      "region": "EGY.014",
+      "ar": "الحوامدية",
+      "en": "El Hawamdeya",
+      "rank": 16
+    },
+    {
+      "ref": "EGY.014.012",
+      "region": "EGY.014",
+      "ar": "البدرشين",
+      "en": "El Badrashein",
+      "rank": 17
+    },
+    {
+      "ref": "EGY.014.013",
+      "region": "EGY.014",
+      "ar": "العياط",
+      "en": "El Ayyat",
+      "rank": 18
+    },
+    {
+      "ref": "EGY.014.014",
+      "region": "EGY.014",
+      "ar": "الصف",
+      "en": "El Saff",
+      "rank": 19
+    },
+    {
+      "ref": "EGY.014.015",
+      "region": "EGY.014",
+      "ar": "أطفيح",
+      "en": "Atfih",
+      "rank": 20
+    },
+    {
+      "ref": "EGY.014.023",
+      "region": "EGY.014",
+      "ar": "الواحات البحرية",
+      "en": "Bahariya Oasis",
+      "rank": 21
+    },
+    {
+      "ref": "EGY.015.001",
+      "region": "EGY.015",
+      "ar": "بني سويف",
+      "en": "Beni Suef",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.015.003",
+      "region": "EGY.015",
+      "ar": "بني سويف الجديدة",
+      "en": "New Beni Suef City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.015.008",
+      "region": "EGY.015",
+      "ar": "الواسطى",
+      "en": "El Wasta",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.015.009",
+      "region": "EGY.015",
+      "ar": "ناصر",
+      "en": "Nasser",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.015.004",
+      "region": "EGY.015",
+      "ar": "إهناسيا",
+      "en": "Ihnasya",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.015.005",
+      "region": "EGY.015",
+      "ar": "ببا",
+      "en": "Biba",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.015.006",
+      "region": "EGY.015",
+      "ar": "سمسطا",
+      "en": "Sumusta",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.015.007",
+      "region": "EGY.015",
+      "ar": "الفشن",
+      "en": "El Fashn",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.016.001",
+      "region": "EGY.016",
+      "ar": "الفيوم",
+      "en": "Faiyum",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.016.008",
+      "region": "EGY.016",
+      "ar": "الفيوم الجديدة",
+      "en": "New Faiyum City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.016.004",
+      "region": "EGY.016",
+      "ar": "سنورس",
+      "en": "Sinnuris",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.016.006",
+      "region": "EGY.016",
+      "ar": "إطسا",
+      "en": "Itsa",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.016.003",
+      "region": "EGY.016",
+      "ar": "طامية",
+      "en": "Tamiya",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.016.005",
+      "region": "EGY.016",
+      "ar": "إبشواي",
+      "en": "Ibshaway",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.016.007",
+      "region": "EGY.016",
+      "ar": "يوسف الصديق",
+      "en": "Youssef El Seddik",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.016.009",
+      "region": "EGY.016",
+      "ar": "الشواشنة",
+      "en": "El Shawashna",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.017.001",
+      "region": "EGY.017",
+      "ar": "المنيا",
+      "en": "Minya",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.017.004",
+      "region": "EGY.017",
+      "ar": "المنيا الجديدة",
+      "en": "New Minya City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.017.007",
+      "region": "EGY.017",
+      "ar": "ملوي",
+      "en": "Mallawi",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.017.010",
+      "region": "EGY.017",
+      "ar": "سمالوط",
+      "en": "Samalut",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.017.013",
+      "region": "EGY.017",
+      "ar": "بني مزار",
+      "en": "Beni Mazar",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.017.014",
+      "region": "EGY.017",
+      "ar": "مغاغة",
+      "en": "Maghagha",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.017.006",
+      "region": "EGY.017",
+      "ar": "أبو قرقاص",
+      "en": "Abu Qurqas",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.017.012",
+      "region": "EGY.017",
+      "ar": "مطاي",
+      "en": "Matai",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.017.009",
+      "region": "EGY.017",
+      "ar": "دير مواس",
+      "en": "Deir Mawas",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.017.015",
+      "region": "EGY.017",
+      "ar": "العدوة",
+      "en": "El Idwa",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.018.001",
+      "region": "EGY.018",
+      "ar": "أسيوط",
+      "en": "Asyut",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.018.015",
+      "region": "EGY.018",
+      "ar": "أسيوط الجديدة",
+      "en": "New Asyut City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.018.010",
+      "region": "EGY.018",
+      "ar": "ديروط",
+      "en": "Dairut",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.018.008",
+      "region": "EGY.018",
+      "ar": "منفلوط",
+      "en": "Manfalut",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.018.009",
+      "region": "EGY.018",
+      "ar": "القوصية",
+      "en": "El Qusiya",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.018.004",
+      "region": "EGY.018",
+      "ar": "أبو تيج",
+      "en": "Abu Tig",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.018.011",
+      "region": "EGY.018",
+      "ar": "أبنوب",
+      "en": "Abnoub",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.018.012",
+      "region": "EGY.018",
+      "ar": "الفتح",
+      "en": "El Fath",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.018.006",
+      "region": "EGY.018",
+      "ar": "الغنايم",
+      "en": "El Ghanayem",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.018.007",
+      "region": "EGY.018",
+      "ar": "صدفا",
+      "en": "Sidfa",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.018.013",
+      "region": "EGY.018",
+      "ar": "ساحل سليم",
+      "en": "Sahel Selim",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.018.014",
+      "region": "EGY.018",
+      "ar": "البداري",
+      "en": "El Badari",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.019.001",
+      "region": "EGY.019",
+      "ar": "سوهاج",
+      "en": "Sohag",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.019.018",
+      "region": "EGY.019",
+      "ar": "سوهاج الجديدة",
+      "en": "New Sohag City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.019.015",
+      "region": "EGY.019",
+      "ar": "أخميم",
+      "en": "Akhmim",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.019.011",
+      "region": "EGY.019",
+      "ar": "جرجا",
+      "en": "Girga",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.019.006",
+      "region": "EGY.019",
+      "ar": "طهطا",
+      "en": "Tahta",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.019.008",
+      "region": "EGY.019",
+      "ar": "طما",
+      "en": "Tima",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.019.013",
+      "region": "EGY.019",
+      "ar": "البلينا",
+      "en": "El Balyana",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.019.004",
+      "region": "EGY.019",
+      "ar": "المراغة",
+      "en": "El Maragha",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.019.005",
+      "region": "EGY.019",
+      "ar": "جهينة",
+      "en": "Juhayna",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.019.009",
+      "region": "EGY.019",
+      "ar": "المنشأة",
+      "en": "El Monshaah",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.019.010",
+      "region": "EGY.019",
+      "ar": "العسيرات",
+      "en": "El Usayrat",
+      "rank": 11
+    },
+    {
+      "ref": "EGY.019.014",
+      "region": "EGY.019",
+      "ar": "دار السلام",
+      "en": "Dar El Salam",
+      "rank": 12
+    },
+    {
+      "ref": "EGY.019.016",
+      "region": "EGY.019",
+      "ar": "ساقلتة",
+      "en": "Saqultah",
+      "rank": 13
+    },
+    {
+      "ref": "EGY.019.017",
+      "region": "EGY.019",
+      "ar": "الكوثر",
+      "en": "El Kawthar",
+      "rank": 14
+    },
+    {
+      "ref": "EGY.020.001",
+      "region": "EGY.020",
+      "ar": "قنا",
+      "en": "Qena",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.020.011",
+      "region": "EGY.020",
+      "ar": "قنا الجديدة",
+      "en": "New Qena City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.020.005",
+      "region": "EGY.020",
+      "ar": "نجع حمادي",
+      "en": "Nag Hammadi",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.020.003",
+      "region": "EGY.020",
+      "ar": "دشنا",
+      "en": "Deshna",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.020.009",
+      "region": "EGY.020",
+      "ar": "قوص",
+      "en": "Qus",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.020.008",
+      "region": "EGY.020",
+      "ar": "قفط",
+      "en": "Qift",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.020.007",
+      "region": "EGY.020",
+      "ar": "أبو تشت",
+      "en": "Abu Tesht",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.020.006",
+      "region": "EGY.020",
+      "ar": "فرشوط",
+      "en": "Farshut",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.020.010",
+      "region": "EGY.020",
+      "ar": "نقادة",
+      "en": "Naqada",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.020.004",
+      "region": "EGY.020",
+      "ar": "الوقف",
+      "en": "El Waqf",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.021.001",
+      "region": "EGY.021",
+      "ar": "أسوان",
+      "en": "Aswan",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.021.004",
+      "region": "EGY.021",
+      "ar": "أسوان الجديدة",
+      "en": "New Aswan City",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.021.005",
+      "region": "EGY.021",
+      "ar": "إدفو",
+      "en": "Edfu",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.021.006",
+      "region": "EGY.021",
+      "ar": "كوم أمبو",
+      "en": "Kom Ombo",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.021.007",
+      "region": "EGY.021",
+      "ar": "نصر النوبة",
+      "en": "Nasr El Nuba",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.021.008",
+      "region": "EGY.021",
+      "ar": "دراو",
+      "en": "Daraw",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.021.009",
+      "region": "EGY.021",
+      "ar": "أبو سمبل",
+      "en": "Abu Simbel",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.021.010",
+      "region": "EGY.021",
+      "ar": "توشكى الجديدة",
+      "en": "New Toshka City",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.022.001",
+      "region": "EGY.022",
+      "ar": "الأقصر",
+      "en": "Luxor",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.022.003",
+      "region": "EGY.022",
+      "ar": "طيبة",
+      "en": "Tiba",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.022.004",
+      "region": "EGY.022",
+      "ar": "القرنة",
+      "en": "El Qurna",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.022.005",
+      "region": "EGY.022",
+      "ar": "أرمنت",
+      "en": "Armant",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.022.006",
+      "region": "EGY.022",
+      "ar": "إسنا",
+      "en": "Esna",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.023.001",
+      "region": "EGY.023",
+      "ar": "الغردقة",
+      "en": "Hurghada",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.023.004",
+      "region": "EGY.023",
+      "ar": "سفاجا",
+      "en": "Safaga",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.023.005",
+      "region": "EGY.023",
+      "ar": "القصير",
+      "en": "El Quseir",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.023.003",
+      "region": "EGY.023",
+      "ar": "رأس غارب",
+      "en": "Ras Gharib",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.023.006",
+      "region": "EGY.023",
+      "ar": "مرسى علم",
+      "en": "Marsa Alam",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.023.007",
+      "region": "EGY.023",
+      "ar": "الشلاتين",
+      "en": "Shalateen",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.023.008",
+      "region": "EGY.023",
+      "ar": "حلايب",
+      "en": "Halayeb",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.024.001",
+      "region": "EGY.024",
+      "ar": "الخارجة",
+      "en": "El Kharga",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.024.005",
+      "region": "EGY.024",
+      "ar": "الداخلة",
+      "en": "El Dakhla",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.024.004",
+      "region": "EGY.024",
+      "ar": "الفرافرة",
+      "en": "Farafra",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.024.002",
+      "region": "EGY.024",
+      "ar": "باريس",
+      "en": "Baris",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.024.003",
+      "region": "EGY.024",
+      "ar": "بلاط",
+      "en": "Balat",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.025.001",
+      "region": "EGY.025",
+      "ar": "مرسى مطروح",
+      "en": "Marsa Matruh",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.025.006",
+      "region": "EGY.025",
+      "ar": "العلمين",
+      "en": "El Alamein",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.025.007",
+      "region": "EGY.025",
+      "ar": "مارينا العلمين",
+      "en": "Marina El Alamein",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.025.010",
+      "region": "EGY.025",
+      "ar": "الساحل الشمالي",
+      "en": "North Coast",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.025.008",
+      "region": "EGY.025",
+      "ar": "الحمام",
+      "en": "El Hamam",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.025.005",
+      "region": "EGY.025",
+      "ar": "الضبعة",
+      "en": "El Dabaa",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.025.002",
+      "region": "EGY.025",
+      "ar": "النجيلة",
+      "en": "El Negaila",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.025.003",
+      "region": "EGY.025",
+      "ar": "سيدي براني",
+      "en": "Sidi Barrani",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.025.004",
+      "region": "EGY.025",
+      "ar": "السلوم",
+      "en": "El Salloum",
+      "rank": 9
+    },
+    {
+      "ref": "EGY.025.009",
+      "region": "EGY.025",
+      "ar": "سيوة",
+      "en": "Siwa",
+      "rank": 10
+    },
+    {
+      "ref": "EGY.026.001",
+      "region": "EGY.026",
+      "ar": "العريش",
+      "en": "Arish",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.026.005",
+      "region": "EGY.026",
+      "ar": "بئر العبد",
+      "en": "Bir El Abd",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.026.006",
+      "region": "EGY.026",
+      "ar": "رمانة",
+      "en": "Rummana",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.026.010",
+      "region": "EGY.026",
+      "ar": "الشيخ زويد",
+      "en": "Sheikh Zuweid",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.026.011",
+      "region": "EGY.026",
+      "ar": "رفح",
+      "en": "Rafah",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.026.007",
+      "region": "EGY.026",
+      "ar": "الحسنة",
+      "en": "El Hasana",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.026.008",
+      "region": "EGY.026",
+      "ar": "نخل",
+      "en": "Nekhel",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.026.009",
+      "region": "EGY.026",
+      "ar": "القسيمة",
+      "en": "El Quseima",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.027.008",
+      "region": "EGY.027",
+      "ar": "شرم الشيخ",
+      "en": "Sharm El Sheikh",
+      "rank": 1
+    },
+    {
+      "ref": "EGY.027.001",
+      "region": "EGY.027",
+      "ar": "طور سيناء",
+      "en": "El Tor",
+      "rank": 2
+    },
+    {
+      "ref": "EGY.027.007",
+      "region": "EGY.027",
+      "ar": "دهب",
+      "en": "Dahab",
+      "rank": 3
+    },
+    {
+      "ref": "EGY.027.005",
+      "region": "EGY.027",
+      "ar": "نويبع",
+      "en": "Nuweiba",
+      "rank": 4
+    },
+    {
+      "ref": "EGY.027.006",
+      "region": "EGY.027",
+      "ar": "طابا",
+      "en": "Taba",
+      "rank": 5
+    },
+    {
+      "ref": "EGY.027.004",
+      "region": "EGY.027",
+      "ar": "سانت كاترين",
+      "en": "Saint Catherine",
+      "rank": 6
+    },
+    {
+      "ref": "EGY.027.003",
+      "region": "EGY.027",
+      "ar": "رأس سدر",
+      "en": "Ras Sudr",
+      "rank": 7
+    },
+    {
+      "ref": "EGY.027.010",
+      "region": "EGY.027",
+      "ar": "أبو زنيمة",
+      "en": "Abu Zenima",
+      "rank": 8
+    },
+    {
+      "ref": "EGY.027.002",
+      "region": "EGY.027",
+      "ar": "أبو رديس",
+      "en": "Abu Rudeis",
+      "rank": 9
+    }
+  ]
+}

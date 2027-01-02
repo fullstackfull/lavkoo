@@ -12,6 +12,7 @@ never a second list of its own. It extends what the store already had (`shipping
 | [zip-compatibility.md](zip-compatibility.md) | every use of `zip`, the rules, the staged path for ZIP-based delivery rules |
 | [national-address.md](national-address.md) | the National Address format and what is (not) verified |
 | [data-sources.md](data-sources.md) | where the region and city data come from, its coverage and licence |
+| [../commerce/address.md](../commerce/address.md) | the form by the levels of each country, places of the directory, and whether a carrier reaches a place |
 | [test-report.md](test-report.md) | what was tested, how, on which engines, and what was not run |
 
 ## How it behaves, in six lines

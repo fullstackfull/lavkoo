@@ -12,6 +12,7 @@ use App\Models\ProviderFulfillment;
 use App\Models\ProviderProductMapping;
 use App\Models\ProviderSyncState;
 use App\Services\Fulfillment\CatalogStagingService;
+use App\Services\Fulfillment\Contracts\NamesTheServiceOfItsGoods;
 use App\Services\Fulfillment\Contracts\ProviderAdapter;
 use App\Services\Fulfillment\Contracts\ReconcilesSubmissions;
 use App\Services\Fulfillment\Contracts\ServesOneAccount;
@@ -26,6 +27,7 @@ use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\InventorySyncService;
 use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\Support\FieldMap;
 use App\Services\Fulfillment\Support\HttpResult;
 use App\Services\Fulfillment\Support\ProviderAccount;
@@ -40,6 +42,7 @@ use App\Services\Fulfillment\Support\SecretRedactor;
 use App\Services\Fulfillment\Support\StoredFieldMap;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Closure;
 use Throwable;
 
 /**
@@ -54,7 +57,7 @@ use Throwable;
  * It speaks for ONE seller account: the one `forAccount()` built it for, and the platform-wide one as the container builds it. Its settings, its
  * login, its field maps and its reading times are that account's, and what it reads is written on the products that account serves.
  */
-class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
+class M5aznAdapter implements NamesTheServiceOfItsGoods, ProviderAdapter, ReconcilesSubmissions, ServesOneAccount
 {
     private const STOCK_FRESH_HOURS = 6;
 
@@ -72,7 +75,19 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         private readonly CatalogStagingService $staging,
         private readonly InventorySyncService $inventory,
         private readonly ProviderSyncRecorder $sync,
+        private readonly M5aznOrderNumbers $numbers,
+        private readonly M5aznParcelRules $rules,
     ) {
+    }
+
+    public function servicesOf(array $externalIds, ProviderConfig $account): array
+    {
+        return array_map(static fn (?M5aznSupply $supply): ?string => $supply?->value, M5aznSupply::ofItems($externalIds, $account));
+    }
+
+    public function mayBePaidAtTheDoor(?string $service): bool
+    {
+        return $service === M5aznSupply::OwnStock->value;
     }
 
     public function forAccount(ProviderAccount $account): self
@@ -84,7 +99,9 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             fieldMaps: $this->fieldMaps->forAccount($account),
             staging: $this->staging,
             inventory: $this->inventory,
-            sync: $this->sync->ofAccount($account->country),
+            sync: $this->sync->ofAccount($account->listKey()),
+            numbers: $this->numbers,
+            rules: $this->rules,
         );
     }
 
@@ -139,17 +156,17 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         $credentials = $missing === [];
         $global = $this->connections->isGloballyEnabled() && $config->enabled;
 
-        $catalogMap = $this->fieldMaps->get($this->code(), M5aznFieldMaps::CATALOG);
-        $inventoryMap = $this->fieldMaps->get($this->code(), M5aznFieldMaps::INVENTORY);
-        $ordersMap = $this->fieldMaps->get($this->code(), M5aznFieldMaps::ORDERS);
+        $mapped = fn (string $capability): bool => $this->fieldMaps->in(account: $config, capability: $capability)->verified;
 
         $capabilities = [
             'connection' => $this->state('connection', $credentials, $global, true),
             'catalog_sync' => $this->state('catalog_sync', $credentials, $global, $config->bool('product_sync_enabled')),
-            'catalog_import' => $this->gated('catalog_import', $credentials && $global && $config->bool('import_enabled') && $config->get('default_category_id') !== null, $catalogMap->verified, 'field_map_unverified', $credentials),
-            'inventory_sync' => $this->gated('inventory_sync', $credentials && $global && $config->bool('inventory_sync_enabled'), $inventoryMap->verified, 'field_map_unverified', $credentials),
+            'catalog_import' => $this->gated('catalog_import', $credentials && $global && $config->bool('import_enabled') && $config->get('default_category_id') !== null, $mapped(M5aznFieldMaps::CATALOG), 'field_map_unverified', $credentials),
+            'inventory_sync' => $this->gated('inventory_sync', $credentials && $global && $config->bool('inventory_sync_enabled'), $mapped(M5aznFieldMaps::INVENTORY), 'field_map_unverified', $credentials),
             'dispatch' => $this->state('dispatch', $credentials, $global, $config->bool('dispatch_enabled'), $this->connections->allowsSubmission($config)),
-            'status_poll' => $this->gated('status_poll', $credentials && $global && (array) $config->get('status_map', []) !== [], $ordersMap->verified, 'field_map_unverified', $credentials),
+            'status_poll' => $this->gated('status_poll', $credentials && $global && (array) $config->get('status_map', []) !== [], $mapped(M5aznFieldMaps::ORDERS), 'field_map_unverified', $credentials),
+            'order_tracking' => $this->gated('order_tracking', $credentials && $global, $mapped(M5aznFieldMaps::TRACKING), 'field_map_unverified', $credentials),
+            'supplier_wallet' => $this->gated('supplier_wallet', $credentials && $global, $mapped(M5aznFieldMaps::WALLET), 'field_map_unverified', $credentials),
             'cancel' => new CapabilityState('cancel', CapabilityState::UNDOCUMENTED, 'm5azn_no_cancel_endpoint'),
             'webhooks' => new CapabilityState('webhooks', CapabilityState::UNDOCUMENTED, 'm5azn_no_webhooks'),
             'margin_management' => new CapabilityState('margin_management', CapabilityState::UNDOCUMENTED, 'm5azn_margin_managed_on_platform'),
@@ -190,6 +207,11 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             return PreflightResult::hold(HoldReason::PROVIDER_NOT_READY, 'cod_supported');
         }
 
+        $refused = $this->rules->whyItMayNotLeave(parcel: $fulfillment, account: $this->config());
+        if ($refused !== null) {
+            return $refused;
+        }
+
         foreach ($fulfillment->items as $item) {
             if ($item->mapping_id === null || ($item->external_product_id ?? '') === '' || ($item->external_sku ?? '') === '') {
                 return PreflightResult::hold(HoldReason::MAPPING_MISSING, '#' . $item->product_id);
@@ -199,7 +221,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
             if ($mapping === null || !$mapping->isApproved()) {
                 return PreflightResult::hold(HoldReason::MAPPING_NOT_APPROVED, '#' . $item->product_id);
             }
-            if ($mapping->isStillTheOneOf($item, $this->config()->country) && $this->knownToBeOutOfStock($mapping, $item->quantity)) {
+            if ($mapping->isStillTheOneOf($item, $this->config()->listKey()) && $this->knownToBeOutOfStock($mapping, $item->quantity)) {
                 return PreflightResult::hold(HoldReason::STOCK_UNAVAILABLE, '#' . $item->product_id);
             }
         }
@@ -222,9 +244,13 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         }
 
         $config = $this->config();
+        $number = $dryRun ? $this->numbers->wouldBe($fulfillment, $config) : $this->numbers->take($fulfillment, $config);
+        if ($number === null && M5aznOrderNumbers::areKeptFor($config)) {
+            return SubmissionResult::rejected('no_free_order_number', 'Every number this order could be sent under is taken on this account. Nothing was sent.');
+        }
 
         try {
-            $payload = $this->payloads->build($fulfillment->loadMissing('items'), $order, $config);
+            $payload = $this->payloads->build($fulfillment->loadMissing('items'), $order, $config, $number);
         } catch (Throwable $exception) {
             return SubmissionResult::rejected('payload_error', $exception::class . ': ' . $exception->getMessage());
         }
@@ -262,6 +288,51 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         return $status === null ? null : new StatusSnapshot($status, raw: SecretRedactor::redact($result->json));
     }
 
+    /**
+     * Where M5AZN says a parcel is, read through a verified map; null when it says nothing this account could read.
+     *
+     * @return array{tracking_number: string, status: ?string}|null
+     */
+    public function trackingOf(ProviderFulfillment $fulfillment): ?array
+    {
+        $read = $fulfillment->provider_reference === null ? [] : $this->readOne(M5aznFieldMaps::TRACKING, fn (): HttpResult => $this->client->orderTracking($fulfillment->provider_reference));
+        $number = $read['tracking_number'] ?? null;
+
+        return $number === null ? null : ['tracking_number' => $number, 'status' => $read['status']];
+    }
+
+    /**
+     * What is in this account's wallet. The documentation names no currency for it, so the currency is the one the answer itself states, and
+     * null where it states none: a figure without its money is shown as that and added to nothing.
+     *
+     * @return array{balance: float, currency: ?string}|null
+     */
+    public function walletBalance(): ?array
+    {
+        $read = $this->readOne(M5aznFieldMaps::WALLET, $this->client->wallet(...));
+
+        return is_numeric($read['balance'] ?? null) ? ['balance' => (float) $read['balance'], 'currency' => $read['currency']] : null;
+    }
+
+    /**
+     * @param Closure(): HttpResult $ask
+     * @return array<string, ?string> each field of the capability as the answer has it; empty while its map is not verified or nothing came
+     */
+    private function readOne(string $capability, Closure $ask): array
+    {
+        $this->ensureCallable();
+        $stored = $this->fieldMaps->get($this->code(), $capability);
+        $result = $stored->verified ? $ask() : null;
+
+        if ($result === null || !$result->ok() || $result->json === null) {
+            return [];
+        }
+
+        $fields = array_keys(M5aznFieldMaps::CANDIDATES[$capability]);
+
+        return array_combine($fields, array_map(static fn (string $field): ?string => $stored->map()->string($result->json, $field), $fields));
+    }
+
     public function mapStatus(string $providerStatus): ?FulfillmentStatus
     {
         $map = array_change_key_case((array) $this->config()->get('status_map', []), CASE_LOWER);
@@ -273,13 +344,16 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
     /**
      * An ambiguous create-order is resolved by finding OUR order id in M5AZN's order list. That needs a
      * verified orders map that says which field echoes our id; without it, and for a re-dispatched
-     * generation whose id is shared with an earlier one, the answer stays "unknown".
+     * generation whose id is shared with an earlier one, the answer stays "unknown". A parcel that was given a number of its own
+     * shares it with none and is looked for by it.
      */
     public function reconcileSubmission(ProviderFulfillment $fulfillment): SubmissionResult
     {
-        $stored = $this->fieldMaps->get($this->code(), M5aznFieldMaps::ORDERS);
+        $config = $this->config();
+        $stored = $this->fieldMaps->in(account: $config, capability: M5aznFieldMaps::ORDERS);
         $map = $stored->map();
-        if (!$stored->verified || !$map->has('external_order_id') || $fulfillment->generation > 1) {
+        $number = $this->numbers->of($fulfillment, $config);
+        if (!$stored->verified || !$map->has('external_order_id') || ($number === null && $fulfillment->generation > 1)) {
             return SubmissionResult::ambiguous('cannot_reconcile', 'No verified way to find this order in the M5AZN order list.');
         }
 
@@ -290,7 +364,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         }
 
         foreach ($items as $item) {
-            if ($map->string($item, 'external_order_id') === (string) $fulfillment->order_id) {
+            if ($map->string($item, 'external_order_id') === (string) ($number ?? $fulfillment->order_id)) {
                 $reference = $map->string($item, 'reference');
                 if ($reference !== null) {
                     return SubmissionResult::accepted(providerReference: $reference, providerStatus: $map->string($item, 'status'));
@@ -320,6 +394,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         ], static fn (string $value): bool => $value !== '');
 
         $items = [];
+        $supplies = [];
         $pages = 0;
         $truncated = false;
         $partial = false;
@@ -329,6 +404,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
                 return $this->failed(ProviderSyncRecorder::PRODUCTS, $fetched['error']);
             }
 
+            array_push($supplies, ...array_fill(0, count($fetched['items']), $type));
             $items = array_merge($items, $fetched['items']);
             $pages += $fetched['pages'];
             $truncated = $truncated || $fetched['truncated'];
@@ -340,7 +416,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
 
         $records = [];
         $unidentified = 0;
-        foreach ($items as $item) {
+        foreach ($items as $position => $item) {
             $externalId = $map->string($item, 'id');
             if ($externalId === null) {
                 $unidentified++;
@@ -355,11 +431,12 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
                 'stock' => ($stock = $map->number($item, 'stock')) === null ? null : (int) $stock,
                 'cost' => $map->number($item, 'cost'),
                 'retail_price' => $map->number($item, 'retail_price'),
+                'product_type' => $supplies[$position],
                 'payload' => $item,
             ];
         }
 
-        $stats = $this->staging->stage($this->code(), 'api', array_values($records), $config->country) + ['unidentified' => $unidentified, 'pages' => $pages, 'truncated' => $truncated, 'partial' => $partial];
+        $stats = $this->staging->stage($this->code(), 'api', array_values($records), $config->listKey()) + ['unidentified' => $unidentified, 'pages' => $pages, 'truncated' => $truncated, 'partial' => $partial];
         $this->sync->succeeded($this->code()->value, ProviderSyncRecorder::PRODUCTS, $stats);
 
         return ['ok' => true, 'stats' => $stats, 'verified' => $stored->verified];
@@ -469,7 +546,7 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
         }
 
         $this->sync->attempted($this->code()->value, ProviderSyncRecorder::INVENTORY);
-        [$days, $hours] = $this->lookbackWindow($config->country);
+        [$days, $hours] = $this->lookbackWindow($config->listKey());
         $result = $this->client->quantityChanges($days, $hours);
         $items = $result->ok() && $result->json !== null ? FieldMap::extractItems($result->json, $stored->itemsPath) : null;
         if ($items === null) {
@@ -504,14 +581,26 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
     {
         $this->ensureCallable();
 
+        $single = in_array($capability, M5aznFieldMaps::SINGLE_RECORDS, true);
+        $shipment = $capability === M5aznFieldMaps::TRACKING ? $this->latestShipmentWithAReference() : null;
+        if ($capability === M5aznFieldMaps::TRACKING && $shipment === null) {
+            return ['ok' => false, 'error' => translate('m5azn_no_order_to_ask_the_tracking_of'), 'items' => [], 'proposal' => [], 'items_path' => null];
+        }
+
         $result = match ($capability) {
+            M5aznFieldMaps::TRACKING => $this->client->orderTracking($shipment),
+            M5aznFieldMaps::WALLET => $this->client->wallet(),
             M5aznFieldMaps::INVENTORY => $this->client->quantityChanges(days: 1),
             M5aznFieldMaps::ORDERS => $this->client->orders(),
             default => $this->client->myProducts(['product_type' => $this->config()->string('catalog_product_type', 'local')]),
         };
 
         $stored = $this->fieldMaps->get($this->code(), $capability);
-        $items = $result->ok() && $result->json !== null ? FieldMap::extractItems($result->json, $stored->itemsPath) : null;
+        $items = match (true) {
+            !$result->ok() || $result->json === null => null,
+            $single => [$result->json],
+            default => FieldMap::extractItems($result->json, $stored->itemsPath),
+        };
         if ($items === null) {
             return ['ok' => false, 'error' => $result->ok() ? 'No list of records was found in the response.' : $result->message(), 'items' => [], 'proposal' => [], 'items_path' => null];
         }
@@ -520,10 +609,16 @@ class M5aznAdapter implements ProviderAdapter, ReconcilesSubmissions, ServesOneA
 
         return [
             'ok' => true,
-            'items' => PiiRedactor::redact(SecretRedactor::redact($items), strict: $capability === M5aznFieldMaps::ORDERS),
+            'items' => PiiRedactor::redact(SecretRedactor::redact($items), strict: $single || $capability === M5aznFieldMaps::ORDERS),
             'proposal' => $this->fieldMaps->propose($items, M5aznFieldMaps::CANDIDATES[$capability] ?? []),
             'items_path' => $stored->itemsPath,
         ];
+    }
+
+    private function latestShipmentWithAReference(): ?string
+    {
+        return ShipmentAccounts::narrow(ProviderFulfillment::where('provider', $this->code()->value), $this->config()->account())
+            ->whereNotNull('provider_reference')->latest('id')->value('provider_reference');
     }
 
     private function interpretCreateResponse(HttpResult $result, ProviderConfig $config): SubmissionResult

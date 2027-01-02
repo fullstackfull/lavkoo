@@ -7,7 +7,7 @@
         "forms": [
             "address-update"
         ],
-        "fields": 19,
+        "fields": 24,
         "old look": 0,
         "state": "composed",
         "composed": "The one form of the address book: what place it is, who receives it, where it is, what it is for"
@@ -21,7 +21,7 @@
             "address-default",
             "address-store"
         ],
-        "fields": 19,
+        "fields": 24,
         "old look": 0,
         "state": "composed",
         "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"
@@ -205,6 +205,17 @@
         "state": "composed",
         "composed": "Each matter is a slip that says who speaks next (it waits, we answered, solved); a new one is a small sheet with kinds and urgency to tap and pictures that can be taken out again, and a refusal keeps every word; taking one away asks in a window"
     },
+    "resources/themes/default/web-views/users-profile/account-wholesale.blade.php": {
+        "name": "Account wholesale",
+        "kind": "page",
+        "forms": [
+            "user-wholesale.ask"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Where the business stands is said first (in, waits, turned down and why); who may ask gets three fields, and who waits or is in reads the name and number they gave"
+    },
     "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
         "name": "My Wishlists",
         "kind": "page",
@@ -354,7 +365,7 @@
             "#ledger-filter-form",
             "customer.add-fund-request"
         ],
-        "fields": 6,
+        "fields": 7,
         "old look": 0,
         "state": "composed",
         "composed": "The balance as a sand card half in its stitched pocket, the offers as ivory tickets, money put in on a small sheet with its currency beside the figure, and what came in and went out as a list by day, asked for by two days in the reader's words"

@@ -5,6 +5,8 @@ use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\Checkout\WholeCoins;
+use App\Services\Markets\DayOfTheMarket;
+use App\Services\Wholesale\WholesalePrices;
 use App\Utils\ProductManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -83,15 +85,18 @@ if (!function_exists('getPriceRangeWithDiscount')) {
     function getPriceRangeWithDiscount(array|object $product, string|null $type = 'web'): float|string
     {
         $productUnitPrice = $product->unit_price;
+        $firstVariant = null;
         foreach (json_decode($product->variation) as $key => $variation) {
             if ($key == 0) {
                 $productUnitPrice = $variation->price;
+                $firstVariant = $variation->type ?? null;
             }
         }
 
         if ($product->digitalVariation && count($product->digitalVariation) > 0) {
             $digitalVariations = $product->digitalVariation->toArray();
             $productUnitPrice = $digitalVariations[0]['price'];
+            $firstVariant = $digitalVariations[0]['variant_key'] ?? null;
         }
 
         if ($type == 'panel') {
@@ -107,8 +112,9 @@ if (!function_exists('getPriceRangeWithDiscount')) {
                 return '<span class="discounted-unit-price text-primary fs-30 fw-bold lh-1">' . setCurrencySymbol(amount: usdToDefaultCurrency(amount: $productUnitPrice), currencyCode: getCurrencyCode()) . '</span>';
             }
         } else {
-            if (isset($product['clearanceSale']) && $product['clearanceSale']) {
-                $discountAmount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productUnitPrice);
+            $ofTheGroup = app(WholesalePrices::class)->of(product: $product, listPrice: (float) $productUnitPrice, variant: $firstVariant, quantity: 1);
+            if ($ofTheGroup !== null || (isset($product['clearanceSale']) && $product['clearanceSale'])) {
+                $discountAmount = $ofTheGroup?->discount() ?? getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $productUnitPrice);
                 $productDiscountedPrice = webCurrencyConverter(amount: $productUnitPrice - WholeCoins::of(amount: $discountAmount));
                 return '<del class="product-total-unit-price align-middle text-muted opacity-75 fs-20 fw-semibold lh-1">' . webCurrencyConverter(amount: $productUnitPrice) . '</del>' . '<span class="discounted-unit-price text-primary fs-30 fw-bold lh-1">' . $productDiscountedPrice . '</span>';
 
@@ -306,8 +312,8 @@ if (!function_exists('getFeaturedDealsProductList')) {
 
         return Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () {
             $featuredDealID = FlashDeal::where(['deal_type' => 'feature_deal', 'status' => 1])
-                ->whereDate('start_date', '<=', date('Y-m-d'))
-                ->whereDate('end_date', '>=', date('Y-m-d'))->pluck('id')->first();
+                ->whereDate('start_date', '<=', DayOfTheMarket::today())
+                ->whereDate('end_date', '>=', DayOfTheMarket::today())->pluck('id')->first();
             $featuredDealProductIDs = $featuredDealID ? FlashDealProduct::where('flash_deal_id', $featuredDealID)->pluck('product_id')->toArray() : [];
             return ProductManager::getPriorityWiseFeatureDealQuery(
                 query: Product::active()->with(['category', 'brand', 'clearanceSale' => function ($query) {

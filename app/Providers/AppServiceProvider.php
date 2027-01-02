@@ -33,6 +33,8 @@ use App\Services\Documents\SheetWriter;
 use App\Services\Documents\LongSheets;
 use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Profiles\ProfileSettings;
+use App\Services\Wholesale\WholesaleBuyer;
+use App\Services\Wholesale\WholesalePrices;
 use App\Services\Refund\MoneyOwedAfterACancellation;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
@@ -84,6 +86,8 @@ use Illuminate\Cache\Events\KeyForgetFailed;
 use Illuminate\Cache\Events\KeyForgotten;
 use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Cache\Repository;
+use App\Support\Database\MySqlConnectionOfTheShop;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -130,6 +134,7 @@ class AppServiceProvider extends ServiceProvider
         // without this line every one of those constructors received null and
         // every `$this->audit?->record()` in the marketplace was a silent no-op.
         $this->app->singleton(AuditLogger::class);
+        Connection::resolverFor('mysql', static fn (...$parts): MySqlConnectionOfTheShop => new MySqlConnectionOfTheShop(...$parts));
         $this->app->bind(ThrottleRequests::class, LimitRequestsOfAnAddress::class);
         $this->app->bind(Writer::class, SheetWriter::class);
 
@@ -145,6 +150,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(NamesOfTheColours::class);
         $this->app->scoped(AccountAtAGlance::class);
         $this->app->scoped(ProfileSettings::class);
+        $this->app->scoped(WholesaleBuyer::class);
+        $this->app->scoped(WholesalePrices::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.

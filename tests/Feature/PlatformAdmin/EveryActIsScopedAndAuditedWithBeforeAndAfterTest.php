@@ -12,6 +12,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsPlatformStaffWorld;
 use Tests\Support\DailyManagementRoutes;
+use Tests\Support\ExpenseRoutesOfThePhone;
 use Tests\Support\SeedsPlatformMarketData;
 
 /**
@@ -79,7 +80,7 @@ class EveryActIsScopedAndAuditedWithBeforeAndAfterTest extends PlatformAdminTest
         return self::named(actions: ['support_issues.assign', 'alerts.acknowledge', 'market_settings.write', 'seller_task_approvals.decide']);
     }
 
-    /** An act fails here until it has its row in this table or in the one of {@see DailyManagementIsScopedAndAuditedTest}, and so until its line is asked for what every other one's says. */
+    /** An act fails here until it has its row in this table or in the one of {@see DailyManagementIsScopedAndAuditedTest}, or is an expense of {@see ExpensesFromThePhoneTest}, and so until its line is asked for what every other one's says. */
     public function test_the_table_holds_every_route_of_the_level_that_changes_something(): void
     {
         $acts = [];
@@ -89,7 +90,7 @@ class EveryActIsScopedAndAuditedWithBeforeAndAfterTest extends PlatformAdminTest
             }
         }
 
-        $this->assertEqualsCanonicalizing([...array_keys(self::ACTS), ...array_map(static fn (string $name): string => substr($name, strlen('platform_admin.')), array_keys(DailyManagementRoutes::ACTS))], $acts);
+        $this->assertEqualsCanonicalizing([...array_keys(self::ACTS), ...array_map(static fn (string $name): string => substr($name, strlen('platform_admin.')), array_keys(DailyManagementRoutes::ACTS + ExpenseRoutesOfThePhone::ACTS))], $acts);
     }
 
     #[DataProvider('acts')]

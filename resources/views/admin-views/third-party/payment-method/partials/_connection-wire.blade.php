@@ -16,9 +16,9 @@
     <header class="k-wire__head">
         <h2 class="k-wire__title">{{ $availability['ready'] ? translate('live_on_your_checkout') : translate('not_taking_payments') }}</h2>
         <p class="k-wire__why">
-            {{ translate($availability['reason_key']) }}
+            {{ translate($availability['reason_key']) }}{{ !$availability['ready'] && $availability['status'] === GatewayStatus::DisabledInAdmin ? (session('direction') === 'rtl' ? '،' : ',') : '' }}
             @if (!$availability['ready'] && $availability['status'] === GatewayStatus::DisabledInAdmin)
-                — {{ translate('turn_it_on_from_the') }} <a href="{{ route('admin.third-party.payment-method.index') }}">{{ translate('payment_gateways_page') }}</a>.
+                {{ translate('turn_it_on_from_the') }} <a href="{{ route('admin.third-party.payment-method.index') }}">{{ translate('payment_gateways_page') }}</a>.
             @endif
         </p>
     </header>

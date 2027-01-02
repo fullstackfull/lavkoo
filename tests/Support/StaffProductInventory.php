@@ -367,6 +367,70 @@ final class StaffProductInventory
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Makes the link of a page, of a list or of a product of one person, and offers only what that person\'s own page already shows to everybody. It lists no other product.',
         ],
+        'App\Http\Controllers\Admin\Accounting\OdooTradeController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'Which product and unit of Odoo one of ours is, by the key of the product. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\CarrierGoodsController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The goods a carrier stores for us, by product and account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\CarrierStockController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'What lies at a carrier and what is promised from it, by account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhereGoodsStandController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'From which store the goods of a market are sent. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\TryAnOrderController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'A made-up order tried against the rules. It names products and keeps nothing. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Marketplace\SuggestedOrderController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'What to buy again, by market, on the page and as a file. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Expenses\ExpenseController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The expenses of a market, with their papers and files. ExpenseAccess gives every query the companies the employee may see, and another one answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Purchases\SaleController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'What a sale of a supplier came to, by the order. Every action has a rule in StaffCostRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'Which store of Odoo counts the pieces of a shelf of a company. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Payments\PayPlanGatewayController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'What one gateway offers in the plans of a market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Payments\PayPlanPreviewController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'How the plans look beside a product or a basket of a market. MarketsOfTheShop takes only a market the employee holds, and any other answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Product\ProductCardController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'The cards that hold the offers of several sellers, by the card. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Wholesale\WholesaleGroupController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'The groups of wholesale buyers, each of one market. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Wholesale\WholesalePriceController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'The wholesale prices of a group, on the page and as a sheet. Every action has a rule in StaffMarketplaceRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\KeptByTheCompanyController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The goods a carrier keeps for us, by its account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\SuppliedGoodsController' => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The goods a supplier sends, by its account. Every action has a rule in StaffIntegrationRoutes.',
+        ],
     ];
 
     /**
@@ -426,6 +490,9 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Settings\ThemeSettingsController' => ['slice' => 'slice 4', 'reason' => 'The global styles of a theme version -- its branding, colours, typography and layout -- judged by the market of the theme the version it names belongs to (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a palette is a shop front, not a catalogue.'],
         'App\Http\Controllers\Admin\Settings\ThemeStudioController' => ['slice' => 'slice 4', 'reason' => 'The theme studio: the look of a draft, its steps back and forward, and a copy of sections into another market\'s draft, judged by the market of the theme the version it names belongs to, and by the target market as well for the copy (`themes.storefront_country`, F-01; StaffPromotionRoutes, F-033). It reads no product: a look is a shop front, not a catalogue.'],
         'App\Http\Controllers\Admin\Settings\AppBuilderController' => ['slice' => 'slice 4', 'reason' => 'The App Builder: its screens are left whole, and renaming or deleting a page is judged by the market of the theme that page belongs to (`experience_pages.theme_id` -> `themes.storefront_country`, F-01; StaffPromotionRoutes, F-15). It reads no product: a page of the shop front holds no catalogue of its own.'],
+        'App\Http\Controllers\Admin\Wholesale\WholesaleMemberController' => ['slice' => 'slice 5', 'reason' => 'The wholesale buyers of a market. It names no product (StaffMarketplaceRoutes).'],
+        'App\Http\Controllers\Admin\Wholesale\WholesaleReportController' => ['slice' => 'slice 5', 'reason' => 'What the wholesale of a market came to. It names no product (StaffMarketplaceRoutes).'],
+        'App\Http\Controllers\Admin\Wholesale\WholesaleRequestController' => ['slice' => 'slice 5', 'reason' => 'Who asks for a place in a group of a market. It names no product (StaffMarketplaceRoutes).'],
     ];
 
     /** @return array<string, int> how many controllers there are of each status: scoped in slice 1, 2, 3, 4 and 5, not needed, out */

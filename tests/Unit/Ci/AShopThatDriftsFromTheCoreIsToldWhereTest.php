@@ -26,6 +26,7 @@ class AShopThatDriftsFromTheCoreIsToldWhereTest extends TestCase
             'config/home.php' => '<?php return 1;',
             'picture.bin' => "\0corename",
             'empty.txt' => '',
+            'database/data/only-in-this-shop/markets.json' => '{"markets": []}',
         ]);
         $this->repository('shop', [
             'app/Shopname.php' => '<?php // shopname, Shopname, متجر العمق',
@@ -65,6 +66,14 @@ class AShopThatDriftsFromTheCoreIsToldWhereTest extends TestCase
             Allowed, but nothing there differs any more: nothing/here.php
 
             SAID, $asked->getOutput());
+    }
+
+    public function test_what_the_core_holds_for_itself_alone_is_drift_where_a_shop_has_it(): void
+    {
+        $this->assertStringNotContainsString('only-in-this-shop', $this->asked()->getOutput());
+
+        $this->repository('shop', ['database/data/only-in-this-shop/markets.json' => '{"markets": []}']);
+        $this->assertStringContainsString("Stands in the shop alone: 2 (1 allowed)\n  app/Own.php\n  database/data/only-in-this-shop/markets.json", $this->asked()->getOutput());
     }
 
     public function test_it_only_stops_somebody_who_asks_it_to(): void

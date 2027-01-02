@@ -5,6 +5,8 @@ namespace App\Services\SalesChannels\Inventory;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Models\InventoryLocation;
 use App\Services\Fulfillment\InventorySyncService;
+use App\Services\Odoo\StockAndOrders\Stock\StockPlaces;
+use App\Services\Odoo\StockAndOrders\Stock\UnitsOdooHasNotCounted;
 
 /**
  * The one answer to "how much of this pool may still be offered?", used by the publisher, by the routing stock check and by the stock screen, so that they can never disagree.
@@ -15,7 +17,7 @@ use App\Services\Fulfillment\InventorySyncService;
  *  - Hc, the units on open channel orders (the reservations of this location, product and variant);
  *  - Hs, the units on STORE orders the provider has not counted yet (a provider pool only): the storefront sells provider stock minus exactly these (`InventorySyncService`),
  *    and a figure taken before they were accepted does not show them. A figure a person typed counts from the time it was typed, and a figure nobody reads again keeps every
- *    order accepted since, delivered ones included (`DeliveredStoreOrders`);
+ *    order accepted since, delivered ones included (`DeliveredStoreOrders`); at a shelf Odoo counts, both Hs and Hc are the sales its figure does not name yet;
  *  - B, the pool's safety buffer.
  *
  * A pool is REFUSED (it offers nothing) when it is the store's own stock, when a product sold per variant is asked for without a variant, and when a variant is asked for at a
@@ -33,6 +35,8 @@ class PoolNet
         private readonly InventorySyncService $storeOrders,
         private readonly DeliveredStoreOrders $deliveredStoreOrders,
         private readonly ProductVariations $variations,
+        private readonly StockPlaces $odooPlaces,
+        private readonly UnitsOdooHasNotCounted $notCountedByOdoo,
     ) {
     }
 
@@ -59,6 +63,12 @@ class PoolNet
 
     private function storeHolds(InventoryLocation $location, int $productId, string $variantKey, StockAvailability $availability): int
     {
+        if ($location->isCountedByOdoo()) {
+            $place = $availability->available === null ? null : $this->odooPlaces->ofLocation(locationId: (int) $location->id);
+
+            return $place === null ? 0 : $this->notCountedByOdoo->ofTheStore(place: $place, productId: $productId, variantKey: $variantKey);
+        }
+
         $provider = $location->provider === null ? null : ProviderCode::tryFrom($location->provider);
         if ($provider === null || $availability->available === null) {
             return 0;

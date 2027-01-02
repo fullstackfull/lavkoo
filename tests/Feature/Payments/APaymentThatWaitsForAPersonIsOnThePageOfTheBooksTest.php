@@ -231,6 +231,7 @@ class APaymentThatWaitsForAPersonIsOnThePageOfTheBooksTest extends ApiAddressTes
         $this->partialMock(ReconciliationService::class, static fn ($books) => $books->shouldReceive('run')->andReturn([
             ['key' => 'settlement_integrity', 'label' => 'Settlements', 'checked' => 1, 'discrepancies' => [['ref' => 'settlement SET-WRONG (gross)', 'expected' => 10, 'actual' => 7, 'delta' => -3]]],
         ]));
+        (require database_path('migrations/2027_03_09_110000_add_storefront_country_to_payment_requests_table.php'))->up();
         $this->runStaffScopeMigration();
         $this->switchStaffScopesOn();
         $this->forgetTheCustomer();

@@ -186,8 +186,15 @@ class StaffOrderRouteInventoryTest extends TestCase
         $this->assertSame([
             'App\Http\Controllers\Admin\AdvancedSearchController' => 'the search',
             'App\Http\Controllers\Admin\ChattingController' => 'the page itself',
+            'App\Http\Controllers\Admin\Fulfillment\CarrierPlacesController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\CarrierStockController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\OtoParcelController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\ParcelStepsController' => 'the integration screens',
             'App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController' => 'the integration screens',
             'App\Http\Controllers\Admin\Fulfillment\TorodMatchingController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\WhoShips\BookedThereController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\WishesOfAParcelController' => 'the integration screens',
             'App\Http\Controllers\Admin\HelpAndSupport\SupportTicketController' => 'the page itself',
             'App\Http\Controllers\Admin\Marketplace\BatchController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => 'the marketplace screens',
@@ -195,7 +202,14 @@ class StaffOrderRouteInventoryTest extends TestCase
             'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SettlementController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SlaController' => 'the page itself',
+            'App\Http\Controllers\Admin\Marketplace\SuggestedOrderController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\MyFatoorah\SettingsController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Odoo\Documents\OdooDocumentController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Odoo\Purchases\DirectOrderController' => 'the cost screens',
+            'App\Http\Controllers\Admin\Odoo\Purchases\SaleController' => 'the cost screens',
+            'App\Http\Controllers\Admin\Odoo\StockAndOrders\SaleSettingsController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Odoo\StockAndOrders\SetAsideController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Odoo\StockAndOrders\ShelfController' => 'the integration screens',
             'App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController' => 'the cost screens',
             'App\Http\Controllers\Admin\Product\ReviewController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\SalesChannels\ChannelOrderController' => 'the integration screens',
@@ -205,7 +219,10 @@ class StaffOrderRouteInventoryTest extends TestCase
 
         foreach ($byAnother as $controller => $by) {
             $this->assertSame([], StaffOrderRoutes::rulesOf(controller: $controller), $controller . ' is not covered by the order registry');
-            $source = (string) file_get_contents((string) (new \ReflectionClass($controller))->getFileName());
+            // The middleware may be registered by the base of the page, or stand on its route.
+            $class = new \ReflectionClass($controller);
+            $source = implode('', array_map(static fn (\ReflectionClass $of): string => (string) file_get_contents((string) $of->getFileName()), array_filter([$class, $class->getParentClass()])))
+                . implode(' ', array_map(static fn ($route): string => $route->getControllerClass() === $class->getName() ? implode(' ', array_filter($route->gatherMiddleware(), is_string(...))) : '', $this->scanner->adminRoutes()));
             if ($by === 'the search') {
                 // It narrows what it hands back, not its query: the query fills a cache every employee shares.
                 $this->assertStringNotContainsString('ScopeOrdersToStaffCountries', $source, $controller);

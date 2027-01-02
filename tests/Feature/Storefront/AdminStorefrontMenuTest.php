@@ -2,9 +2,15 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Services\Odoo\Contracts\StandsInTheSidebar;
+use App\Services\Odoo\Data\SidebarLine;
 use App\Services\Payments\Bnpl\BnplMode;
+use App\Services\Payments\Settlements\SettlementSwitches;
+use App\Services\Platform\Policy;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -83,6 +89,44 @@ class AdminStorefrontMenuTest extends AdminStorefrontScreenTestCase
             $sideBar = view('layouts.admin.partials.v2._side-bar')->render();
 
             $this->assertSame($isShown, str_contains($sideBar, 'href="' . route('admin.orders.pay-later-promises.index') . '"'), $mode);
+        }
+    }
+
+    /** A part of Odoo adds its page from its own provider. What is not a route of the panel is left out, as with every other line. */
+    public function test_the_lines_of_the_parts_of_odoo_are_in_the_side_bar(): void
+    {
+        $this->signInAs(self::MASTER);
+        $this->app->instance('test.sidebar', new class implements StandsInTheSidebar {
+            public function lines(): array
+            {
+                return [
+                    new SidebarLine(slug: 'a-part-of-odoo', label: 'Odoo_Accounting', route: 'admin.accounting.odoo.index', pattern: 'admin/a-part*'),
+                    new SidebarLine(slug: 'a-page-not-there', label: 'Odoo_Accounting', route: 'admin.no-such-page', pattern: 'admin/none*'),
+                ];
+            }
+        });
+        $this->app->tag(['test.sidebar'], StandsInTheSidebar::TAG);
+        $sideBar = view('layouts.admin.partials.v2._side-bar')->render();
+
+        $this->assertStringContainsString('data-item="a-part-of-odoo"', $sideBar);
+        $this->assertStringNotContainsString('a-page-not-there', $sideBar);
+    }
+
+    /** A line may stand for several addresses. The page that is open is marked at the line that says the most of its address. */
+    public function test_the_settlements_of_the_gateways_are_in_the_side_bar_and_the_open_page_is_marked(): void
+    {
+        $this->signInAs(self::MASTER);
+        DB::table('business_settings')->updateOrInsert(['type' => SettlementSwitches::KEPT], ['value' => '1']);
+        clearWebConfigCacheKeys();
+        $this->app->forgetInstance(Policy::class);
+        Schema::create('payment_settlement_items', static fn (Blueprint $table) => $table->string('programme')->nullable());
+
+        foreach (['payments/5' => 'gateway-settlements', 'differences' => 'gateway-settlement-differences', 'rules/3' => 'gateway-settlement-accounts'] as $page => $line) {
+            $this->app->instance('request', Request::create(uri: '/admin/payment-settlements/' . $page));
+            Facade::clearResolvedInstance('request');
+            $sideBar = view('layouts.admin.partials.v2._side-bar')->render();
+
+            $this->assertStringContainsString('v2-is-active" data-item="' . $line . '"', $sideBar, $page);
         }
     }
 }

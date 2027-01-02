@@ -21,6 +21,12 @@ final class ExternalOperations
     public const AUTH = 'auth';
     public const WRITE = 'write';
 
+    /** Said of a call whose answers describe goods, places or prices and no person. */
+    public const THINGS = 'things';
+
+    /** Said of a call that answers a document. It names the receiver where no redaction can reach, so of its content nothing is kept in the log. */
+    public const DOCUMENT = 'document';
+
     /** @var array<string, array{0: string, 1: list<string>}> operation => [kind, allowed HTTP methods] */
     private const REGISTRY = [
         // M5AZN
@@ -32,6 +38,8 @@ final class ExternalOperations
         'categories' => [self::READ, ['GET']],
         'order_list' => [self::READ, ['GET']],
         'order_details' => [self::READ, ['GET']],
+        'order_tracking' => [self::READ, ['GET']],
+        'supplier_wallet' => [self::READ, ['GET']],
         'create_order' => [self::WRITE, ['POST']],
 
         // Torod Point: Fulfillment API v5
@@ -49,12 +57,56 @@ final class ExternalOperations
         // not been observed. Read-only mode promises that nothing but GET requests and the sign-in leaves this host, so it waits with the writes.
         'lastmile_awb' => [self::WRITE, ['POST']],
         'lastmile_package_cancel' => [self::WRITE, ['PUT']],
+        // OTO: REST v2 (docs.tryoto.com/api-reference, read 2027-01-01). Many of its questions are POST requests, so each is named here as what it is.
+        'oto_refresh_token' => [self::AUTH, ['POST']],
+        'oto_health' => [self::READ, ['GET']],
+        'oto_account_info' => [self::READ, ['GET']],
+        'oto_orders' => [self::READ, ['GET']],
+        'oto_order_details' => [self::READ, ['GET']],
+        'oto_pickup_locations' => [self::READ, ['GET']],
+        'oto_brands' => [self::READ, ['GET']],
+        'oto_delivery_options' => [self::READ, ['GET']],
+        'oto_label' => [self::READ, ['GET']],
+        'oto_credit_transactions' => [self::READ, ['GET']],
+        'oto_shipment_transactions' => [self::READ, ['GET']],
+        'oto_cod_transactions' => [self::READ, ['GET']],
+        'oto_order_status' => [self::READ, ['POST']],
+        'oto_order_history' => [self::READ, ['POST']],
+        'oto_carriers' => [self::READ, ['POST']],
+        'oto_carrier_branches' => [self::READ, ['POST']],
+        'oto_cities' => [self::READ, ['POST']],
+        'oto_available_cities' => [self::READ, ['POST']],
+        'oto_available_cities_for_pickup' => [self::READ, ['POST']],
+        'oto_coverage' => [self::READ, ['POST']],
+        'oto_fees_of_oto' => [self::READ, ['POST']],
+        'oto_fees_of_own_contracts' => [self::READ, ['POST']],
+        'oto_fees_of_an_order' => [self::READ, ['POST']],
+        'oto_timeslots' => [self::READ, ['POST']],
+        'oto_return_details' => [self::READ, ['POST']],
+        'oto_create_order' => [self::WRITE, ['POST']],
+        'oto_update_order' => [self::WRITE, ['POST']],
+        'oto_cancel_order' => [self::WRITE, ['POST']],
+        'oto_create_shipment' => [self::WRITE, ['POST']],
+        'oto_cancel_shipment' => [self::WRITE, ['POST']],
+        'oto_product_list' => [self::READ, ['POST']],
+        'oto_product_create' => [self::WRITE, ['POST']],
+        'oto_box_create' => [self::WRITE, ['POST']],
+        'oto_stock_of_a_place' => [self::READ, ['GET']],
+        'oto_stock_of_the_account' => [self::READ, ['GET']],
+        'oto_stock_set' => [self::WRITE, ['POST']],
+        'oto_inventory_order_create' => [self::WRITE, ['POST']],
+        'oto_packing_orders' => [self::READ, ['POST']],
+        'oto_packing_status' => [self::WRITE, ['POST']],
+        'oto_pickup_branches' => [self::READ, ['POST']],
+        'oto_expected_prices' => [self::READ, ['POST']],
+        'oto_create_return' => [self::WRITE, ['POST']],
     ];
 
     /** Operations whose answers are catalogues or reference data (products, categories, cities): no person is in them. */
     private const ABOUT_THINGS = [
         'catalog_list', 'my_products', 'product_details', 'qty_changed', 'categories',
         'fulfillment_product_list', 'fulfillment_product_categories', 'fulfillment_villages', 'fulfillment_product_upsert', 'lastmile_cities',
+        'oto_health', 'oto_carriers', 'oto_cities', 'oto_available_cities', 'oto_available_cities_for_pickup', 'oto_delivery_options',
     ];
 
     /**
@@ -63,13 +115,39 @@ final class ExternalOperations
      */
     public static function describesPeople(string $operation): bool
     {
-        return !in_array($operation, self::ABOUT_THINGS, true);
+        return !in_array($operation, self::ABOUT_THINGS, true) && (self::declaredBy()[$operation][2] ?? null) !== self::THINGS;
+    }
+
+    public static function answersADocument(string $operation): bool
+    {
+        return (self::declaredBy()[$operation][2] ?? null) === self::DOCUMENT;
+    }
+
+    /**
+     * What the newer companies declare of their own calls, under `operations` of their entry in `config/fulfillment.php`: name => [kind, methods], and a third
+     * word: `things` where no person is in the answers, `document` where the answer is one. A name is begun with the code of its company, so none of them can class a call of another. What is not
+     * spelled so is not read, and a call nobody classed is a write.
+     *
+     * @return array<string, array{0: string, 1: list<string>, 2?: string}>
+     */
+    public static function declaredBy(): array
+    {
+        $declared = [];
+        foreach ((array) config('fulfillment.providers', []) as $provider => $entry) {
+            foreach ((array) ($entry['operations'] ?? []) as $name => $said) {
+                if (str_starts_with((string) $name, $provider . '_') && in_array($said[0] ?? null, [self::READ, self::AUTH, self::WRITE], true) && is_array($said[1] ?? null)) {
+                    $declared[$name] = $said;
+                }
+            }
+        }
+
+        return $declared;
     }
 
     /** One of self::READ, self::AUTH or self::WRITE. Unknown operations and unexpected methods are WRITE. */
     public static function kindOf(string $operation, string $method): string
     {
-        $entry = self::REGISTRY[$operation] ?? null;
+        $entry = self::REGISTRY[$operation] ?? self::declaredBy()[$operation] ?? null;
         if ($entry === null || !in_array(strtoupper($method), $entry[1], true)) {
             return self::WRITE;
         }
@@ -85,7 +163,7 @@ final class ExternalOperations
     /** @return list<string> the HTTP methods a registered operation may use (none for an unknown operation) */
     public static function methodsOf(string $operation): array
     {
-        return self::REGISTRY[$operation][1] ?? [];
+        return self::REGISTRY[$operation][1] ?? self::declaredBy()[$operation][1] ?? [];
     }
 
     /** @return list<string> every registered operation name */

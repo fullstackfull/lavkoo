@@ -1,0 +1,110 @@
+{
+  "_meta": {
+    "source": "sy_iso3166_2",
+    "country": "SY",
+    "snapshot_date": "2026-12-18",
+    "origin": "https://data.humdata.org/dataset/cod-ab-syr (OCHA Common Operational Datasets), read 2026-12-31; codes: ISO 3166-2",
+    "license": "CC BY-IGO",
+    "description": "The 14 governorates of Syria with their ISO 3166-2 codes."
+  },
+  "regions": [
+    {
+      "ref": "SYR.001",
+      "code": "SY-DI",
+      "name_ar": "دمشق",
+      "name_en": "Damascus",
+      "sort": 1
+    },
+    {
+      "ref": "SYR.002",
+      "code": "SY-HL",
+      "name_ar": "حلب",
+      "name_en": "Aleppo",
+      "sort": 2
+    },
+    {
+      "ref": "SYR.003",
+      "code": "SY-RD",
+      "name_ar": "ريف دمشق",
+      "name_en": "Rural Damascus",
+      "sort": 3
+    },
+    {
+      "ref": "SYR.004",
+      "code": "SY-HI",
+      "name_ar": "حمص",
+      "name_en": "Homs",
+      "sort": 4
+    },
+    {
+      "ref": "SYR.005",
+      "code": "SY-HM",
+      "name_ar": "حماة",
+      "name_en": "Hama",
+      "sort": 5
+    },
+    {
+      "ref": "SYR.006",
+      "code": "SY-LA",
+      "name_ar": "اللاذقية",
+      "name_en": "Lattakia",
+      "sort": 6
+    },
+    {
+      "ref": "SYR.007",
+      "code": "SY-ID",
+      "name_ar": "إدلب",
+      "name_en": "Idleb",
+      "sort": 7
+    },
+    {
+      "ref": "SYR.008",
+      "code": "SY-HA",
+      "name_ar": "الحسكة",
+      "name_en": "Al-Hasakeh",
+      "sort": 8
+    },
+    {
+      "ref": "SYR.009",
+      "code": "SY-DY",
+      "name_ar": "دير الزور",
+      "name_en": "Deir-ez-Zor",
+      "sort": 9
+    },
+    {
+      "ref": "SYR.010",
+      "code": "SY-TA",
+      "name_ar": "طرطوس",
+      "name_en": "Tartous",
+      "sort": 10
+    },
+    {
+      "ref": "SYR.011",
+      "code": "SY-RA",
+      "name_ar": "الرقة",
+      "name_en": "Ar-Raqqa",
+      "sort": 11
+    },
+    {
+      "ref": "SYR.012",
+      "code": "SY-DR",
+      "name_ar": "درعا",
+      "name_en": "Dar'a",
+      "sort": 12
+    },
+    {
+      "ref": "SYR.013",
+      "code": "SY-SU",
+      "name_ar": "السويداء",
+      "name_en": "As-Sweida",
+      "sort": 13
+    },
+    {
+      "ref": "SYR.014",
+      "code": "SY-QU",
+      "name_ar": "القنيطرة",
+      "name_en": "Quneitra",
+      "sort": 14
+    }
+  ]
+}

@@ -2,10 +2,12 @@
 
 namespace Tests\Support\PublicAnswers;
 
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\ColumnDefinition;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\RefusesNonTestDatabases;
@@ -61,8 +63,106 @@ final class WholeShop
 
     /** Columns that take one of a few words, which the code turns into an enum. */
     private const WORDS_WITH_A_MEANING = [
+        'payment_account_assignments.account_id' => 1, 'payment_account_assignments.company_id' => 1, 'payment_seller_appointments.company_id' => 1,
+        'payment_account_ways.account_id' => 1, 'payment_account_ways.company_id' => 1,
+        'payment_collection_mandates.account_id' => 1, 'payment_collection_mandates.selling_company_id' => 1, 'payment_attempts.state' => 'failed',
+        'payment_attempts.raised' => 'not_carried_out', 'payment_attempt_events.attempt_id' => 'an-attempt',
+        'payment_attempt_decisions.attempt_id' => 'an-attempt', 'payment_attempt_decisions.based_on' => 'amount_not_told', 'payment_attempt_decisions.currency' => 'AED',
+        'payment_attempt_refunds.attempt_id' => 'an-attempt', 'payment_attempt_refunds.state' => 'refused', 'payment_settings_versions.state' => 'discarded',
         'order_fulfillments.status' => 'delivered', 'provider_fulfillments.status' => 'delivered', 'provider_fulfillments.provider' => 'delivery_syria',
-        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person',
+        'carrier_place_scopes.country' => 'SA', 'carrier_place_scopes.origin_country' => '',
+        'oto_accounts.country' => 'SA', 'oto_places.country' => 'SA', 'oto_parcels.origin_country' => 'SA', 'oto_parcels.destination_country' => 'SA', 'oto_goods_kinds.category_id' => 1,
+        'sellers.app_language' => 'en', 'payment_follow_ups.payment_id' => 'a-payment-that-waits-for-a-person', 'payment_notices.payment_gateway_account_id' => 1,
+        // The settlement of a gateway: each row belongs to the first of the rows it needs.
+        'payment_settlement_profiles.merchant_account_id' => 1, 'payment_settlement_profiles.state' => 'draft', 'payment_settlement_profiles.time_zone' => 'Asia/Dubai',
+        'payment_settlement_profiles.books' => null, 'payment_settlement_profiles.tolerances' => null, 'payment_settlement_profiles.settled_currency' => 'AED',
+        'payment_settlement_profiles.cut_off' => '00:00', 'payment_settlement_profiles.cycle' => 'daily',
+        'payment_settlement_tariffs.profile_id' => 1, 'payment_settlement_tariffs.charged_for' => 'collection', 'payment_settlement_tariffs.method' => 'percent',
+        'payment_settlement_tariffs.currency' => 'AED', 'payment_settlement_tariffs.steps' => null,
+        'payment_settlement_items.kind' => 'collected', 'payment_settlement_items.environment' => 'live', 'payment_settlement_items.market' => 'AE',
+        'payment_settlement_items.paid_currency' => 'AED', 'payment_settlement_items.worked_out_by' => null,
+        'payment_settlement_ties.item_id' => 1, 'payment_settlement_ties.kind' => 'receipt', 'payment_settlement_ties.currency' => 'AED',
+        'payment_settlement_shares.item_id' => 1, 'payment_settlement_shares.currency' => 'AED',
+        'payment_settlement_differences.kind' => 'fee', 'payment_settlement_differences.state' => 'open', 'payment_settlement_differences.reason' => 'other',
+        'payment_settlement_differences.currency' => 'AED',
+        // What a supplier sends: each row belongs to the first of the rows it needs.
+        'supply_agreements.account_id' => 1, 'supply_agreements.legal_entity_id' => 1,
+        'supply_sources.line_id' => 1, 'supply_sources.sale_id' => 1,
+        'direct_orders.sale_id' => 1,
+        'direct_order_lines.direct_order_id' => 1, 'direct_order_lines.supply_source_id' => 1, 'direct_order_lines.line_id' => 1,
+        'direct_deliveries.direct_order_line_id' => 1,
+        'supplier_bills.invoice_id' => 1,
+        'supplier_bill_shares.invoice_id' => 1, 'supplier_bill_shares.invoice_item_id' => 1, 'supplier_bill_shares.direct_order_line_id' => 1,
+        'supplier_money_uses.supplier_money_id' => 1, 'supplier_money_uses.invoice_id' => 1,
+        'direct_orders.storefront_country' => 'SA',
+        'direct_supply_closed_books.closed_until' => '2026-01-31',
+        'supply_agreements.storefront_country' => 'SA',
+        'supplier_claims.direct_order_line_id' => 1,
+        'direct_collections.direct_order_id' => 1,
+        'direct_supply_closed_books.legal_entity_id' => 1,
+        // What the connection with Odoo keeps: each row belongs to the first scope, company and account.
+        'odoo_approvals.local_id' => 1, 'odoo_approvals.scope_id' => 1,
+        'odoo_conflicts.scope_id' => 1, 'odoo_conflicts.local_id' => 1, 'odoo_conflicts.remote_id' => 1,
+        'odoo_connections.account_id' => 1,
+        'odoo_cursors.scope_id' => 1,
+        'odoo_events.local_id' => 1,
+        'odoo_heard.scope_id' => 1, 'odoo_heard.remote_id' => 1,
+        'odoo_links.scope_id' => 1, 'odoo_links.local_id' => 1, 'odoo_links.remote_id' => 1,
+        'odoo_policies.scope_id' => 1,
+        'odoo_scopes.account_id' => 1, 'odoo_scopes.database_id' => 1, 'odoo_scopes.company_id' => 1, 'odoo_scopes.storefront_country' => 'SA',
+        'odoo_shapes.account_id' => 1,
+        'odoo_tax_decisions.legal_entity_id' => 1, 'odoo_tax_decisions.ref_id' => 1, 'odoo_tax_decisions.country' => 'SA',
+        'odoo_tax_answers.country' => 'SA', 'odoo_tax_selling_companies.country' => 'SA',
+        'odoo_tax_party_registrations.party_id' => 1, 'odoo_tax_party_registrations.country' => 'SA',
+        'odoo_tax_party_seats.party_id' => 1, 'odoo_tax_party_seats.country' => 'SA',
+        'odoo_tax_kinds_without_a_line.scope_id' => 1, 'odoo_tax_kinds_without_a_line.legal_entity_id' => 1,
+        'odoo_tax_goods_classes.legal_entity_id' => 1, 'odoo_tax_goods_classes.country' => 'SA', 'odoo_tax_goods_classes.subject_id' => 1,
+        'odoo_tax_registrations.legal_entity_id' => 1, 'odoo_tax_registrations.country' => 'SA',
+        'odoo_tax_rules.legal_entity_id' => 1, 'odoo_tax_rules.country' => 'SA',
+        'odoo_tax_sending_settings.legal_entity_id' => 1, 'odoo_tax_sending_settings.country' => 'SA',
+        'odoo_tax_ties.scope_id' => 1, 'odoo_tax_ties.legal_entity_id' => 1, 'odoo_tax_ties.rule_id' => 1, 'odoo_tax_ties.odoo_company_id' => 1, 'odoo_tax_ties.odoo_tax_id' => 1,
+        'channel_bank_accounts.storefront_country' => 'SA',
+        'channel_bank_lines.bank_account_id' => 1,
+        'channel_bank_uses.bank_line_id' => 1,
+        'channel_payout_parts.payout_id' => 1, 'channel_payout_parts.statement_id' => 1,
+        'channel_payouts.source_id' => 1,
+        'channel_statement_lines.statement_id' => 1, 'channel_statement_lines.source_id' => 1,
+        'channel_statement_sources.storefront_country' => 'SA',
+        'channel_statements.source_id' => 1,
+        'odoo_counted_units.place_id' => 1, 'odoo_counted_units.sale_id' => 1,
+        'odoo_deliveries.scope_id' => 1, 'odoo_deliveries.remote_id' => 1,
+        'odoo_set_aside.scope_id' => 1,
+        'odoo_stock_holds.scope_id' => 1, 'odoo_stock_holds.place_id' => 1,
+        'odoo_stock_places.scope_id' => 1, 'odoo_stock_places.location_id' => 1, 'odoo_stock_places.remote_location_id' => 1,
+        'odoo_documents.scope_id' => 1, 'odoo_documents.storefront_country' => 'SA', 'odoo_documents.ref_id' => 1,
+        'odoo_matching_cases.odoo_scope_id' => 1, 'odoo_matching_cases.odoo_matching_item_id' => 1,
+        'odoo_matching_closing_items.odoo_matching_closing_id' => 1,
+        'odoo_matching_closings.odoo_scope_id' => 1, 'odoo_matching_closings.odoo_matching_run_id' => 1,
+        'odoo_matching_items.odoo_scope_id' => 1,
+        'odoo_matching_limits.odoo_scope_id' => 1,
+        'odoo_matching_proposals.odoo_scope_id' => 1,
+        'odoo_matching_refs.odoo_scope_id' => 1, 'odoo_matching_refs.odoo_matching_item_id' => 1,
+        'odoo_matching_runs.odoo_scope_id' => 1,
+        'odoo_matching_settings.odoo_scope_id' => 1,
+        'odoo_matching_shares.odoo_scope_id' => 1,
+        'odoo_matching_steps.odoo_scope_id' => 1, 'odoo_matching_steps.about_id' => 1,
+        'odoo_matching_reads.odoo_matching_run_id' => 1,
+        'odoo_trade_packs.scope_id' => 1, 'odoo_trade_packs.remote_id' => 1,
+        'odoo_trade_questions.scope_id' => 1, 'odoo_trade_questions.remote_id' => 1, 'odoo_trade_questions.local_id' => 1,
+        'odoo_trade_units.scope_id' => 1, 'odoo_trade_units.remote_id' => 1,
+        'shop_expense_budgets.country' => 'SA',
+        'shop_expense_contracts.country' => 'SA',
+        'shop_expenses.country' => 'SA',
+        'shop_expense_shares.country' => 'SA', 'shop_expense_shares.expense_id' => 1,
+        'shop_expense_decisions.expense_id' => 1,
+        'shop_expense_lines.expense_id' => 1,
+        'shop_expense_moments.expense_id' => 1,
+        'shop_expense_papers.expense_id' => 1,
+        'shop_expense_payments.expense_id' => 1,
+        'shop_expense_choices.country' => 'SA',
+        'shop_expense_company_papers.expense_id' => 1, 'shop_expense_company_papers.share_id' => 1, 'shop_expense_company_papers.choice_id' => 1, 'shop_expense_company_papers.from_country' => 'SA',
+        'shop_expense_company_papers.to_country' => 'SA',
+        'odoo_writes.scope_id' => 1, 'odoo_writes.local_id' => 1,
     ];
 
     private const MOMENTS_TO_COME = '/(end|expire|expires|until|valid_to|release|due)/';
@@ -95,6 +195,7 @@ final class WholeShop
         $this->letPeopleIn();
         $this->takeOrders();
         $this->writeDownWhoIsWho();
+        $this->tieTheShopToOdoo();
         $this->putSomethingInEveryOtherTable();
         Cache::flush();
 
@@ -119,6 +220,10 @@ final class WholeShop
             $name = $column['name'];
             if (!array_key_exists($name, $values) && !$column['auto_increment']) {
                 $row[$name] = $this->valueFor(table: $table, column: $name, type: $this->tables[$table]['columns'][$name] ?? $this->kindOf($column['type_name']), owner: $owner, row: $values);
+                if ($row[$name] === null && !$column['nullable']) {
+                    // A table nobody wrote a row for by hand points at the first row of whatever it belongs to, and that of another owner at the second.
+                    $row[$name] = str_ends_with($name, '_id') ? 1 + (int) in_array($owner, [self::STRANGER, self::OTHER_SHOP], true) : '';
+                }
             }
         }
         DB::table($table)->insert(array_map(static fn (mixed $value): mixed => is_array($value) ? json_encode($value) : $value, $row));
@@ -154,10 +259,11 @@ final class WholeShop
         $this->widenWhatIsTooNarrowForAMark();
     }
 
-    /** The migration of a column gives it the width of its values, such as a percentage, and a real engine refuses a mark in it. */
+    /** The migration of a column gives it the width of its values, such as a percentage, and a real engine refuses a mark in it. MySQL refuses a key that may be empty. */
     private function widenWhatIsTooNarrowForAMark(): void
     {
         foreach ($this->tables as $name => $table) {
+            $key = array_merge(...array_column(array_filter(Schema::getIndexes($name), static fn (array $index): bool => $index['primary']), 'columns'));
             foreach (Schema::getColumns($name) as ['name' => $column, 'type' => $type]) {
                 if (isset($table['columns'][$column])) {
                     continue;
@@ -169,7 +275,8 @@ final class WholeShop
                     default => null,
                 };
                 if ($wider !== null) {
-                    Schema::table($name, fn (Blueprint $blueprint) => $this->addColumn(blueprint: $blueprint, name: $column, type: $wider)->change());
+                    Schema::table($name, fn (Blueprint $blueprint) => $this->addColumn(blueprint: $blueprint, name: $column, type: $wider)
+                        ->nullable(!in_array($column, $key, true))->change());
                 }
             }
         }
@@ -242,6 +349,11 @@ final class WholeShop
         return self::WORDS_WITH_A_MEANING["$table.$column"] ?? match (true) {
             str_ends_with($column, 'storage_type') => 'public',
             str_ends_with($column, 'country') || str_ends_with($column, 'locale') || str_ends_with($column, '_language') => null,
+            "$table.$column" === 'payment_attempts.pays_from' => Crypt::encryptString(json_encode([
+                'address' => $this->marks->word(column: "$table.$column", owner: $owner), 'agreedAt' => now()->toIso8601String(),
+            ])),
+            "$table.$column" === 'money_not_handed_over.source_id' => $owner === self::STRANGER ? 2 : 1,
+            in_array("$table.$column", ['payment_attempts.payment_request_id', 'money_not_handed_over.payment_id'], true) => $this->marks->word(column: "$table.$column", owner: $owner),
             str_ends_with($column, '_id') || $column === 'referred_by' => $this->neighbour(column: $column, owner: $owner),
             $kind === 'flag' => (int) in_array($column, ['is_active', 'status', 'published', 'active_status', 'approved', 'is_checked'], true),
             $kind === 'integer' && in_array($column, ['status', 'is_active', 'priority', 'quantity', 'qty'], true) => 1,
@@ -278,8 +390,8 @@ final class WholeShop
             'order_details_id', 'order_detail_id', 'refund_request_id', 'order_discount_share_id' => $stranger ? 2 : 1,
             'delivery_man_id' => $stranger ? self::OTHER_RIDER_ID : self::RIDER_ID,
             'settlement_id' => $owner === self::OTHER_SHOP ? 2 : 1,
-            'product_work_id', 'batch_id', 'order_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
-            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id' => 1,
+            'product_work_id', 'batch_id', 'order_fulfillment_id', 'provider_fulfillment_id' => $stranger || $owner === self::OTHER_SHOP ? 2 : 1,
+            'admin_id', 'admin_role_id', 'supplier_id', 'warehouse_id', 'scope_id', 'place_id', 'run_id', 'account_id', 'oto_account_id', 'oto_return_id', 'group_id' => 1,
             default => null,
         };
     }
@@ -404,6 +516,11 @@ final class WholeShop
         $this->row('product_fact_choices', self::PLATFORM, ['id' => 1, 'product_fact_id' => 1, 'names' => ['en' => 'Dry'], 'place' => 1]);
         foreach ([[self::PRODUCT, self::SHOP], [self::OTHER_PRODUCT, self::OTHER_SHOP]] as [$product, $owner]) {
             $this->row('product_fact_values', $owner, ['product_id' => $product, 'product_fact_id' => 1, 'product_fact_choice_id' => 1, 'words' => null]);
+        }
+        $this->row('product_cards', self::PLATFORM, ['id' => 1, 'storefront_country' => HomeCountry::code(), 'name' => 'Lamp', 'brand_id' => 1, 'category_id' => 1, 'pictured_by' => self::PRODUCT, 'variants' => ['Red-L'], 'closed_at' => null]);
+        foreach ([[1, self::PRODUCT, self::SHOP_ID, self::SHOP], [2, self::OTHER_PRODUCT, self::OTHER_SHOP_ID, self::OTHER_SHOP]] as [$place, $product, $seller, $owner]) {
+            $this->row('product_card_offers', $owner, ['product_card_id' => 1, 'product_id' => $product, 'seller_id' => $seller, 'variants' => ['Red-L' => 'Red-L'], 'place' => $place]);
+            $this->row('product_card_requests', $owner, ['product_id' => $product, 'with_product_id' => self::IN_HOUSE_PRODUCT, 'seller_id' => $seller, 'status' => 'refused', 'waits_as' => null]);
         }
         $this->row('flash_deals', self::PLATFORM, ['id' => 1, 'title' => 'Flash', 'slug' => 'flash', 'deal_type' => 'flash_deal', 'status' => 1, 'featured' => 1, 'product_id' => null]);
         $this->row('flash_deals', self::PLATFORM, ['id' => 2, 'title' => 'Feature', 'slug' => 'feature', 'deal_type' => 'feature_deal', 'status' => 1, 'featured' => 1, 'product_id' => null]);
@@ -541,6 +658,33 @@ final class WholeShop
         $this->row('profile_commission_movements', self::SHOP, ['line_id' => 1, 'kind' => 'written', 'reference_type' => 'order', 'reference_id' => self::CUSTOMERS_ORDER]);
         $this->row('profile_ledger_entries', self::SHOP, ['id' => 1, 'profile_id' => 1, 'legal_entity_id' => 0, 'type' => 'commission', 'reference_type' => 'movement', 'reference_id' => 1]);
         $this->row('profile_statements', self::SHOP, ['profile_id' => 1, 'legal_entity_id' => 0, 'after_entry_id' => 0, 'until_entry_id' => 1, 'status' => 'draft', 'open_key' => null]);
+    }
+
+    /** One stream to a company in Odoo that is shut, in an installation that has not switched the engine on, with something in each of its books. */
+    private function tieTheShopToOdoo(): void
+    {
+        $ofTheOrder = ['local_type' => 'order', 'local_id' => (string) self::CUSTOMERS_ORDER, 'local_line' => '', 'local_version' => '1'];
+        $ofTheProduct = ['local_type' => 'product', 'local_id' => (string) self::PRODUCT, 'local_line' => ''];
+
+        $this->row('odoo_installations', self::PLATFORM, ['id' => 1, 'is_on' => 0]);
+        $this->row('odoo_databases', self::PLATFORM, ['id' => 1, 'basis' => 'uuid']);
+        $this->row('odoo_connections', self::PLATFORM, ['account_id' => 1, 'database_id' => 1, 'found' => []]);
+        $this->row('odoo_shapes', self::PLATFORM, ['account_id' => 1, 'model' => 'sale.order', 'is_there' => 1, 'fields' => []]);
+        $this->row('odoo_scopes', self::PLATFORM, ['id' => 1, 'account_id' => 1, 'database_id' => 1, 'company_id' => 1, 'legal_entity_id' => null, 'storefront_country' => '', 'channel' => '', 'is_open' => 0]);
+        $this->row('odoo_policies', self::PLATFORM, ['scope_id' => 1, 'domain' => 'sales', 'direction' => 'off', 'decides' => 'ask', 'fields' => [], 'operations' => [], 'settings' => [], 'preview' => null]);
+        $this->row('odoo_stops', self::PLATFORM, ['level' => 'domain', 'of' => 'prices']);
+        $this->row('odoo_links', self::PLATFORM, ['scope_id' => 1, 'model' => 'product.product', 'remote_id' => 1, ...$ofTheProduct]);
+        $this->row('odoo_events', self::CUSTOMER, ['id' => 1, 'scope_id' => 1, 'domain' => 'sales', 'storefront_country' => null, 'legal_entity_id' => null, 'channel' => '', 'state' => 'held', ...$ofTheOrder]);
+        $this->row('odoo_writes', self::CUSTOMER, ['scope_id' => 1, 'event_id' => 1, 'domain' => 'sales', 'model' => 'sale.order', 'on_id' => null, 'remote_id' => null, 'state' => 'unknown', ...$ofTheOrder]);
+        $this->row('odoo_heard', self::PLATFORM, ['scope_id' => 1, 'domain' => 'partners', 'model' => 'res.partner', 'remote_id' => 1, 'state' => 'needs_person', 'result' => 'needs_tying']);
+        $this->row('odoo_cursors', self::PLATFORM, ['scope_id' => 1, 'domain' => 'partners', 'model' => 'res.partner']);
+        $this->row('odoo_conflicts', self::PLATFORM, ['scope_id' => 1, 'domain' => 'catalogue', 'model' => 'product.product', 'remote_id' => 1, 'state' => 'open', ...$ofTheProduct]);
+        $this->row('odoo_approvals', self::CUSTOMER, ['scope_id' => 1, 'state' => 'asked', ...$ofTheOrder]);
+        $this->row('odoo_trail', self::PLATFORM, ['scope_id' => 1, 'what' => 'scope_added', 'before' => null, 'after' => []]);
+        foreach ([1 => self::SHOP, 2 => self::OTHER_SHOP] as $remote => $owner) {
+            $this->row(table: 'odoo_trade_price_rules', owner: $owner, values: ['scope_id' => 1, 'remote_id' => $remote, 'pricelist_id' => 1, 'storefront_country' => 'SA']);
+            $this->row(table: 'shop_expense_goods_parts', owner: $owner, values: ['expense_id' => 1, 'choice_id' => 1, 'purchase_order_id' => 1, 'purchase_order_item_id' => $remote]);
+        }
     }
 
     private function putSomethingInEveryOtherTable(): void

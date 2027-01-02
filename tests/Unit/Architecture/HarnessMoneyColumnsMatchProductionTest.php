@@ -75,6 +75,7 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
         'address_cities.latitude', 'address_cities.longitude', 'ai_settings.temperature',
         'coupons.shop_share_percent', 'discount_agreements.shop_percent', 'order_discount_shares.shop_percent',
         'legal_entity_commission_invoices.tax_percent', 'profile_commission_lines.share_percent', 'profile_commission_rules.percent', 'profile_order_credits.share_percent',
+        'wholesale_groups.percent', 'wholesale_order_lines.percent',
     ];
 
     /** What a trait writes in a comment to say that a narrower declaration models an earlier state on purpose. */
@@ -160,6 +161,10 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
         'tests/Support/Structure/TheInstallation.php' => [
             'count' => 1,
             'why' => 'it builds the tables of an installation from its own dump, and each amount has the precision the dump gives it',
+        ],
+        'tests/Support/BuildsOdooDocuments.php' => [
+            'count' => 1,
+            'why' => 'the tables come from whole-shop-structure.json, and an amount is declared decimal(30,12), wider than production',
         ],
     ];
 

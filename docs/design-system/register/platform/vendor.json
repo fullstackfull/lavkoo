@@ -115,11 +115,12 @@
             "seller-commission"
         ],
         "forms": [
+            "admin.accounting.odoo.taxes.who.seat",
             "admin.vendors.sales-commission-update",
             "admin.vendors.update-setting",
             "admin.vendors.updateStatus"
         ],
-        "fields": 5,
+        "fields": 6,
         "old look": 0,
         "state": "composed",
         "composed": "The rules of the shop as three sentences that are filled in: the platform's share cut out of a coin, the number on a bill, the till."

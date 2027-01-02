@@ -357,6 +357,12 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
         return new self(errorCode: 'not_possible', message: 'This cannot be done now, or cannot be done from here.', status: 409, extra: ['reason' => $reason] + $extra);
     }
 
+    /** The expense a request named is of no company this employee works for, is not theirs to see, or is not there at all. */
+    public static function expenseNotFound(): self
+    {
+        return new self(errorCode: 'expense_not_found', message: 'No such expense.', status: 404);
+    }
+
     /** Somebody else changed the draft after this phone read it. Nothing was written; `stamp` is the draft as it stands. */
     public static function themeDraftChanged(string $stamp): self
     {

@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductDestinationPermission;
 use Illuminate\Support\Facades\DB;
 use App\Services\AuditLogger;
+use App\Services\Shipping\DestinationsOutsideMarkets;
 use App\Services\Shipping\ProductDestinationPermission as PermissionReader;
 use App\Services\Shipping\RegulatedShippingGate;
 use App\Services\Storefront\ProductCountry;
@@ -199,10 +200,10 @@ class ProductDestinationPermissionController extends Controller
         ));
     }
 
-    /** The countries this platform serves, which are the only destinations a permission may name. */
+    /** The countries this platform serves, and the others a person opened a pair towards: the only destinations a permission may name. */
     private function destinations(): array
     {
-        return StorefrontResolver::fromConfig()->countriesServed();
+        return DestinationsOutsideMarkets::named();
     }
 
     private function tableReady(): bool

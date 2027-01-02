@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin\Fulfillment;
 
+use App\Services\Fulfillment\Decision\Accounts\DecisionRecords;
 use App\Services\Fulfillment\Support\RefusalInWords;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\Fulfillment\Support\SyncInWords;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Enums\Fulfillment\CitySyncVerdict;
 use App\Enums\Fulfillment\FulfillmentStatus;
@@ -18,6 +20,7 @@ use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FieldMapDefinitions;
 use App\Services\Fulfillment\FieldMapStore;
 use App\Services\Fulfillment\ProviderConnectionManager;
+use App\Services\Fulfillment\Providers\Oto\OtoPanel;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodInvoiceRoundTrip;
 use App\Services\Fulfillment\Providers\TorodPoint\TorodStockConfirmation;
 use App\Services\Fulfillment\Readiness\FulfillmentPreflight;
@@ -83,6 +86,9 @@ class IntegrationCenterController extends Controller
                 $this->listedAccounts(code: $code, pages: $pages, unopenedToo: $restricted),
             )),
             'integrationMode' => $this->connections->mode(),
+            'whoShipsIsReady' => app(DecisionRecords::class)->areReady(),
+            // An account of OTO may serve several countries, so it is shown where the platform-wide accounts are.
+            'oto' => $restricted ? null : OtoPanel::standing(),
             // What the checks count and the log lists is of every account at once, so it is shown to whoever runs the platform and to nobody else.
             'systemChecks' => $restricted ? null : $this->preflight->runtime(request: $request),
         ]);
@@ -184,19 +190,6 @@ class IntegrationCenterController extends Controller
         return redirect()->to($page->url('admin.fulfillment-providers.show', [$code->slug()]))->with('webhook_secret_once', $secret);
     }
 
-    /** @param array<string, mixed> $result */
-    private function whatItBrought(array $result): string
-    {
-        $counts = array_filter($result['stats'] ?? ['total' => $result['count'] ?? 0], 'is_numeric');
-
-        return sideBySide(array_map(static fn (string $name, int|float|string $count): string => translate('sync_count_' . $name) . ': ' . $count, array_keys($counts), $counts));
-    }
-
-    private function whyItDidNotRun(string $error): string
-    {
-        return str_starts_with($error, 'switched_off:') ? translate('this_sync_is_switched_off_in_the_settings_of_this_provider') : $error;
-    }
-
     public function sync(Request $request, string $provider, string $task): RedirectResponse
     {
         $code = $this->resolve($provider);
@@ -211,7 +204,7 @@ class IntegrationCenterController extends Controller
             return back();
         }
 
-        $detail = $ok ? $this->whatItBrought($result) : $this->whyItDidNotRun((string) ($result['error'] ?? ''));
+        $detail = SyncInWords::of($result);
         $ok ? SafeToast::success(translate('sync_completed'), $detail) : SafeToast::warning(translate('sync_did_not_run'), $detail);
 
         return back();

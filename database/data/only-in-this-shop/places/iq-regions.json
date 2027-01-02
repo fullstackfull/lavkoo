@@ -1,0 +1,138 @@
+{
+  "_meta": {
+    "source": "iq_iso3166_2",
+    "country": "IQ",
+    "snapshot_date": "2026-12-18",
+    "origin": "https://data.humdata.org/dataset/cod-ab-irq (OCHA Common Operational Datasets, administrative boundaries of the Central Statistics Office of Iraq), read 2027-01-01; codes: ISO 3166-2",
+    "license": "CC BY-IGO",
+    "description": "The 18 governorates of Iraq with their ISO 3166-2 codes. Halabja, a governorate by law since 2025, has no code yet and stands under Sulaymaniyah, as in the source."
+  },
+  "regions": [
+    {
+      "ref": "IRQ.008",
+      "code": "IQ-BG",
+      "name_ar": "بغداد",
+      "name_en": "Baghdad",
+      "sort": 1
+    },
+    {
+      "ref": "IRQ.011",
+      "code": "IQ-AR",
+      "name_ar": "أربيل",
+      "name_en": "Erbil",
+      "sort": 2
+    },
+    {
+      "ref": "IRQ.009",
+      "code": "IQ-DA",
+      "name_ar": "دهوك",
+      "name_en": "Duhok",
+      "sort": 3
+    },
+    {
+      "ref": "IRQ.006",
+      "code": "IQ-SU",
+      "name_ar": "السليمانية",
+      "name_en": "Sulaymaniyah",
+      "sort": 4
+    },
+    {
+      "ref": "IRQ.015",
+      "code": "IQ-NI",
+      "name_ar": "نينوى",
+      "name_en": "Nineveh",
+      "sort": 5
+    },
+    {
+      "ref": "IRQ.013",
+      "code": "IQ-KI",
+      "name_ar": "كركوك",
+      "name_en": "Kirkuk",
+      "sort": 6
+    },
+    {
+      "ref": "IRQ.016",
+      "code": "IQ-SD",
+      "name_ar": "صلاح الدين",
+      "name_en": "Salah Al-Din",
+      "sort": 7
+    },
+    {
+      "ref": "IRQ.010",
+      "code": "IQ-DI",
+      "name_ar": "ديالى",
+      "name_en": "Diyala",
+      "sort": 8
+    },
+    {
+      "ref": "IRQ.001",
+      "code": "IQ-AN",
+      "name_ar": "الأنبار",
+      "name_en": "Anbar",
+      "sort": 9
+    },
+    {
+      "ref": "IRQ.007",
+      "code": "IQ-BB",
+      "name_ar": "بابل",
+      "name_en": "Babil",
+      "sort": 10
+    },
+    {
+      "ref": "IRQ.012",
+      "code": "IQ-KA",
+      "name_ar": "كربلاء",
+      "name_en": "Karbala",
+      "sort": 11
+    },
+    {
+      "ref": "IRQ.018",
+      "code": "IQ-WA",
+      "name_ar": "واسط",
+      "name_en": "Wasit",
+      "sort": 12
+    },
+    {
+      "ref": "IRQ.004",
+      "code": "IQ-NA",
+      "name_ar": "النجف",
+      "name_en": "Najaf",
+      "sort": 13
+    },
+    {
+      "ref": "IRQ.005",
+      "code": "IQ-QA",
+      "name_ar": "القادسية",
+      "name_en": "Al-Qadisiyah",
+      "sort": 14
+    },
+    {
+      "ref": "IRQ.003",
+      "code": "IQ-MU",
+      "name_ar": "المثنى",
+      "name_en": "Al-Muthanna",
+      "sort": 15
+    },
+    {
+      "ref": "IRQ.017",
+      "code": "IQ-DQ",
+      "name_ar": "ذي قار",
+      "name_en": "Dhi Qar",
+      "sort": 16
+    },
+    {
+      "ref": "IRQ.014",
+      "code": "IQ-MA",
+      "name_ar": "ميسان",
+      "name_en": "Maysan",
+      "sort": 17
+    },
+    {
+      "ref": "IRQ.002",
+      "code": "IQ-BA",
+      "name_ar": "البصرة",
+      "name_en": "Basra",
+      "sort": 18
+    }
+  ]
+}

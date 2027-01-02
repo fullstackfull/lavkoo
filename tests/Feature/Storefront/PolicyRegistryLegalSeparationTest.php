@@ -51,6 +51,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             // What happens to goods that come back, whether a sale leaves the batches, and what the packing table and the page of a product show.
             'returned_goods_wait_for_a_look', 'batches_follow_the_sales', 'the_packing_table_is_used', 'a_parcel_that_left_moves_its_order',
             'expired_batches_leave_the_shelf', 'the_shortest_expiry_is_shown_to_customers',
+            'the_shop_suggests_what_to_order', 'sellers_see_what_to_order', 'buying_cover_days', 'buying_delivery_days', 'buying_reserve_days', 'buying_least_sold', 'buying_least_days',
         ],
         'catalog' => [
             'catalog_quality_bar', 'catalog_price_swing_ratio', 'catalog_price_swing_hours',
@@ -93,6 +94,7 @@ class PolicyRegistryLegalSeparationTest extends TestCase
             // The cash of the couriers, the days on which settlements are drawn, and the invoice of the commission.
             'cash_of_couriers_is_matched', 'settlements_follow_a_calendar', 'settlement_calendar_rhythm', 'settlement_calendar_weekday',
             'settlement_calendar_day_of_month', 'settlements_as_a_bank_file', 'commission_is_invoiced', 'commission_invoice_tax_percent',
+            'settlements_of_gateways_are_kept', 'fees_of_payments_come_from_their_settlement', 'settlements_of_channels_are_kept', 'bank_lines_are_laid_beside_payouts', 'fees_of_statements_go_to_the_costs',
         ],
         'second_approver' => [
             'second_approver_for_role_changes', 'second_approver_for_staff_countries', 'second_approver_for_credentials', 'second_approver_for_store_switches',

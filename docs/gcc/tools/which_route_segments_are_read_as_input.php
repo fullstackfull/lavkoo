@@ -247,7 +247,7 @@ function fileThatDeclares(string $method, string $file, string $tree): ?string
     }
 
     $imports = importsOf($text);
-    preg_match_all('/^\s+use\s+([\w\\\\]+(?:\s*,\s*[\w\\\\]+)*)\s*[;{]/m', $text, $used);
+    preg_match_all('/^[ \t]+use\s+([\w\\\\]+(?:\s*,\s*[\w\\\\]+)*)\s*[;{]/m', $text, $used);
 
     foreach (array_merge([], ...array_map(static fn (string $names): array => preg_split('/\s*,\s*/', $names), $used[1])) as $trait) {
         $shared = fileOfClass(name: $imports[$trait] ?? $trait, tree: $tree);
@@ -281,7 +281,7 @@ function routeSegmentsOf(string $tree): array
         foreach ($declared as $group) {
             $after = substr($text, $group[0][1] + strlen($group[0][0]));
 
-            if (!preg_match('/group\(\s*function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?\{/', $after, $opening, PREG_OFFSET_CAPTURE)) {
+            if (!preg_match('/group\(\s*(?:static\s+)?function\s*\([^)]*\)\s*(?:use\s*\([^)]*\)\s*)?(?::\s*\w+\s*)?\{/', $after, $opening, PREG_OFFSET_CAPTURE)) {
                 continue;
             }
 

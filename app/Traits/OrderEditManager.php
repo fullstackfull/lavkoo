@@ -5,7 +5,9 @@ namespace App\Traits;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Events\OrderEditEvent;
 use App\Exceptions\GatewayNotConfirmedForMarketException;
+use App\Exceptions\PaymentIsStillDecidedException;
 use App\Exceptions\PaymentNamesNoCurrencyException;
+use App\Exceptions\PaymentWayNotOfferedException;
 use App\Exceptions\StorefrontPaymentMethodNotOfferedException;
 use App\Exceptions\StorefrontPaymentNotSupportedException;
 use App\Exceptions\WalletDebitRefusedException;
@@ -43,6 +45,7 @@ use App\Services\Profiles\Commission\CommissionLines;
 use App\Services\Marketplace\WhatAnOrderIsCharged;
 use App\Services\OrderEditService;
 use App\Services\Orders\BundleDiscountOfALine;
+use App\Services\Payments\Doors\StartAtTheDoor;
 use App\Services\Payments\DueOfAnEditedOrder;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
@@ -51,6 +54,7 @@ use App\Services\Settlement\MoneyHeldUntilDelivery;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Wholesale\WholesaleOfAnOrder;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use App\Utils\OrderManager;
@@ -234,6 +238,8 @@ trait OrderEditManager
                 ] + BundleDiscountOfALine::toRecord(discount: (float) ($item[BundleDiscountOfALine::COLUMN] ?? 0))
             );
 
+            app(WholesaleOfAnOrder::class)->recordAnEdit(orderId: $order->id, orderDetailsId: $detail->id, editedLine: $item);
+
             $keepIds[] = $detail->id;
             $finalAmount = (($item['price'] ?? 0) - ($item['discount'] ?? 0)) * ($item['qty'] ?? 0);
             $totalPrice += $finalAmount;
@@ -251,6 +257,7 @@ trait OrderEditManager
         if (!empty($keepIds)) {
             OrderDetailsRewards::where('order_id', $order->id)->whereNotIn('order_details_id', $keepIds)->delete();
             OrderDetail::where('order_id', $order->id)->whereNotIn('id', $keepIds)->delete();
+            app(WholesaleOfAnOrder::class)->forgetTheLinesThatWent(orderId: $order->id, keptLines: $keepIds);
         }
 
         $linesNow = OrderDetail::where('order_id', $order->id)->get();
@@ -1035,8 +1042,9 @@ trait OrderEditManager
          * already read. `redirect_link` is spelled out rather than left out because both of them go on to
          * read that key.
          */
+        $door = app(StartAtTheDoor::class);
         $currencyDecision = app(GatewayCurrencySupport::class)->decideForRequest($request);
-        if ($currencyDecision->refused()) {
+        if (!$door->governs(request: $request) && $currencyDecision->refused()) {
             return [
                 'status' => false,
                 'message' => $currencyDecision->message(),
@@ -1046,6 +1054,10 @@ trait OrderEditManager
                 // them out mid-payment (measured in the Flutter client; found by both reviewers).
                 'refusal' => 'payment-currency',
             ];
+        }
+
+        if ($refusal = $door->refusalOfTheOrder(request: $request, order: $order)) {
+            return ['status' => false, 'message' => $refusal->message, 'redirect_link' => null, 'refusal' => $refusal->code];
         }
 
         /*
@@ -1092,6 +1104,7 @@ trait OrderEditManager
             'is_guest' => $isGuest,
             'order_amount' => $order['order_amount'] + $order['edit_due_amount'],
             DueOfAnEditedOrder::KEPT_WITH_A_PAYMENT_AS => (string) $order['edit_due_amount'],
+            ...$door->toKeep($request),
         ];
         if ($request->payment_request_from === 'app') {
             $additional_data['payment_request_from'] = 'app';
@@ -1131,12 +1144,12 @@ trait OrderEditManager
         $receiverInfo = new Receiver('receiver_name', 'example.png');
         try {
             $redirectLink = $this->generate_link($payer, $paymentInfo, $receiverInfo);
-        } catch (PaymentNamesNoCurrencyException $refusal) {
+        } catch (PaymentNamesNoCurrencyException|PaymentWayNotOfferedException|PaymentIsStillDecidedException $refusal) {
             return [
                 'status' => false,
                 'message' => $refusal->getMessage(),
                 'redirect_link' => null,
-                'refusal' => PaymentNamesNoCurrencyException::CODE,
+                'refusal' => $refusal::CODE,
             ];
         } catch (InvalidArgumentException|StorefrontPaymentMethodNotOfferedException|StorefrontPaymentNotSupportedException|GatewayNotConfirmedForMarketException $refusal) {
             return ['status' => false, 'message' => $refusal->getMessage(), 'redirect_link' => null];
@@ -1158,7 +1171,10 @@ trait OrderEditManager
 
     private function resolvePaymentAmount($amount, $paymentMethod, $request): array
     {
-        $currencyCode = app(GatewayCurrencySupport::class)->decideForRequest($request)->chargedIn();
+        $support = app(GatewayCurrencySupport::class);
+        $currencyCode = app(StartAtTheDoor::class)->governs(request: $request)
+            ? $support->customersCurrencyCode($request)
+            : $support->decideForRequest($request)->chargedIn();
 
         return getWebConfig('currency_model') === 'multi_currency'
             ? [usdToAnotherCurrencyConverter(currencyCode: $currencyCode, amount: $amount), $currencyCode]

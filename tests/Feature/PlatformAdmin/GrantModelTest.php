@@ -62,14 +62,17 @@ class GrantModelTest extends TestCase
             // restoring of a theme (F-048), again one key to an act.
             'market_readiness',
             ...self::DAILY_MANAGEMENT,
+            // The expenses, asked for with the books of Odoo: to read them, to write one, to decide and to pay.
+            'expenses', 'expense_entry', 'expense_approval', 'expense_payments',
         ];
 
         $this->assertSame($expected, PlatformAdminGrant::CAPABILITIES);
         // The number is in the assertion and not in the name of this test: a count in a name is checked by nothing, and one of them said
         // sixteen while the registry held fourteen.
-        $this->assertCount(67, PlatformAdminGrant::CAPABILITIES);
+        $this->assertCount(71, PlatformAdminGrant::CAPABILITIES);
         $this->assertSame(
-            ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals', ...self::DAILY_MANAGEMENT],
+            ['support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals', ...self::DAILY_MANAGEMENT,
+                'expenses', 'expense_entry', 'expense_approval', 'expense_payments'],
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,
             'the acts of level 2 are named one at a time, and a key is added in the change that gates a route with it',
         );
@@ -96,6 +99,7 @@ class GrantModelTest extends TestCase
             // acquired because a release shipped.
             'support_assignment', 'stock_reviews', 'alert_acknowledgement', 'market_notes', 'market_settings', 'seller_task_approvals',
             ...self::DAILY_MANAGEMENT,
+            'expenses', 'expense_entry', 'expense_approval', 'expense_payments',
         ], PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT);
         $this->assertSame(
             PlatformAdminGrant::CAPABILITIES_OF_DAILY_OPERATIONS,

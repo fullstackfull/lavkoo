@@ -107,6 +107,13 @@ final class OrderCreatorRegister
             'what' => 'The other article of an exchange: an order of its own that costs nothing, written when the returned one is received.',
             'decision' => 'The owner, 2026-12-31: the other article of an exchange is sent while the sale in its market is stopped.',
         ],
+        'app/Services/Odoo/StockAndOrders/Orders/MakesOrdersOfOdoo.php' => [
+            'state' => self::RECORDS_ITS_MARKET,
+            'sale_rule' => self::NOT_A_NEW_SALE,
+            'sale_rule_reason' => 'Odoo has confirmed the sale already: somebody sold the goods there, and the shop only writes down what it has to send. '
+                . 'A stop of its market holds no sale that was made.',
+            'what' => 'The orders that are made in Odoo and sent by the shop. Off until a person switches the stream on for a connection.',
+        ],
     ];
 
     /** @return array<string, array<string, string>> */

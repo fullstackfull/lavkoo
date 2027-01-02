@@ -285,6 +285,7 @@ class StaffRealViewsTest extends TestCase
             'charging' => false,
             'sources' => ['SA', 'KW'],
             'destinations' => ['SA', 'KW'],
+            'namesOtherCountries' => false,
             'money' => ['SA' => ['currency' => null, 'decimals' => 2], 'KW' => ['currency' => 'KWD', 'decimals' => 3]],
             'rates' => [(object) [
                 'id' => 1, 'source' => 'SA', 'destination' => 'KW', 'currency' => 'KWD', 'min_weight' => '0.000',

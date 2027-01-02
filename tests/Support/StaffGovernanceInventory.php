@@ -129,6 +129,30 @@ final class StaffGovernanceInventory
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Reads the admins table for one thing only: an invitation to look after a page is not sent to the address of the master account (Admin::masterAdminUsesEmail). It gives nobody a role, a country or a permission of the panel. The people it lists are narrowed to the employee\'s countries by PeopleOfTheReader.',
         ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\ParcelsOfAnOrderController' => [
+            'class' => self::OUT, 'slice' => 'slice 6',
+            'reason' => 'The parcels of one order and the choice of their carrier, by the order. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Fulfillment\WhoShips\RulesController' => [
+            'class' => self::OUT, 'slice' => 'slice 6',
+            'reason' => 'The rules that choose a carrier, each of one market, with who changed them. Every action has a rule in StaffIntegrationRoutes.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Expenses\ExpenseController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The expenses of a market, with their papers and files. ExpenseAccess gives every query the companies the employee may see, and another one answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Expenses\ExpenseSettingsController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The kinds, the rules and the budgets of the expenses of a market. ExpenseAccess gives every query the companies the employee may see, and another one answers 404.',
+        ],
+        'App\Http\Controllers\Admin\Odoo\MatchingEventController' => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'One event compared with Odoo, of one company. NarrowOdooMatchingToStaff lets only the companies of the employee through (MatchingScopes).',
+        ],
+        'App\Http\Controllers\Admin\Odoo\Purchases\AgreementController' => [
+            'class' => self::OUT, 'slice' => 'slice 6',
+            'reason' => 'What a supplier and we agreed on, by company, with who approved it. Every action has a rule in StaffCostRoutes.',
+        ],
     ];
 
     /** @return array<string, int> how many controllers there are of each status */

@@ -11,6 +11,7 @@ use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Wallet\WalletRowMoney;
+use App\Services\Wholesale\WholesalePrices;
 use App\Utils\RequestArea;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Collection;
@@ -370,10 +371,15 @@ if (!function_exists('moneyDecimalsHeld')) {
 }
 
 if (!function_exists('amountInFigures')) {
-    /** An amount with so many decimals and nothing beside it, as the readers of this page write one: "1,234.50", "1 234,50" in French, "1.234,50" in Italian. */
-    function amountInFigures(string|int|float|null $amount, int $decimals): string
+    /**
+     * An amount with so many decimals and nothing beside it, as the readers of this page write one: "1,234.50", "1 234,50" in French, "1.234,50" in Italian. Where
+     * its currency is named, a whole amount of one whose coins nobody uses has none ({@see StorefrontCurrency::decimalsShownOf()}).
+     */
+    function amountInFigures(string|int|float|null $amount, int $decimals, ?string $currencyCode = null): string
     {
-        return app(AmountInWords::class)->figure(amount: $amount, decimals: $decimals);
+        $shown = $currencyCode === null ? $decimals : app(StorefrontCurrency::class)->decimalsShownOf(amount: $amount, decimals: $decimals, currencyCode: $currencyCode);
+
+        return app(AmountInWords::class)->figure(amount: $amount, decimals: $shown);
     }
 }
 
@@ -399,7 +405,7 @@ if (!function_exists('setCurrencySymbol')) {
         $symbol = getCurrencySymbol(currencyCode: $currencyCode, type: $type);
 
         return app(AmountInWords::class)->besideItsSign(
-            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type)),
+            figure: amountInFigures(amount: $amount, decimals: moneyDecimals(type: $type), currencyCode: currencyCodeIfNamed(type: $type)),
             sign: $symbol,
             isSignFirst: getWebConfig('currency_symbol_position') === 'left',
             gap: spaceBesideCurrencySymbol(symbol: $symbol),
@@ -413,6 +419,14 @@ if (!function_exists('getCurrencyCode')) {
      * @return string
      */
     function getCurrencyCode(string $type = 'default'): string
+    {
+        return currencyCodeIfNamed(type: $type);
+    }
+}
+
+if (!function_exists('currencyCodeIfNamed')) {
+    /** The same code, and null where the shop has named no currency yet: a figure can be written without one. */
+    function currencyCodeIfNamed(string $type = 'default'): ?string
     {
         $codeInForce = app(StorefrontCurrency::class)->currencyCodeInForce();
 
@@ -429,10 +443,10 @@ if (!function_exists('getCurrencyCode')) {
             $currencyCode = (string) session('currency_code');
         } else {
             if (session()->has('system_default_currency_info')) {
-                $currencyCode = session('system_default_currency_info')->code;
+                $currencyCode = session('system_default_currency_info')?->code;
             } else {
                 $currencyId = getWebConfig('system_default_currency');
-                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)->code;
+                $currencyCode = app(CurrenciesReadForAMarket::class)->ofId(id: $currencyId)?->code;
             }
         }
         return $currencyCode;
@@ -746,6 +760,7 @@ if (!function_exists('amountWithoutCode')) {
         return amountInFigures(
             amount: (float) $amount,
             decimals: blank($currencyCode) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode),
+            currencyCode: blank($currencyCode) ? currencyCodeIfNamed() : $currencyCode,
         );
     }
 }
@@ -899,9 +914,10 @@ if (!function_exists('getFormatCurrency')) {
     /**
      * @param string|int|float $amount
      * @param int|null $decimals how many a figure below a thousand is written out with; those of the money in force where none are named
+     * @param string|null $currencyCode what the amount is in; the money in force where neither is named
      * @return string
      */
-    function getFormatCurrency(string|int|float $amount, ?int $decimals = null): string
+    function getFormatCurrency(string|int|float $amount, ?int $decimals = null, ?string $currencyCode = null): string
     {
         $suffixes = ["1t+" => 1000000000000, "B+" => 1000000000, "M+" => 1000000, "K+" => 1000];
         foreach ($suffixes as $suffix => $factor) {
@@ -913,7 +929,7 @@ if (!function_exists('getFormatCurrency')) {
         }
 
         if (!isset($formattedValue)) {
-            $formattedValue = amountInFigures(amount: $amount, decimals: $decimals ?? moneyDecimals());
+            $formattedValue = amountInFigures(amount: $amount, decimals: $decimals ?? moneyDecimals(), currencyCode: $currencyCode ?? ($decimals === null ? getCurrencyCode() : null));
         }
 
         return $formattedValue;
@@ -932,12 +948,13 @@ if (!function_exists('orderMoneyAbbreviated')) {
      */
     function orderMoneyAbbreviated(object|array|null $order, string|int|float|null $amount = 0): string
     {
-        $decimals = app(StorefrontCurrency::class)->decimalsWrittenIn(orderCurrencyCode(order: $order));
+        $currencyCode = orderCurrencyCode(order: $order);
+        $decimals = app(StorefrontCurrency::class)->decimalsWrittenIn($currencyCode);
 
         $symbol = orderCurrencySymbol(order: $order);
 
         return app(AmountInWords::class)->besideItsSign(
-            figure: getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals),
+            figure: getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals, currencyCode: $currencyCode),
             sign: $symbol,
             isSignFirst: true,
             gap: spaceBesideCurrencySymbol(symbol: $symbol),
@@ -946,8 +963,27 @@ if (!function_exists('orderMoneyAbbreviated')) {
 }
 
 if (!function_exists('getProductPriceByType')) {
-    function getProductPriceByType($product, $type, $result = 'value', $price = 0, $from = 'web'): float|int|string
+    /**
+     * What a product costs, is lowered by, or is lowered how, for whoever buys now: a member of a wholesale group may pay less, and then the difference is a plain amount
+     * ({@see WholesalePrices}).
+     *
+     * @param string|null $variant the kind that is chosen, where there is one
+     * @param bool $isPublic what everybody pays, whoever asks: for a feed, a search engine, an advertiser
+     */
+    function getProductPriceByType($product, $type, $result = 'value', $price = 0, $from = 'web', ?string $variant = null, int $quantity = 1, bool $isPublic = false): float|int|string
     {
+        $ofTheGroup = $isPublic || $from == 'panel' ? null : app(WholesalePrices::class)->of(
+            product: $product, listPrice: (float) ($price ?: ($product['unit_price'] ?? 0)), variant: $variant, quantity: $quantity,
+        );
+
+        if ($type == 'discount' && $ofTheGroup !== null) {
+            return $result == 'value' ? $ofTheGroup->discount() : webCurrencyConverter(amount: $ofTheGroup->discount());
+        }
+
+        if ($type == 'discount_type' && $ofTheGroup !== null) {
+            return 'flat';
+        }
+
         if ($type == 'discount') {
             if ((isset($product['clearanceSale']) && $product['clearanceSale']) || isset($product['clearance_sale']) && $product['clearance_sale']) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
@@ -977,10 +1013,11 @@ if (!function_exists('getProductPriceByType')) {
         if ($type == 'discounted_unit_price') {
             $unitPrice = $price != 0 ? $price : $product['unit_price'];
             if ((isset($product['clearanceSale']) && $product['clearanceSale']) || isset($product['clearance_sale']) && $product['clearance_sale']) {
-                $amount = $unitPrice - getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $unitPrice);
+                $amount = $unitPrice - getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $unitPrice, variant: $variant, quantity: $quantity, isPublic: $isPublic);
             } else {
                 $amount = $unitPrice - (getProductDiscount(product: $product, price: $unitPrice));
             }
+            $amount = $ofTheGroup?->price ?? $amount;
 
             if ($from == 'panel') {
                 return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
@@ -989,7 +1026,7 @@ if (!function_exists('getProductPriceByType')) {
         }
 
         if ($type == 'discounted_amount') {
-            $discountOfThePayment = PaymentSettlementScope::current()?->prices->discountOfAUnit(product: (int) ($product['id'] ?? 0), price: (float) $price);
+            $discountOfThePayment = $isPublic ? null : PaymentSettlementScope::current()?->prices->discountOfAUnit(product: (int) ($product['id'] ?? 0), price: (float) $price, variant: $variant, quantity: $quantity);
             if ($discountOfThePayment !== null && $result == 'value') {
                 return $discountOfThePayment;
             }
@@ -998,7 +1035,7 @@ if (!function_exists('getProductPriceByType')) {
                 $clearanceSale = $product['clearanceSale'] ?? $product['clearance_sale'];
                 $discountAmount = 0;
                 if ($clearanceSale['discount_type'] == 'percentage') {
-                    $discountAmount = ($price * getProductPriceByType(product: $product, type: 'discount', result: 'value')) / 100;
+                    $discountAmount = ($price * getProductPriceByType(product: $product, type: 'discount', result: 'value', isPublic: true)) / 100;
                 } else if ($clearanceSale['discount_type'] == 'flat') {
                     $discountAmount =  $clearanceSale['discount_amount'];
                 }
@@ -1007,6 +1044,7 @@ if (!function_exists('getProductPriceByType')) {
             } else {
                 $amount = getProductDiscount(product: $product, price: $price);
             }
+            $amount = $ofTheGroup?->discount() ?? $amount;
             if ($from == 'panel') {
                 return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
             }

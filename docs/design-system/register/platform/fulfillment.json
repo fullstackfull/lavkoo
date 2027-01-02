@@ -1,20 +1,119 @@
 {
+    "resources/views/admin-views/fulfillment/desk/goods.blade.php": {
+        "name": "Goods",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Our products beside the company's own list, in four heaps that are also the filter; what only looks alike waits for a person; boxes and cartons under it."
+    },
+    "resources/views/admin-views/fulfillment/desk/money.blade.php": {
+        "name": "Money",
+        "kind": "page",
+        "windows": [
+            "k-bank-{{ $movement->id }}",
+            "k-close-{{ $movement->id }}"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The cash the company took at the doors on the night stage, beside what the bank says and the difference still open; under it what each shipment cost."
+    },
+    "resources/views/admin-views/fulfillment/desk/places.blade.php": {
+        "name": "Places",
+        "kind": "page",
+        "windows": [
+            "k-clear-sure",
+            "k-desk-switches",
+            "k-owner-{{ $place->id }}",
+            "k-prove-{{ $place->id }}"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 24,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every place the goods leave from as one line with whose count is true there and how its contract stands; under it the switches of the account, all off at first."
+    },
+    "resources/views/admin-views/fulfillment/desk/statement.blade.php": {
+        "name": "Statement",
+        "kind": "page",
+        "windows": [
+            "k-explain-{{ $parcel->id }}",
+            "k-take-back",
+            "k-take-back-sure"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One file of the company as a dark sheet with its sums by kind and currency and what was set aside; under it the cash of each parcel as facts side by side, a difference with its own way to explain it, then the lines as the file wrote them."
+    },
+    "resources/views/admin-views/fulfillment/desk/statements.blade.php": {
+        "name": "Statements",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The files of one account as a list with their days and how each stands; the way to bring the next one folds out above it, with the columns that are read."
+    },
+    "resources/views/admin-views/fulfillment/desk/stock.blade.php": {
+        "name": "Stock",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One place at a time: what is free to sell stands first, then what explains it; changes without an answer stand above, goods on their way below."
+    },
     "resources/views/admin-views/fulfillment/fulfillment-show.blade.php": {
         "name": "Fulfillment: fulfillment show",
         "kind": "page",
         "address": "/admin/fulfillment-providers/fulfillments/2",
         "seen by": "the head office",
         "windows": [
+            "'oto-not-made-' . $return->id",
+            "'settle-' . $step->id",
+            "'step-' . $kind->value",
+            "k-back-step-up",
+            "oto-book-again",
+            "oto-return",
             "shipment-not-created",
             "shipment-redispatch",
             "shipment-release"
         ],
         "forms": [
             "admin.fulfillment-providers.fulfillments.action",
+            "admin.fulfillment-providers.fulfillments.back-with",
             "admin.fulfillment-providers.fulfillments.label",
+            "admin.fulfillment-providers.fulfillments.wishes",
+            "admin.fulfillment-providers.steps.ask",
+            "admin.fulfillment-providers.steps.look",
+            "admin.fulfillment-providers.steps.settle",
             "to its own address"
         ],
-        "fields": 6,
+        "fields": 26,
         "old look": 0,
         "state": "composed",
         "composed": "One parcel standing on a road drawn from the shop to the door, with the day of every stop it has passed and the branch where it was cancelled or came back; beside its state the next deed, under it its goods with their pictures and sum, its papers, one story of ours and theirs, the steps by hand."
@@ -74,6 +173,201 @@
         "state": "composed",
         "composed": "Rings apart, what is missing, and the one command that joins them."
     },
+    "resources/views/admin-views/fulfillment/oto/_carriers.blade.php": {
+        "name": "Carriers",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.goods.save",
+            "admin.fulfillment-providers.oto.rules.add",
+            "admin.fulfillment-providers.oto.rules.remove"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rules as a folding table, a sheet that adds one, and the limits by kind of goods"
+    },
+    "resources/views/admin-views/fulfillment/oto/_cities.blade.php": {
+        "name": "Cities",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.cities.read",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A search over the cities read, with delivery and collection told apart by badges"
+    },
+    "resources/views/admin-views/fulfillment/oto/_connection.blade.php": {
+        "name": "Connection",
+        "kind": "answer",
+        "windows": [
+            "oto-account"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.oto.check",
+            "admin.fulfillment-providers.oto.update"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The state on the night pane with its one button, the settings as one sheet, abilities and message addresses beside it"
+    },
+    "resources/views/admin-views/fulfillment/oto/_events.blade.php": {
+        "name": "Events",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The messages of OTO and the questions put to it, in words and not in codes"
+    },
+    "resources/views/admin-views/fulfillment/oto/_labels.blade.php": {
+        "name": "Labels",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.labels"
+        ],
+        "tables": 2,
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Booked parcels to tick for their labels, and the returns below"
+    },
+    "resources/views/admin-views/fulfillment/oto/_places.blade.php": {
+        "name": "Places",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.oto.places.read",
+            "admin.fulfillment-providers.oto.places.save"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One part of a sheet for each warehouse: whether it sends, which of ours it is, how goods leave"
+    },
+    "resources/views/admin-views/fulfillment/oto/account.blade.php": {
+        "name": "Account",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "One account under six tabs of one look"
+    },
+    "resources/views/admin-views/fulfillment/oto/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "windows": [
+            "oto-open"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.oto.store"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What waits for a hand first, then a harbour card for each account, and the sheet that adds one"
+    },
+    "resources/views/admin-views/fulfillment/oto/labels.blade.php": {
+        "name": "Labels",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One row and one button for each label"
+    },
+    "resources/views/admin-views/fulfillment/oto/prepare.blade.php": {
+        "name": "Prepare",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.oto.parcels.preview"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The parcel as a sheet, and beside it what will be sent and the offers to choose from"
+    },
+    "resources/views/admin-views/fulfillment/places/_carriers.blade.php": {
+        "name": "Carriers",
+        "kind": "answer",
+        "forms": [
+            "admin.fulfillment-providers.places.close",
+            "admin.fulfillment-providers.places.file.upload",
+            "admin.fulfillment-providers.places.open",
+            "admin.fulfillment-providers.places.read"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each list as a pane: whether it is whole, how it was read, and the figures of its account alone."
+    },
+    "resources/views/admin-views/fulfillment/places/_log.blade.php": {
+        "name": "Log",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The decisions as a story: who, what stood before, what stands now and by which rule."
+    },
+    "resources/views/admin-views/fulfillment/places/_matching.blade.php": {
+        "name": "Matching",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One place of ours and what the carrier may mean by it, with reasons and the scope of the decision; under it both trees, each searched on its own."
+    },
+    "resources/views/admin-views/fulfillment/places/_orders.blade.php": {
+        "name": "Orders",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The orders that wait, gathered under the place they wait for, with the way to the decision."
+    },
+    "resources/views/admin-views/fulfillment/places/_questions.blade.php": {
+        "name": "Questions",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "The few places only a person can settle, the ones that hold up the most orders first, each tied by a thread to what the carrier may mean."
+    },
+    "resources/views/admin-views/fulfillment/places/_simulation.blade.php": {
+        "name": "Simulation",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "An address is tried: our place at one side, and by a thread what each carrier would be sent, word for word."
+    },
+    "resources/views/admin-views/fulfillment/places/file.blade.php": {
+        "name": "File",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.places.file.take"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first lines of the file as they stand, under them a field for each thing a column may say, and beside both what holds for the whole file: its level, its cities and whether it is complete."
+    },
+    "resources/views/admin-views/fulfillment/places/index.blade.php": {
+        "name": "Index",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The centre of the places: what needs a decision opens first; the shelf of tabs, the scope a page speaks of said above everything."
+    },
     "resources/views/admin-views/fulfillment/provider.blade.php": {
         "name": "Fulfillment: provider",
         "kind": "page",
@@ -104,5 +398,288 @@
         "old look": 0,
         "state": "composed",
         "composed": "Two lists joined by threads: unmatched first, a likely match one press away, any product or city found by its name; our cities beside theirs."
+    },
+    "resources/views/admin-views/fulfillment/where-goods-stand.blade.php": {
+        "name": "Where goods stand",
+        "kind": "page",
+        "windows": [
+            "k-rule-{{ $location->id }}"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.where-goods-stand",
+            "admin.fulfillment-providers.where-goods-stand.save"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One product asked by its number and laid over every place in seven states, the image of a shelf shown and never added; under it what the shop says of each place."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/account.blade.php": {
+        "name": "Account of a company",
+        "kind": "page",
+        "windows": [
+            "k-facts",
+            "k-go-on",
+            "k-keys",
+            "k-stop",
+            "k-turn"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Where the account stands on the night stage, with the six steps to its first parcel and the stop of new bookings; under it whose account it is as one sheet, its keys, proof and places beside."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/booked.blade.php": {
+        "name": "Parcels booked on the page of the company",
+        "kind": "page",
+        "windows": [
+            "k-follow-step-up"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.booked",
+            "admin.fulfillment-providers.who-ships.booked.code",
+            "admin.fulfillment-providers.who-ships.booked.follow"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One pane asks for the order, then shows its goods beside the number the company gave; under it the orders of Flextock whose code is missing, each with its field."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/courier.blade.php": {
+        "name": "The courier of Aramex",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "How many booked parcels wait and the hours to ask for, on one stage; under it the prices that went up, old beside new, and the visits with how each stands."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/effect.blade.php": {
+        "name": "Effect",
+        "kind": "page",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Made-up parcels with who ships them now and who would after the draft; what is different stands first."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/file.blade.php": {
+        "name": "One file that was brought",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.files.take"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the file would do, counted by result on one stage with the button that takes it, over its lines."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/files.blade.php": {
+        "name": "Files carried by hand",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three numbered steps on one stage: take the waiting parcels, bring back the waybills, bring back the states; the files already brought stand below."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/goods-ways.blade.php": {
+        "name": "How its goods come into the shop",
+        "kind": "page",
+        "windows": [
+            "k-ways"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The switches and the price of the import on one pane, one line a choice, and below it where each of our words stands in its answers."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/goods.blade.php": {
+        "name": "Goods a further M5AZN account supplies",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three figures on one stage, each with its one button or the reason it is closed, over the list of the products with their cost against our price."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/index.blade.php": {
+        "name": "Who ships for whom",
+        "kind": "page",
+        "windows": [
+            "k-open",
+            "k-open-account"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.store"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Our companies by name, each with its accounts beside it as niches: joined rings and green where an account works, parted rings on sand where it has no work; how many work now on the night stage."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/kept.blade.php": {
+        "name": "What a company keeps for the shop",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What Bosta or Flextock told, each as one figure with its hour and the one button that asks again; our products beside its list and its stock; the visits of its courier."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/needs.blade.php": {
+        "name": "What Aramex or Mylerz needs from us",
+        "kind": "page",
+        "windows": [
+            "'k-place-' . $mark",
+            "k-terms"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is still missing stands on one stage; under it the places its parcels leave from, each opened to be changed, and the codes of the contract in heaps."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/order.blade.php": {
+        "name": "Order",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.orders.ask",
+            "admin.fulfillment-providers.who-ships.orders.choose",
+            "admin.fulfillment-providers.who-ships.orders.make"
+        ],
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One parcel a pane: who ships it and why, what is in it, and the choice by hand beside it; who was left out is folded away."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/read.blade.php": {
+        "name": "Read",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.rules.put"
+        ],
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rule in sentences on the night stage with its two ways on, over made-up parcels with who ships them now and who would."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/report.blade.php": {
+        "name": "Report",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The number of parcels with market, service and days on the night stage; every company then answers the same six questions under one strip of what became of its parcels."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/roads.blade.php": {
+        "name": "Roads of an account",
+        "kind": "page",
+        "windows": [
+            "'k-' . $what . '-' . $answer->from . $answer->to",
+            "'k-road-' . $loop->index",
+            "k-new-road"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each road as one line with three answers kept apart, what the terms say, what was proved, what the owner chose, and what they come to; cash at the door in a list of its own."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/rule.blade.php": {
+        "name": "Rule",
+        "kind": "page",
+        "forms": [
+            "admin.fulfillment-providers.who-ships.rules.read"
+        ],
+        "fields": 17,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet of parts: the rule, five groups of conditions that stand only once asked for, each a choice and an exception found by name, and the companies in their place."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/rules.blade.php": {
+        "name": "Rules",
+        "kind": "page",
+        "windows": [
+            "k-back",
+            "k-force",
+            "k-force-step",
+            "k-rules-turn",
+            "k-rules-turn-step"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The version in force as a round number on the night stage; a waiting draft as a dashed sheet apart; what is forbidden before who ships, each rule in sentences; all versions as a line of numbers that open."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/try.blade.php": {
+        "name": "Try",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 15,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The parcel is filled in on one side; the answer stands on the night stage beside it with its three amounts, over who may and who was left out with each reason."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/warehouses.blade.php": {
+        "name": "Order from several places",
+        "kind": "page",
+        "windows": [
+            "k-depots-sure",
+            "k-share-sure"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.who-ships.warehouses.choose",
+            "admin.fulfillment-providers.who-ships.warehouses.share"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The markets stand on one stage; under it two questions for the open market, which warehouse sends and how one delivery price is shared, each saved by itself."
+    },
+    "resources/views/admin-views/fulfillment/who-ships/work.blade.php": {
+        "name": "Work of an account",
+        "kind": "page",
+        "windows": [
+            "'k-close-' . $heap['heap']->value",
+            "'k-reach-' . $heap['heap']->value",
+            "k-prove-role",
+            "k-roles"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the account does for the shop as one list on the night pane, the impossible with its reason; under it four heaps of operations, each opened and closed by itself."
     }
 }

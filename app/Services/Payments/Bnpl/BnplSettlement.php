@@ -8,6 +8,9 @@ use App\Models\AuditLog;
 use App\Models\BnplAttemptOperation;
 use App\Models\BnplPaymentAttempt;
 use App\Services\AuditLogger;
+use App\Services\Refund\MaySendBack;
+use App\Services\Refund\MoneyGivenAnotherWay;
+use App\Services\Refund\NotHandedOver;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\RefundPayout;
 use Brick\Math\BigDecimal;
@@ -92,6 +95,7 @@ final class BnplSettlement
         private readonly BnplMode $mode,
         private readonly BnplFigure $figure,
         private readonly RefundPayout $payout,
+        private readonly MoneyGivenAnotherWay $recorded,
         private readonly SensitiveAdminAction $sensitive,
         private readonly AuditLogger $audit,
     ) {
@@ -212,7 +216,10 @@ final class BnplSettlement
         ?string $reason = null,
         ?int $requestedBy = null,
         ?string $requestedByType = null,
+        ?NotHandedOver $said = null,
     ): BnplOperationResult {
+        $paidFor = $requestedBy === null ? [] : $this->recorded->ordersOf(paymentId: (string) $attempt->payment_request_id);
+
         return $this->perform(
             attempt: $attempt,
             operation: Operation::Refund,
@@ -221,19 +228,31 @@ final class BnplSettlement
             reason: $reason,
             requestedBy: $requestedBy,
             requestedByType: $requestedByType,
-            refusal: function (BnplPaymentAttempt $fresh) use ($amount): ?string {
-                // First, because it may wait for whoever gives money of the same payment back, and nothing may be read before that is over.
+            refusal: function (BnplPaymentAttempt $fresh) use ($amount, $idempotencyKey, $paidFor, $said): ?string {
+                // First, because both may wait for whoever gives money of the same payment back, and nothing may be read before that is over.
+                $judged = $this->recorded->judge(
+                    paymentId: (string) $fresh->payment_request_id,
+                    orderIds: $paidFor,
+                    paid: (string) $fresh->getRawOriginal('captured_amount'),
+                    amount: $amount,
+                    said: $said,
+                );
                 $leftOfThePayment = $this->payout->leftToSendOf(
                     paymentId: (string) $fresh->payment_request_id,
                     currency: (string) ($fresh->authorised_currency ?? $fresh->requested_currency),
                 );
 
-                return match (true) {
+                $why = match (true) {
                     !BigDecimal::of((string) $fresh->getRawOriginal('captured_amount'))->isPositive() => BnplOperationResult::NOTHING_CAPTURED_TO_REFUND,
                     BigDecimal::of($amount)->isGreaterThan($fresh->refundableRemainder()),
-                    $leftOfThePayment !== null && $leftOfThePayment->compareTo($amount) < 0 => BnplOperationResult::MORE_THAN_CAPTURED,
-                    default => null,
+                    $leftOfThePayment !== null && $leftOfThePayment->plus($judged->setFree())->compareTo($amount) < 0 => BnplOperationResult::MORE_THAN_CAPTURED,
+                    default => $judged->refusal,
                 };
+                if ($why === null && $judged->corrected !== [] && $fresh->operations()->where('idempotency_key', $idempotencyKey)->doesntExist()) {
+                    $this->recorded->correct(judged: $judged);
+                }
+
+                return $why;
             },
             ask: static fn (BnplAttemptOperation $asked): BnplProviderOutcome => $provider->refund(
                 (string) $attempt->provider_reference,
@@ -242,6 +261,18 @@ final class BnplSettlement
                 $idempotencyKey,
                 $reason,
             ),
+        );
+    }
+
+    /** Whether {@see refund()} would find this money given another way already, and what it would correct. Read without a lock: {@see refund()} asks again. */
+    public function judgeTheRefund(BnplPaymentAttempt $attempt, string $amount, ?NotHandedOver $said): MaySendBack
+    {
+        return $this->recorded->judge(
+            paymentId: (string) $attempt->payment_request_id,
+            orderIds: $this->recorded->ordersOf(paymentId: (string) $attempt->payment_request_id),
+            paid: (string) $attempt->getRawOriginal('captured_amount'),
+            amount: $amount,
+            said: $said,
         );
     }
 

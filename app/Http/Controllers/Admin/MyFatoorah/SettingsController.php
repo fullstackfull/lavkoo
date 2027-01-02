@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\MyFatoorah;
 
 use App\Enums\MyFatoorah\AttemptStatus;
+use App\Http\Controllers\Admin\Order\AsksWhatWasNotHandedOver;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\MyFatoorahPaymentAttempt;
@@ -22,6 +23,8 @@ use App\Services\MyFatoorah\RefundService;
 use App\Services\MyFatoorah\SaidByMyFatoorah;
 use App\Services\Refund\GatewayRefundLink;
 use App\Services\Payments\GatewayAccountDirectory;
+use App\Services\Refund\MoneyGivenAnotherWay;
+use App\Services\Refund\NotHandedOver;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -48,6 +51,8 @@ use Illuminate\Support\Facades\Validator;
  */
 class SettingsController extends Controller
 {
+    use AsksWhatWasNotHandedOver;
+
     public function __construct(
         private readonly GatewayConfigRepository $configRepo,
         private readonly GatewayAvailability $availability,
@@ -241,7 +246,7 @@ class SettingsController extends Controller
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|min:' . RefundMoney::smallestUnitOf($currency),
             'comment' => 'nullable|string|max:200',
-        ]);
+        ] + NotHandedOver::RULES);
 
         if ($validator->fails()) {
             ToastMagic::error($validator->errors()->first());
@@ -261,12 +266,25 @@ class SettingsController extends Controller
         // The order GROUP is the third link (decision 7A): where a multi-vendor basket makes `order_id` refuse, the group still says
         // which purchase the money went back for.
         $link = $gatewayRefundLink->of(attempt: $row, amount: $amount);
-        $waits = $this->approval->whyAGatewayRefundWaits(request: $request, attempt: $row, amount: $amount, orderId: $link['order_id']);
+        // Keyed on the attempt, the amount and the comment: resubmitting the same form is one refund,
+        // while a deliberate second partial refund of the same amount needs a different comment —
+        // which the form asks for, so the operator states their intent rather than guessing.
+        $idempotencyKey = 'admin:' . $row->getKey() . ':' . number_format($amount, $places, '.', '') . ':' . md5((string) ($request['comment'] ?? ''));
+        $said = NotHandedOver::said(records: $request[NotHandedOver::RECORDS_FIELD], reason: $request[NotHandedOver::REASON_FIELD], by: auth('admin')->id());
+        $judged = $this->refunds->judge(attempt: $row, amount: $amount, idempotencyKey: $idempotencyKey, said: $said);
+
+        if ($judged->refusal !== null) {
+            ToastMagic::warning(MoneyGivenAnotherWay::inWords(refusal: $judged->refusal));
+
+            return $this->asksAgain($judged);
+        }
+
+        $waits = $this->approval->whyAGatewayRefundWaits(request: $request, attempt: $row, amount: $amount, orderId: $link['order_id'], judged: $judged);
 
         if ($waits !== null) {
             ToastMagic::warning($waits);
 
-            return back();
+            return $this->asksAgain($judged);
         }
 
         $result = $this->refunds->request(
@@ -277,10 +295,8 @@ class SettingsController extends Controller
             refundRequestId: $link['refund_request_id'],
             orderId: $link['order_id'],
             orderGroupId: $link['order_group_id'],
-            // Keyed on the attempt, the amount and the comment: resubmitting the same form is one refund,
-            // while a deliberate second partial refund of the same amount needs a different comment —
-            // which the form asks for, so the operator states their intent rather than guessing.
-            idempotencyKey: 'admin:' . $row->getKey() . ':' . number_format($amount, $places, '.', '') . ':' . md5((string) ($request['comment'] ?? '')),
+            idempotencyKey: $idempotencyKey,
+            said: $said,
         );
 
         if (!$result['ok']) {

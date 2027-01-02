@@ -22,6 +22,7 @@ class ASellersMoneyIsRoundedByItsCurrencyTest extends TestCase
         'FeeSimulatorService' => 1,     // the rate a commission comes to, which is a percentage
         'SellerScorecardService' => 1,  // an average of stars
         'SlaService' => 1,              // hours
+        'Advice' => 1,                  // pieces sold in a day
     ];
 
     /** @return iterable<string, array{?string, float, float, float}> the currency, 12.34565 as it is shown and as it is kept, and how far apart two sums may be */
