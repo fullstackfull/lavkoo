@@ -449,6 +449,16 @@
             "note": "The answer came in the conversation, before the work; the record was written with the code or after it, on the same day."
         },
         {
+            "key": "the-lists-and-the-merge",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2027-01-02 — The owner agrees to the lines of the lists, the new checks and the merge",
+            "date": "2027-01-02",
+            "work": {
+                "d9a27abe": "the lines of the lists and the two groups of checks"
+            },
+            "note": "The merge it allows comes after it."
+        },
+        {
             "key": "nothing-waits",
             "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
             "heading": "0. Nothing here waits for an answer to build with",
