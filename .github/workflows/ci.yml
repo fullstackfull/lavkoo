@@ -1413,9 +1413,10 @@ jobs:
     # runner it was given is a cell that is too long. The sales channels, almost half of its tests, are now a cell of their own. No bound was
     # raised.
     #
-    # AND AREAS CROSSED AGAIN, 2027-01-02. With the new carriers, the fulfillment cell was stopped at its bound with 605 of 12,936 tests still to run
-    # and none failed (job 164910224038 of web_iraqcosmatic_98). Payments and the catalogue went to the money cell, the marketplace to the sales
-    # channels: about 34 of its minutes, to the two cells that take 41 and 47. No bound was raised.
+    # AND AREAS CROSSED AGAIN, 2027-01-02. With the new carriers, the fulfillment cell was stopped at its bound on two heads, with none failed (jobs
+    # 164910224038 of web_iraqcosmatic_98 and 164909284800 of web_pharmacy_98). Payments went to the cell of the payment engine, the catalogue and the
+    # marketplace to the sales channels: about 32 of its minutes, to cells that take 44 to 71 and 46. The money cell, at 91, got nothing. No bound was
+    # raised.
     timeout-minutes: 120
     strategy:
       # Each cell is a read of its own half, so one half's failure must not take the other half's answer away with it.
@@ -1424,14 +1425,14 @@ jobs:
         include:
           - group: sales channels
             paths: >-
-              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Feature/AI tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld tests/Feature/Marketplace tests/Unit/Marketplace
+              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Feature/AI tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Catalogue
           - group: money and catalogue
             paths: >-
-              tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Feature/Profiles tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Unit/Catalog tests/Feature/Banner tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Feature/Deals tests/Unit/Analytics tests/Unit/Reports tests/Feature/CustomerApi tests/Feature/Payments tests/Unit/Payments tests/Feature/Catalogue
+              tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Feature/Profiles tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Unit/Catalog tests/Feature/Banner tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Feature/Analytics tests/Feature/Deals tests/Unit/Analytics tests/Unit/Reports tests/Feature/CustomerApi
           - group: payment engine, Odoo, supply, places and wholesale
             # Folders added with the ways of paying and the books of Odoo: a cell of their own, because the others stand near their bound.
             paths: >-
-              tests/Feature/PaymentEngine tests/Feature/Odoo tests/Unit/Odoo tests/Feature/DirectSupply tests/Feature/Geography tests/Feature/Wholesale
+              tests/Feature/PaymentEngine tests/Feature/Odoo tests/Unit/Odoo tests/Feature/DirectSupply tests/Feature/Geography tests/Feature/Wholesale tests/Feature/Payments tests/Unit/Payments
           - group: fulfillment, costs and the rest
             paths: >-
               tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Support tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization tests/Feature/CourierCash tests/Feature/Media tests/Feature/Orders tests/Feature/SellersSupervised
