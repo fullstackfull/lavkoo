@@ -459,6 +459,16 @@
             "note": "The merge it allows comes after it."
         },
         {
+            "key": "four-more-lists",
+            "in": "docs/gcc/DECISIONS.md",
+            "heading": "2027-01-02 — The owner agrees to the lines of four more lists",
+            "date": "2027-01-02",
+            "work": {
+                "d233b3fd": "the lines of the four lists"
+            },
+            "note": "The answer came in the conversation, before the work; the record was written with the lines, in one change."
+        },
+        {
             "key": "nothing-waits",
             "in": "docs/gcc/OWNER_DECISION_REGISTER.md",
             "heading": "0. Nothing here waits for an answer to build with",
